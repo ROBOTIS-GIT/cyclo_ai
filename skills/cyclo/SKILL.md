@@ -5,6 +5,8 @@ description: Route ROBOTIS product questions and development tasks to official-s
 
 # Cyclo
 
+For customer support questions, consult [previous support answers](../../references/support-answers.md) alongside the relevant product workflow.
+
 For OMX requests use [OMX](../omx/SKILL.md): [assembly, USB and software setup](../omx-setup/SKILL.md), [ROS 2 control](../omx-control/SKILL.md), [teleoperation](../omx-teleop/SKILL.md), or [learning](../omx-learning/SKILL.md). Preserve the chosen ROS 2/Cyclo Intelligence or native LeRobot path; native-only work does not require ROS setup.
 
 For OMY requests use [OMY](../omy/SKILL.md): [installation and connections](../omy-setup/SKILL.md), [ROS 2 control](../omy-control/SKILL.md), [Leader-Follower/keyboard teleoperation](../omy-teleop/SKILL.md), or [demonstration learning](../omy-learning/SKILL.md). Select OMY's own model and procedure rather than borrowing another product's commands.
