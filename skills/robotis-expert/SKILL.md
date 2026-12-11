@@ -9,6 +9,8 @@ Cyclo is ROBOTIS's Physical AI brand. Start from the user's task and exact produ
 
 Use [source and coverage inventory](../../references/robotis-sources.json) or the local-metadata `robotis_sources` MCP tool when available. Its results are routes, not retrieved document contents. Read [retrieval and evidence rules](references/retrieval.md) before answering unfamiliar or changing facts. Use the host's existing web/search tools to fetch the exact official page; this plugin does not install a remote documentation MCP. If tools or pages are unavailable, explain the missing evidence and limit the answer to reviewed local references.
 
+For a support answer or draft, read [previous support answers](../../references/support-answers.md) to match the symptom and verify the applicable staff guidance against the current official source.
+
 Route by task:
 
 - Actuator modes, control tables, IDs, baud, LEDs, profiles: [DYNAMIXEL expert](../dynamixel-expert/SKILL.md).

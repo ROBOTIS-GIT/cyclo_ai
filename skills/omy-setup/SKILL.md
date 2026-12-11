@@ -17,3 +17,5 @@ Read [execution boundaries](../../references/execution.md) and the installation 
 Report host/cwd, revision, connection/configuration evidence and pending steps. Without an authorized endpoint, provide commands/checks as unexecuted preparation.
 
 Example: "Prepare OMY-F3M access from my user PC without moving the arm."
+
+For wrist-camera connectivity questions, consult the [OMY support case](../../references/support-answers.md) alongside the current hardware guide.
