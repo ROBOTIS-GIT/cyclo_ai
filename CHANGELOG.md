@@ -1,3 +1,13 @@
+0.2.3 (2026-12-11)
+------------------
+* Added reviewed support cases for DYNAMIXEL and OMY troubleshooting, with
+  links to the relevant ROBOTIS Docs sections.
+* Updated official documentation routes and improved exact-title matching
+  and handling of incomplete source pages.
+* Clarified when a DYNAMIXEL scan invalidates previous device selections.
+* Added verified package assets to the GitHub release workflow.
+* Contributors: Taehun Lim, Woojin Wie
+
 0.2.2 (2026-11-19)
 ------------------
 * Unified named DYNAMIXEL I/O under `dynamixel_read`, `dynamixel_read_many`,
