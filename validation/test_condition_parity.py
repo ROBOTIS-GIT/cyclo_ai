@@ -1,15 +1,13 @@
-"""The independent golden rules execute in Python as well as JavaScript."""
+"""Golden source conditions shared by planning and packet validation."""
 
-import importlib.util, json, sys, unittest
+import json, sys, unittest
 from pathlib import Path
-import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel"))
-from catalog_json import load_json
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from cyclo_ai.dynamixel.catalog_json import load_json
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "modules/dynamixel"))
-from table_conditions import scalar, live
+from cyclo_ai.dynamixel.table_conditions import scalar, live
 
 INVENTORY = load_json((ROOT / "references/control-items.json"))
 

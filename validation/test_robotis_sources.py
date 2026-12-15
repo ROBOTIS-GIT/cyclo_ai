@@ -46,10 +46,10 @@ class Sources(unittest.TestCase):
             "references/robotis-sources.json",
             "references/robotis-repositories.json",
             "references/control-source-supplements.json",
-            "modules/dynamixel/sources.json",
+            "src/cyclo_ai/dynamixel/sources.json",
         ]:
             self.assertNotIn("emanual", (ROOT / path).read_text().lower())
-        snapshots = json.loads((ROOT / "modules/dynamixel/sources.json").read_text())
+        snapshots = json.loads((ROOT / "src/cyclo_ai/dynamixel/sources.json").read_text())
         for snapshot in snapshots["sources"][:3]:
             source_id = "dynamixel-y" if snapshot["id"] == "y" else snapshot["id"]
             source = sources[source_id]

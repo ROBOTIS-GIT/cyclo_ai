@@ -1,7 +1,7 @@
 {
   "name": "cyclo-ai",
   "version": "0.2.3",
-  "description": "Software development for DYNAMIXEL actuators and DYNAMIXEL-powered robots, with official-source guidance, model-aware device tools, and robot development workflows.",
+  "description": "Python MCP tools and development workflows for DYNAMIXEL actuators and DYNAMIXEL-powered robots, with official documentation and model-specific device guidance.",
   "author": {
     "name": "Woojin-Crive, Taehun Lim"
   },
@@ -9,9 +9,17 @@
   "icon": "./assets/cyclo-icon.svg",
   "mcpServers": {
     "cyclo-mcp": {
-      "command": "node",
+      "command": "uv",
       "args": [
-        "${CLAUDE_PLUGIN_ROOT}/modules/dynamixel/server.mjs"
+        "run",
+        "--locked",
+        "--no-dev",
+        "--project",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "python",
+        "-I",
+        "-B",
+        "${CLAUDE_PLUGIN_ROOT}/scripts/run.py"
       ],
       "env": {}
     }

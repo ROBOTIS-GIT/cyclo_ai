@@ -1,0 +1,1277 @@
+[
+  [
+    "dynamixel_ports",
+    {},
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "Explicit per-operation user confirmation is required; no hardware access occurred"
+        }
+      ],
+      "structuredContent": {
+        "outcome": "failed",
+        "error": "Explicit per-operation user confirmation is required; no hardware access occurred",
+        "errorCode": "OPERATION_FAILED",
+        "requiresReidentification": false
+      },
+      "isError": true
+    }
+  ],
+  [
+    "dynamixel_ports",
+    {
+      "confirmed": true
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "Hardware and OS serial discovery are disabled. No port or device access occurred."
+        }
+      ],
+      "structuredContent": {
+        "outcome": "failed",
+        "error": "Hardware and OS serial discovery are disabled. No port or device access occurred.",
+        "errorCode": "OPERATION_FAILED",
+        "requiresReidentification": false
+      },
+      "isError": true
+    }
+  ],
+  [
+    "dynamixel_targets",
+    {},
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"targets\":[],\"persistence\":\"session only; explicit operator config remains unchanged\"}"
+        }
+      ],
+      "structuredContent": {
+        "targets": [],
+        "persistence": "session only; explicit operator config remains unchanged"
+      }
+    }
+  ],
+  [
+    "dynamixel_models",
+    {
+      "query": "XL430",
+      "limit": 1
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"revision\":\"c88527af0888baea6f7ef3305bbbbb911b960759\",\"summary\":{\"modelReferenceDocuments\":103,\"indexDocuments\":11,\"productDocuments\":92,\"actuatorDocuments\":89,\"mechanicalReducerDocuments\":3,\"sharedPartialDocuments\":463,\"actuatorDocumentsByFamily\":{\"ax_series\":3,\"dx_series\":3,\"ex_series\":1,\"mx_series\":7,\"p_series\":6,\"pro_series\":17,\"rx_series\":4,\"x_series\":36,\"y_series\":12}},\"totalMatched\":2,\"models\":[{\"id\":\"x_series/xl_series/2xl430-w250\",\"title\":\"2XL430-W250\",\"aliases\":[\"2XL430-W250\",\"2XL430-W250-T\"],\"sidebarLabel\":\"2XL430-W250-T\",\"aliasEvidence\":{\"modelSource\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/2xl430-w250.mdx\",\"sidebarSource\":\"docusaurus/sidebars/dxl.ts\",\"sidebarBlobSha\":\"9969d67279ba0adff0963855cb234d31b0d9cc80\"},\"family\":\"x_series\",\"kind\":\"actuator\",\"generation\":\"model-specific; inspect firmware notes\",\"sourcePath\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/2xl430-w250.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/model_reference/x_series/xl_series/2xl430-w250.mdx\",\"canonicalCandidateUrl\":\"https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/2xl430-w250/\",\"websiteRetrieval\":\"not asserted by source indexing\",\"sourceTopics\":[{\"title\":\"2XL430-W250\",\"line\":59,\"level\":1},{\"title\":\"Specifications\",\"line\":61,\"level\":2},{\"title\":\"Performance Graph\",\"line\":92,\"level\":3},{\"title\":\"Control Table of EEPROM Area\",\"line\":112,\"level\":3},{\"title\":\"Control Table of RAM Area\",\"line\":137,\"level\":3},{\"title\":\"Control Table Description\",\"line\":207,\"level\":3},{\"title\":\"Model Number(0)\",\"line\":210,\"level\":4},{\"title\":\"Firmware Version(6)\",\"line\":213,\"level\":4},{\"title\":\"ID(7)\",\"line\":216,\"level\":4},{\"title\":\"Baud Rate(8)\",\"line\":226,\"level\":4},{\"title\":\"Return Delay Time(9)\",\"line\":236,\"level\":4},{\"title\":\"Drive Mode(10)\",\"line\":239,\"level\":4},{\"title\":\"Operating Mode(11)\",\"line\":242,\"level\":4},{\"title\":\"Secondary(Shadow) ID(12)\",\"line\":245,\"level\":4},{\"title\":\"Protocol type(13)\",\"line\":248,\"level\":4},{\"title\":\"Homing Offset(20)\",\"line\":258,\"level\":4},{\"title\":\"Moving Threshold(24)\",\"line\":261,\"level\":4},{\"title\":\"Temperature Limit(31)\",\"line\":264,\"level\":4},{\"title\":\"Min/Max Voltage Limit(34, 32)\",\"line\":268,\"level\":4},{\"title\":\"PWM Limit(36)\",\"line\":279,\"level\":4},{\"title\":\"Velocity Limit(44)\",\"line\":282,\"level\":4},{\"title\":\"Min/Max Position Limit(52, 48)\",\"line\":285,\"level\":4},{\"title\":\"Startup Configuration(60)\",\"line\":288,\"level\":4},{\"title\":\"Shutdown(63)\",\"line\":291,\"level\":4},{\"title\":\"Torque Enable(64)\",\"line\":294,\"level\":4},{\"title\":\"LED(65)\",\"line\":297,\"level\":4},{\"title\":\"Status Return Level(68)\",\"line\":300,\"level\":4},{\"title\":\"Registered Instruction(69)\",\"line\":303,\"level\":4},{\"title\":\"Hardware Error Status(70)\",\"line\":306,\"level\":4},{\"title\":\"Velocity PI Gain(76, 78)\",\"line\":311,\"level\":4},{\"title\":\"Position PID Gain(80, 82, 84), Feedforward 1st/2nd Gains(88, 90)\",\"line\":315,\"level\":4},{\"title\":\"Bus Watchdog(98)\",\"line\":318,\"level\":4},{\"title\":\"Goal PWM(100)\",\"line\":321,\"level\":4},{\"title\":\"Goal Velocity(104)\",\"line\":324,\"level\":4},{\"title\":\"Profile Acceleration(108)\",\"line\":327,\"level\":4},{\"title\":\"Profile Velocity(112)\",\"line\":331,\"level\":4},{\"title\":\"Goal Position(116)\",\"line\":334,\"level\":4},{\"title\":\"Realtime Tick(120)\",\"line\":337,\"level\":4},{\"title\":\"Moving(122)\",\"line\":340,\"level\":4},{\"title\":\"Moving Status(123)\",\"line\":343,\"level\":4},{\"title\":\"Present PWM(124)\",\"line\":346,\"level\":4},{\"title\":\"Present Load(126)\",\"line\":349,\"level\":4},{\"title\":\"Present Velocity(128)\",\"line\":353,\"level\":4},{\"title\":\"Present Position(132)\",\"line\":356,\"level\":4},{\"title\":\"Velocity Trajectory(136)\",\"line\":359,\"level\":4},{\"title\":\"Position Trajectory(140)\",\"line\":362,\"level\":4},{\"title\":\"Present Input Voltage(144)\",\"line\":365,\"level\":4},{\"title\":\"Present Temperature(146)\",\"line\":368,\"level\":4},{\"title\":\"Backup Ready(147)\",\"line\":371,\"level\":4},{\"title\":\"Indirect Address, Indirect Data\",\"line\":373,\"level\":4},{\"title\":\"Horn Assembly\",\"line\":377,\"level\":3},{\"title\":\"Frame Assembly\",\"line\":381,\"level\":3},{\"title\":\"Reference\",\"line\":385,\"level\":2},{\"title\":\"What is the Profile\",\"line\":395,\"level\":3},{\"title\":\"Certifications\",\"line\":399,\"level\":3},{\"title\":\"FCC\",\"line\":402,\"level\":4},{\"title\":\"Quick Start\",\"line\":406,\"level\":3},{\"title\":\"Connector Information\",\"line\":410,\"level\":3},{\"title\":\"Drawings\",\"line\":417,\"level\":3},{\"title\":\"Moment Of Inertia\",\"line\":426,\"level\":3}],\"unresolvedImports\":[],\"coverage\":{\"catalogIndexed\":true,\"sourceGraphIndexed\":true,\"conditionsRendered\":false,\"allFeatureClaimsSemanticallyVerified\":false,\"hardwareExecution\":\"separate source-bound named-capability conditions\"}}],\"guides\":[{\"id\":\"docusaurus/docs/dxl/cable_compatibility.mdx\",\"title\":\"cable_compatibility\",\"sourcePath\":\"docusaurus/docs/dxl/cable_compatibility.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/cable_compatibility.mdx\"},{\"id\":\"docusaurus/docs/dxl/protocol/crc.mdx\",\"title\":\"CRC-16 (IBM/ANSI)\",\"sourcePath\":\"docusaurus/docs/dxl/protocol/crc.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/protocol/crc.mdx\"},{\"id\":\"docusaurus/docs/dxl/protocol/faq_protocol_compatibility_table.mdx\",\"title\":\"DYNAMIXEL\",\"sourcePath\":\"docusaurus/docs/dxl/protocol/faq_protocol_compatibility_table.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/protocol/faq_protocol_compatibility_table.mdx\"},{\"id\":\"docusaurus/docs/dxl/protocol/protocol1.mdx\",\"title\":\"DYNAMIXEL Protocol 1.0\",\"sourcePath\":\"docusaurus/docs/dxl/protocol/protocol1.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/protocol/protocol1.mdx\"},{\"id\":\"docusaurus/docs/dxl/protocol/protocol2.mdx\",\"title\":\"DYNAMIXEL Protocol 2.0\",\"sourcePath\":\"docusaurus/docs/dxl/protocol/protocol2.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/protocol/protocol2.mdx\"},{\"id\":\"docusaurus/docs/faq/dxl-selection-guide.mdx\",\"title\":\"Getting Started\",\"sourcePath\":\"docusaurus/docs/faq/dxl-selection-guide.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/faq/dxl-selection-guide.mdx\"},{\"id\":\"docusaurus/docs/faq/faq_dynamixel.mdx\",\"title\":\"What is the difference between DYNAMIXEL Protocol 1.0 and 2.0?\",\"sourcePath\":\"docusaurus/docs/faq/faq_dynamixel.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/faq/faq_dynamixel.mdx\"},{\"id\":\"docusaurus/docs/software/dynamixel_wizard_2_0/advanced_features.mdx\",\"title\":\"Advanced Features\",\"sourcePath\":\"docusaurus/docs/software/dynamixel_wizard_2_0/advanced_features.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/software/dynamixel_wizard_2_0/advanced_features.mdx\"},{\"id\":\"docusaurus/docs/software/dynamixel_wizard_2_0/basic_features.mdx\",\"title\":\"Basic Features\",\"sourcePath\":\"docusaurus/docs/software/dynamixel_wizard_2_0/basic_features.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/software/dynamixel_wizard_2_0/basic_features.mdx\"},{\"id\":\"docusaurus/docs/software/dynamixel_wizard_2_0/installation.mdx\",\"title\":\"Installation\",\"sourcePath\":\"docusaurus/docs/software/dynamixel_wizard_2_0/installation.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/software/dynamixel_wizard_2_0/installation.mdx\"},{\"id\":\"docusaurus/docs/software/dynamixel_wizard_2_0/introduction.mdx\",\"title\":\"DYNAMIXEL Wizard 2.0\",\"sourcePath\":\"docusaurus/docs/software/dynamixel_wizard_2_0/introduction.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/software/dynamixel_wizard_2_0/introduction.mdx\"},{\"id\":\"docusaurus/docs/software/dynamixel_wizard_2_0/menu_description.mdx\",\"title\":\"Menu Description\",\"sourcePath\":\"docusaurus/docs/software/dynamixel_wizard_2_0/menu_description.mdx\",\"sourceUrl\":\"https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/software/dynamixel_wizard_2_0/menu_description.mdx\"}],\"warning\":\"Document counts are not all physical variants or semantically verified feature claims. No privileged documentation model tier; execution matrix is separate.\"}"
+        }
+      ],
+      "structuredContent": {
+        "revision": "c88527af0888baea6f7ef3305bbbbb911b960759",
+        "summary": {
+          "modelReferenceDocuments": 103,
+          "indexDocuments": 11,
+          "productDocuments": 92,
+          "actuatorDocuments": 89,
+          "mechanicalReducerDocuments": 3,
+          "sharedPartialDocuments": 463,
+          "actuatorDocumentsByFamily": {
+            "ax_series": 3,
+            "dx_series": 3,
+            "ex_series": 1,
+            "mx_series": 7,
+            "p_series": 6,
+            "pro_series": 17,
+            "rx_series": 4,
+            "x_series": 36,
+            "y_series": 12
+          }
+        },
+        "totalMatched": 2,
+        "models": [
+          {
+            "id": "x_series/xl_series/2xl430-w250",
+            "title": "2XL430-W250",
+            "aliases": [
+              "2XL430-W250",
+              "2XL430-W250-T"
+            ],
+            "sidebarLabel": "2XL430-W250-T",
+            "aliasEvidence": {
+              "modelSource": "docusaurus/docs/dxl/model_reference/x_series/xl_series/2xl430-w250.mdx",
+              "sidebarSource": "docusaurus/sidebars/dxl.ts",
+              "sidebarBlobSha": "9969d67279ba0adff0963855cb234d31b0d9cc80"
+            },
+            "family": "x_series",
+            "kind": "actuator",
+            "generation": "model-specific; inspect firmware notes",
+            "sourcePath": "docusaurus/docs/dxl/model_reference/x_series/xl_series/2xl430-w250.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/model_reference/x_series/xl_series/2xl430-w250.mdx",
+            "canonicalCandidateUrl": "https://docs.robotis.com/docs/dxl/model_reference/x_series/xl_series/2xl430-w250/",
+            "websiteRetrieval": "not asserted by source indexing",
+            "sourceTopics": [
+              {
+                "title": "2XL430-W250",
+                "line": 59,
+                "level": 1
+              },
+              {
+                "title": "Specifications",
+                "line": 61,
+                "level": 2
+              },
+              {
+                "title": "Performance Graph",
+                "line": 92,
+                "level": 3
+              },
+              {
+                "title": "Control Table of EEPROM Area",
+                "line": 112,
+                "level": 3
+              },
+              {
+                "title": "Control Table of RAM Area",
+                "line": 137,
+                "level": 3
+              },
+              {
+                "title": "Control Table Description",
+                "line": 207,
+                "level": 3
+              },
+              {
+                "title": "Model Number(0)",
+                "line": 210,
+                "level": 4
+              },
+              {
+                "title": "Firmware Version(6)",
+                "line": 213,
+                "level": 4
+              },
+              {
+                "title": "ID(7)",
+                "line": 216,
+                "level": 4
+              },
+              {
+                "title": "Baud Rate(8)",
+                "line": 226,
+                "level": 4
+              },
+              {
+                "title": "Return Delay Time(9)",
+                "line": 236,
+                "level": 4
+              },
+              {
+                "title": "Drive Mode(10)",
+                "line": 239,
+                "level": 4
+              },
+              {
+                "title": "Operating Mode(11)",
+                "line": 242,
+                "level": 4
+              },
+              {
+                "title": "Secondary(Shadow) ID(12)",
+                "line": 245,
+                "level": 4
+              },
+              {
+                "title": "Protocol type(13)",
+                "line": 248,
+                "level": 4
+              },
+              {
+                "title": "Homing Offset(20)",
+                "line": 258,
+                "level": 4
+              },
+              {
+                "title": "Moving Threshold(24)",
+                "line": 261,
+                "level": 4
+              },
+              {
+                "title": "Temperature Limit(31)",
+                "line": 264,
+                "level": 4
+              },
+              {
+                "title": "Min/Max Voltage Limit(34, 32)",
+                "line": 268,
+                "level": 4
+              },
+              {
+                "title": "PWM Limit(36)",
+                "line": 279,
+                "level": 4
+              },
+              {
+                "title": "Velocity Limit(44)",
+                "line": 282,
+                "level": 4
+              },
+              {
+                "title": "Min/Max Position Limit(52, 48)",
+                "line": 285,
+                "level": 4
+              },
+              {
+                "title": "Startup Configuration(60)",
+                "line": 288,
+                "level": 4
+              },
+              {
+                "title": "Shutdown(63)",
+                "line": 291,
+                "level": 4
+              },
+              {
+                "title": "Torque Enable(64)",
+                "line": 294,
+                "level": 4
+              },
+              {
+                "title": "LED(65)",
+                "line": 297,
+                "level": 4
+              },
+              {
+                "title": "Status Return Level(68)",
+                "line": 300,
+                "level": 4
+              },
+              {
+                "title": "Registered Instruction(69)",
+                "line": 303,
+                "level": 4
+              },
+              {
+                "title": "Hardware Error Status(70)",
+                "line": 306,
+                "level": 4
+              },
+              {
+                "title": "Velocity PI Gain(76, 78)",
+                "line": 311,
+                "level": 4
+              },
+              {
+                "title": "Position PID Gain(80, 82, 84), Feedforward 1st/2nd Gains(88, 90)",
+                "line": 315,
+                "level": 4
+              },
+              {
+                "title": "Bus Watchdog(98)",
+                "line": 318,
+                "level": 4
+              },
+              {
+                "title": "Goal PWM(100)",
+                "line": 321,
+                "level": 4
+              },
+              {
+                "title": "Goal Velocity(104)",
+                "line": 324,
+                "level": 4
+              },
+              {
+                "title": "Profile Acceleration(108)",
+                "line": 327,
+                "level": 4
+              },
+              {
+                "title": "Profile Velocity(112)",
+                "line": 331,
+                "level": 4
+              },
+              {
+                "title": "Goal Position(116)",
+                "line": 334,
+                "level": 4
+              },
+              {
+                "title": "Realtime Tick(120)",
+                "line": 337,
+                "level": 4
+              },
+              {
+                "title": "Moving(122)",
+                "line": 340,
+                "level": 4
+              },
+              {
+                "title": "Moving Status(123)",
+                "line": 343,
+                "level": 4
+              },
+              {
+                "title": "Present PWM(124)",
+                "line": 346,
+                "level": 4
+              },
+              {
+                "title": "Present Load(126)",
+                "line": 349,
+                "level": 4
+              },
+              {
+                "title": "Present Velocity(128)",
+                "line": 353,
+                "level": 4
+              },
+              {
+                "title": "Present Position(132)",
+                "line": 356,
+                "level": 4
+              },
+              {
+                "title": "Velocity Trajectory(136)",
+                "line": 359,
+                "level": 4
+              },
+              {
+                "title": "Position Trajectory(140)",
+                "line": 362,
+                "level": 4
+              },
+              {
+                "title": "Present Input Voltage(144)",
+                "line": 365,
+                "level": 4
+              },
+              {
+                "title": "Present Temperature(146)",
+                "line": 368,
+                "level": 4
+              },
+              {
+                "title": "Backup Ready(147)",
+                "line": 371,
+                "level": 4
+              },
+              {
+                "title": "Indirect Address, Indirect Data",
+                "line": 373,
+                "level": 4
+              },
+              {
+                "title": "Horn Assembly",
+                "line": 377,
+                "level": 3
+              },
+              {
+                "title": "Frame Assembly",
+                "line": 381,
+                "level": 3
+              },
+              {
+                "title": "Reference",
+                "line": 385,
+                "level": 2
+              },
+              {
+                "title": "What is the Profile",
+                "line": 395,
+                "level": 3
+              },
+              {
+                "title": "Certifications",
+                "line": 399,
+                "level": 3
+              },
+              {
+                "title": "FCC",
+                "line": 402,
+                "level": 4
+              },
+              {
+                "title": "Quick Start",
+                "line": 406,
+                "level": 3
+              },
+              {
+                "title": "Connector Information",
+                "line": 410,
+                "level": 3
+              },
+              {
+                "title": "Drawings",
+                "line": 417,
+                "level": 3
+              },
+              {
+                "title": "Moment Of Inertia",
+                "line": 426,
+                "level": 3
+              }
+            ],
+            "unresolvedImports": [],
+            "coverage": {
+              "catalogIndexed": true,
+              "sourceGraphIndexed": true,
+              "conditionsRendered": false,
+              "allFeatureClaimsSemanticallyVerified": false,
+              "hardwareExecution": "separate source-bound named-capability conditions"
+            }
+          }
+        ],
+        "guides": [
+          {
+            "id": "docusaurus/docs/dxl/cable_compatibility.mdx",
+            "title": "cable_compatibility",
+            "sourcePath": "docusaurus/docs/dxl/cable_compatibility.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/cable_compatibility.mdx"
+          },
+          {
+            "id": "docusaurus/docs/dxl/protocol/crc.mdx",
+            "title": "CRC-16 (IBM/ANSI)",
+            "sourcePath": "docusaurus/docs/dxl/protocol/crc.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/protocol/crc.mdx"
+          },
+          {
+            "id": "docusaurus/docs/dxl/protocol/faq_protocol_compatibility_table.mdx",
+            "title": "DYNAMIXEL",
+            "sourcePath": "docusaurus/docs/dxl/protocol/faq_protocol_compatibility_table.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/protocol/faq_protocol_compatibility_table.mdx"
+          },
+          {
+            "id": "docusaurus/docs/dxl/protocol/protocol1.mdx",
+            "title": "DYNAMIXEL Protocol 1.0",
+            "sourcePath": "docusaurus/docs/dxl/protocol/protocol1.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/protocol/protocol1.mdx"
+          },
+          {
+            "id": "docusaurus/docs/dxl/protocol/protocol2.mdx",
+            "title": "DYNAMIXEL Protocol 2.0",
+            "sourcePath": "docusaurus/docs/dxl/protocol/protocol2.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/dxl/protocol/protocol2.mdx"
+          },
+          {
+            "id": "docusaurus/docs/faq/dxl-selection-guide.mdx",
+            "title": "Getting Started",
+            "sourcePath": "docusaurus/docs/faq/dxl-selection-guide.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/faq/dxl-selection-guide.mdx"
+          },
+          {
+            "id": "docusaurus/docs/faq/faq_dynamixel.mdx",
+            "title": "What is the difference between DYNAMIXEL Protocol 1.0 and 2.0?",
+            "sourcePath": "docusaurus/docs/faq/faq_dynamixel.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/faq/faq_dynamixel.mdx"
+          },
+          {
+            "id": "docusaurus/docs/software/dynamixel_wizard_2_0/advanced_features.mdx",
+            "title": "Advanced Features",
+            "sourcePath": "docusaurus/docs/software/dynamixel_wizard_2_0/advanced_features.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/software/dynamixel_wizard_2_0/advanced_features.mdx"
+          },
+          {
+            "id": "docusaurus/docs/software/dynamixel_wizard_2_0/basic_features.mdx",
+            "title": "Basic Features",
+            "sourcePath": "docusaurus/docs/software/dynamixel_wizard_2_0/basic_features.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/software/dynamixel_wizard_2_0/basic_features.mdx"
+          },
+          {
+            "id": "docusaurus/docs/software/dynamixel_wizard_2_0/installation.mdx",
+            "title": "Installation",
+            "sourcePath": "docusaurus/docs/software/dynamixel_wizard_2_0/installation.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/software/dynamixel_wizard_2_0/installation.mdx"
+          },
+          {
+            "id": "docusaurus/docs/software/dynamixel_wizard_2_0/introduction.mdx",
+            "title": "DYNAMIXEL Wizard 2.0",
+            "sourcePath": "docusaurus/docs/software/dynamixel_wizard_2_0/introduction.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/software/dynamixel_wizard_2_0/introduction.mdx"
+          },
+          {
+            "id": "docusaurus/docs/software/dynamixel_wizard_2_0/menu_description.mdx",
+            "title": "Menu Description",
+            "sourcePath": "docusaurus/docs/software/dynamixel_wizard_2_0/menu_description.mdx",
+            "sourceUrl": "https://github.com/ROBOTIS-GIT/docs/blob/c88527af0888baea6f7ef3305bbbbb911b960759/docusaurus/docs/software/dynamixel_wizard_2_0/menu_description.mdx"
+          }
+        ],
+        "warning": "Document counts are not all physical variants or semantically verified feature claims. No privileged documentation model tier; execution matrix is separate."
+      }
+    }
+  ],
+  [
+    "robotis_sources",
+    {
+      "query": "OMY"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"reviewedOn\":\"2026-10-24\",\"sources\":[{\"id\":\"nav-abee11e9f36c\",\"title\":\"OMY\",\"url\":\"https://docs.robotis.com/docs/systems/omy/introduction\",\"family\":\"robot-platform\",\"tags\":[\"systems\",\"OMY\",\"systems/omy/introduction\"],\"coverage\":\"discovered-only\",\"reviewedOn\":null,\"discoveredOn\":\"2026-10-24\",\"lifecycle\":\"unknown; catalog inclusion does not prove current availability\",\"execution\":\"none\",\"lastRetrieval\":{\"checkedOn\":\"2026-10-24\",\"status\":\"retrieved\",\"detail\":\"HTTP 200\"}}],\"completePortfolio\":false,\"next\":\"Fetch the exact official page using the host web tool and check product/version before answering.\"}"
+        }
+      ],
+      "structuredContent": {
+        "reviewedOn": "2026-10-24",
+        "sources": [
+          {
+            "id": "nav-abee11e9f36c",
+            "title": "OMY",
+            "url": "https://docs.robotis.com/docs/systems/omy/introduction",
+            "family": "robot-platform",
+            "tags": [
+              "systems",
+              "OMY",
+              "systems/omy/introduction"
+            ],
+            "coverage": "discovered-only",
+            "reviewedOn": null,
+            "discoveredOn": "2026-10-24",
+            "lifecycle": "unknown; catalog inclusion does not prove current availability",
+            "execution": "none",
+            "lastRetrieval": {
+              "checkedOn": "2026-10-24",
+              "status": "retrieved",
+              "detail": "HTTP 200"
+            }
+          }
+        ],
+        "completePortfolio": false,
+        "next": "Fetch the exact official page using the host web tool and check product/version before answering."
+      }
+    }
+  ],
+  [
+    "robotis_code",
+    {
+      "action": "index",
+      "query": "control",
+      "limit": 2
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"checkedOn\":\"2026-10-26\",\"total\":1240,\"matches\":[{\"package\":\"dynamixel_hardware_interface\",\"profile\":\"main\",\"revision\":\"6bb5f93ecad1fe3c231e3ece580344e8f0a6efc3\",\"path\":\"CHANGELOG.rst\",\"blobSha\":\"6484a631fccb55dccf199f2a3b4b7781e5c6d410\",\"lineCount\":143,\"definitions\":[],\"references\":[{\"line\":12,\"terms\":[\"Fixed\",\"control\",\"deprecated\",\"for\",\"interface\",\"ros2\"]},{\"line\":90,\"terms\":[\"Implemented\",\"control\",\"device\",\"enable\",\"global\",\"per\",\"replacing\",\"torque\"]},{\"line\":119,\"terms\":[\"Control\",\"Current\",\"Goal\",\"Support\",\"for\"]},{\"line\":137,\"terms\":[\"Added\",\"Dynamixel\",\"X\",\"control\",\"entries\",\"for\",\"new\",\"table\"]}],\"matchingReferenceLines\":4,\"url\":\"https://github.com/ROBOTIS-GIT/dynamixel_hardware_interface/blob/6bb5f93ecad1fe3c231e3ece580344e8f0a6efc3/CHANGELOG.rst\"},{\"package\":\"dynamixel_hardware_interface\",\"profile\":\"main\",\"revision\":\"6bb5f93ecad1fe3c231e3ece580344e8f0a6efc3\",\"path\":\"LICENSE\",\"blobSha\":\"261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64\",\"lineCount\":201,\"definitions\":[],\"references\":[{\"line\":16,\"terms\":[\"are\",\"by\",\"common\",\"control\",\"controlled\",\"entities\",\"or\",\"other\",\"that\",\"under\"]},{\"line\":17,\"terms\":[\"For\",\"control\",\"definition\",\"entity\",\"of\",\"purposes\",\"that\",\"the\",\"this\",\"with\"]},{\"line\":18,\"terms\":[\"cause\",\"control\",\"direct\",\"i\",\"indirect\",\"means\",\"or\",\"power\",\"the\",\"to\"]},{\"line\":56,\"terms\":[\"code\",\"communication\",\"control\",\"electronic\",\"lists\",\"mailing\",\"on\",\"source\",\"systems\"]}],\"matchingReferenceLines\":4,\"url\":\"https://github.com/ROBOTIS-GIT/dynamixel_hardware_interface/blob/6bb5f93ecad1fe3c231e3ece580344e8f0a6efc3/LICENSE\"}],\"nextOffset\":2,\"indexKind\":\"Git-blob inventory and lexical locators, not semantic verification of every file\",\"warning\":\"Lexical references locate declarations and potential callers; inspect source bodies, conditions and configuration before claiming behavior. A branch snapshot does not identify the installed binary.\"}"
+        }
+      ],
+      "structuredContent": {
+        "checkedOn": "2026-10-26",
+        "total": 1240,
+        "matches": [
+          {
+            "package": "dynamixel_hardware_interface",
+            "profile": "main",
+            "revision": "6bb5f93ecad1fe3c231e3ece580344e8f0a6efc3",
+            "path": "CHANGELOG.rst",
+            "blobSha": "6484a631fccb55dccf199f2a3b4b7781e5c6d410",
+            "lineCount": 143,
+            "definitions": [],
+            "references": [
+              {
+                "line": 12,
+                "terms": [
+                  "Fixed",
+                  "control",
+                  "deprecated",
+                  "for",
+                  "interface",
+                  "ros2"
+                ]
+              },
+              {
+                "line": 90,
+                "terms": [
+                  "Implemented",
+                  "control",
+                  "device",
+                  "enable",
+                  "global",
+                  "per",
+                  "replacing",
+                  "torque"
+                ]
+              },
+              {
+                "line": 119,
+                "terms": [
+                  "Control",
+                  "Current",
+                  "Goal",
+                  "Support",
+                  "for"
+                ]
+              },
+              {
+                "line": 137,
+                "terms": [
+                  "Added",
+                  "Dynamixel",
+                  "X",
+                  "control",
+                  "entries",
+                  "for",
+                  "new",
+                  "table"
+                ]
+              }
+            ],
+            "matchingReferenceLines": 4,
+            "url": "https://github.com/ROBOTIS-GIT/dynamixel_hardware_interface/blob/6bb5f93ecad1fe3c231e3ece580344e8f0a6efc3/CHANGELOG.rst"
+          },
+          {
+            "package": "dynamixel_hardware_interface",
+            "profile": "main",
+            "revision": "6bb5f93ecad1fe3c231e3ece580344e8f0a6efc3",
+            "path": "LICENSE",
+            "blobSha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+            "lineCount": 201,
+            "definitions": [],
+            "references": [
+              {
+                "line": 16,
+                "terms": [
+                  "are",
+                  "by",
+                  "common",
+                  "control",
+                  "controlled",
+                  "entities",
+                  "or",
+                  "other",
+                  "that",
+                  "under"
+                ]
+              },
+              {
+                "line": 17,
+                "terms": [
+                  "For",
+                  "control",
+                  "definition",
+                  "entity",
+                  "of",
+                  "purposes",
+                  "that",
+                  "the",
+                  "this",
+                  "with"
+                ]
+              },
+              {
+                "line": 18,
+                "terms": [
+                  "cause",
+                  "control",
+                  "direct",
+                  "i",
+                  "indirect",
+                  "means",
+                  "or",
+                  "power",
+                  "the",
+                  "to"
+                ]
+              },
+              {
+                "line": 56,
+                "terms": [
+                  "code",
+                  "communication",
+                  "control",
+                  "electronic",
+                  "lists",
+                  "mailing",
+                  "on",
+                  "source",
+                  "systems"
+                ]
+              }
+            ],
+            "matchingReferenceLines": 4,
+            "url": "https://github.com/ROBOTIS-GIT/dynamixel_hardware_interface/blob/6bb5f93ecad1fe3c231e3ece580344e8f0a6efc3/LICENSE"
+          }
+        ],
+        "nextOffset": 2,
+        "indexKind": "Git-blob inventory and lexical locators, not semantic verification of every file",
+        "warning": "Lexical references locate declarations and potential callers; inspect source bodies, conditions and configuration before claiming behavior. A branch snapshot does not identify the installed binary."
+      }
+    }
+  ],
+  [
+    "dynamixel_registry",
+    {
+      "catalogId": "nonexistent"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"models\":[],\"catalogSummary\":{\"actuatorDocuments\":89,\"mechanicalDocuments\":3},\"hardwareEnabled\":false,\"targets\":[],\"targetDetails\":[],\"buses\":[],\"runtimeTested\":\"mocks only; no installed-host or physical-device verification\",\"unsupported\":[\"unreviewed writes\",\"reset\",\"reboot\",\"flashing\",\"unresolved per-item semantics\"]}"
+        }
+      ],
+      "structuredContent": {
+        "models": [],
+        "catalogSummary": {
+          "actuatorDocuments": 89,
+          "mechanicalDocuments": 3
+        },
+        "hardwareEnabled": false,
+        "targets": [],
+        "targetDetails": [],
+        "buses": [],
+        "runtimeTested": "mocks only; no installed-host or physical-device verification",
+        "unsupported": [
+          "unreviewed writes",
+          "reset",
+          "reboot",
+          "flashing",
+          "unresolved per-item semantics"
+        ]
+      }
+    }
+  ],
+  [
+    "dynamixel_scan",
+    {
+      "port": "MOCK",
+      "ids": [
+        1
+      ],
+      "bauds": [
+        57600
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"executed\":false,\"plan\":{\"ids\":[1],\"bauds\":[57600],\"protocols\":[1,2],\"timeoutMs\":30,\"budgetMs\":5000,\"probes\":2,\"estimatedMs\":2180,\"maxIdentityPackets\":3}}"
+        }
+      ],
+      "structuredContent": {
+        "executed": false,
+        "plan": {
+          "ids": [
+            1
+          ],
+          "bauds": [
+            57600
+          ],
+          "protocols": [
+            1,
+            2
+          ],
+          "timeoutMs": 30,
+          "budgetMs": 5000,
+          "probes": 2,
+          "estimatedMs": 2180,
+          "maxIdentityPackets": 3
+        }
+      }
+    }
+  ],
+  [
+    "dynamixel_read",
+    {
+      "target": "bad",
+      "item": "ID"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "Select one target from a completed scan or operator config"
+        }
+      ],
+      "structuredContent": {
+        "outcome": "failed",
+        "error": "Select one target from a completed scan or operator config",
+        "errorCode": "OPERATION_FAILED",
+        "requiresReidentification": false
+      },
+      "isError": true
+    }
+  ],
+  [
+    "dynamixel_scan",
+    {},
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "Input validation error: Invalid arguments for tool dynamixel_scan: ids: Invalid input: expected array, received undefined, bauds: Invalid input: expected array, received undefined"
+        }
+      ],
+      "isError": true
+    }
+  ],
+  [
+    "dynamixel_ports",
+    {
+      "confirmed": "true"
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "Input validation error: Invalid arguments for tool dynamixel_ports: confirmed: Invalid input: expected boolean, received string"
+        }
+      ],
+      "isError": true
+    }
+  ],
+  [
+    "dynamixel_scan",
+    {
+      "port": "/MOCK-ONLY",
+      "ids": [
+        1,
+        2
+      ],
+      "bauds": [
+        57600
+      ],
+      "protocols": [
+        2
+      ],
+      "dryRun": false,
+      "confirmed": true
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"devices\":[{\"id\":1,\"modelNumber\":1200,\"firmwareVersion\":52,\"protocol\":2,\"present\":true,\"identityComplete\":true,\"catalogCandidates\":[\"x_series/xl_series/xl330-m288\"],\"baud\":57600,\"configurationSupported\":true,\"capabilityCheckRequired\":true}],\"completed\":2,\"planned\":2,\"complete\":true,\"errors\":[],\"closureConfirmed\":true,\"selectionRequired\":true,\"warning\":\"A scan cannot prove uniqueness, exclude duplicate IDs or discover every unscanned protocol/rate. Identity-read failures preserve observed presence; no Status Return Level changes.\",\"busReservationReleased\":true,\"scanId\":\"3542820c-9b0a-416b-9e05-b3ce0f3f2ef8\",\"candidates\":[{\"id\":1,\"modelNumber\":1200,\"firmwareVersion\":52,\"protocol\":2,\"present\":true,\"identityComplete\":true,\"catalogCandidates\":[\"x_series/xl_series/xl330-m288\"],\"baud\":57600,\"configurationSupported\":true,\"capabilityCheckRequired\":true,\"candidateId\":\"d74dc356-e248-4bd5-a087-76fc8f8e75c1\"}],\"expiresAt\":\"2026-12-15T08:44:54.298Z\",\"next\":\"Select the requested observed candidate when the current task already identifies it and verifies addressing; ask only if target/addressing is unresolved.\"}"
+        }
+      ],
+      "structuredContent": {
+        "devices": [
+          {
+            "id": 1,
+            "modelNumber": 1200,
+            "firmwareVersion": 52,
+            "protocol": 2,
+            "present": true,
+            "identityComplete": true,
+            "catalogCandidates": [
+              "x_series/xl_series/xl330-m288"
+            ],
+            "baud": 57600,
+            "configurationSupported": true,
+            "capabilityCheckRequired": true
+          }
+        ],
+        "completed": 2,
+        "planned": 2,
+        "complete": true,
+        "errors": [],
+        "closureConfirmed": true,
+        "selectionRequired": true,
+        "warning": "A scan cannot prove uniqueness, exclude duplicate IDs or discover every unscanned protocol/rate. Identity-read failures preserve observed presence; no Status Return Level changes.",
+        "busReservationReleased": true,
+        "scanId": "3542820c-9b0a-416b-9e05-b3ce0f3f2ef8",
+        "candidates": [
+          {
+            "id": 1,
+            "modelNumber": 1200,
+            "firmwareVersion": 52,
+            "protocol": 2,
+            "present": true,
+            "identityComplete": true,
+            "catalogCandidates": [
+              "x_series/xl_series/xl330-m288"
+            ],
+            "baud": 57600,
+            "configurationSupported": true,
+            "capabilityCheckRequired": true,
+            "candidateId": "d74dc356-e248-4bd5-a087-76fc8f8e75c1"
+          }
+        ],
+        "expiresAt": "2026-12-15T08:44:54.298Z",
+        "next": "Select the requested observed candidate when the current task already identifies it and verifies addressing; ask only if target/addressing is unresolved."
+      }
+    }
+  ],
+  [
+    "dynamixel_select",
+    {
+      "scanId": "3542820c-9b0a-416b-9e05-b3ce0f3f2ef8",
+      "candidateId": "d74dc356-e248-4bd5-a087-76fc8f8e75c1",
+      "name": "left",
+      "confirmed": true,
+      "isolatedBus": true
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"target\":{\"name\":\"left\",\"port\":\"/MOCK-ONLY\",\"model\":1200,\"firmware\":52,\"id\":1,\"baud\":57600,\"protocol\":2,\"catalogId\":\"x_series/xl_series/xl330-m288\",\"peerIds\":[],\"isolatedBus\":true,\"addressingVerified\":true,\"allowScan\":true,\"allowConfigure\":true,\"status\":\"ready\",\"revision\":0,\"knownSecondaryListeners\":[],\"persistence\":\"session only; operator config file is unchanged\"}}"
+        }
+      ],
+      "structuredContent": {
+        "target": {
+          "name": "left",
+          "port": "/MOCK-ONLY",
+          "model": 1200,
+          "firmware": 52,
+          "id": 1,
+          "baud": 57600,
+          "protocol": 2,
+          "catalogId": "x_series/xl_series/xl330-m288",
+          "peerIds": [],
+          "isolatedBus": true,
+          "addressingVerified": true,
+          "allowScan": true,
+          "allowConfigure": true,
+          "status": "ready",
+          "revision": 0,
+          "knownSecondaryListeners": [],
+          "persistence": "session only; operator config file is unchanged"
+        }
+      }
+    }
+  ],
+  [
+    "dynamixel_read",
+    {
+      "target": "left",
+      "item": "LED",
+      "dryRun": true,
+      "confirmed": true
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"executed\":false,\"items\":[{\"item\":\"LED@65\",\"address\":65,\"width\":1,\"readStatus\":\"resolved-raw\",\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137}}]}"
+        }
+      ],
+      "structuredContent": {
+        "executed": false,
+        "items": [
+          {
+            "item": "LED@65",
+            "address": 65,
+            "width": 1,
+            "readStatus": "resolved-raw",
+            "source": {
+              "path": "docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx",
+              "blobSha": "651310e00f09478bd51d67751d45ebe826b3ed90",
+              "line": 137
+            }
+          }
+        ]
+      }
+    }
+  ],
+  [
+    "dynamixel_read",
+    {
+      "target": "left",
+      "item": "LED",
+      "dryRun": false,
+      "confirmed": true
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"outcome\":\"read\",\"items\":[{\"item\":\"LED@65\",\"bytes\":[0],\"rawUnsigned\":0,\"value\":0,\"encoding\":\"unsigned\",\"unit\":\"-\",\"scale\":null,\"interpretation\":\"documented raw value\",\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137}}],\"closureConfirmed\":true,\"busReservationReleased\":true}"
+        }
+      ],
+      "structuredContent": {
+        "outcome": "read",
+        "items": [
+          {
+            "item": "LED@65",
+            "bytes": [
+              0
+            ],
+            "rawUnsigned": 0,
+            "value": 0,
+            "encoding": "unsigned",
+            "unit": "-",
+            "scale": null,
+            "interpretation": "documented raw value",
+            "source": {
+              "path": "docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx",
+              "blobSha": "651310e00f09478bd51d67751d45ebe826b3ed90",
+              "line": 137
+            }
+          }
+        ],
+        "closureConfirmed": true,
+        "busReservationReleased": true
+      }
+    }
+  ],
+  [
+    "dynamixel_write",
+    {
+      "target": "left",
+      "item": "LED",
+      "dryRun": true,
+      "confirmed": true,
+      "value": 1
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"executed\":false,\"item\":{\"name\":\"LED\",\"address\":65,\"width\":1,\"access\":\"RW\",\"memory\":\"RAM\",\"sourceLine\":137,\"rawCells\":{\"address\":\"65\",\"size(byte)\":\"1\",\"dataname\":\"LED\",\"access\":\"RW\",\"initialvalue\":\"0\",\"range\":\"0 ~ 1\",\"unit\":\"-\"},\"key\":\"LED@65\",\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137},\"readStatus\":\"resolved-raw\",\"encoding\":\"unsigned\",\"range\":[0,1],\"enums\":null,\"scale\":null,\"unit\":\"-\",\"write\":{\"status\":\"resolved\",\"kind\":\"direct\",\"encoding\":\"unsigned\",\"bounds\":[0,1],\"requiresTorqueOff\":false,\"requiresLockZero\":false,\"sources\":[{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"line\":287,\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\"},{\"path\":\"docusaurus/docs/dxl/_partials/x/control_table_led.mdx\",\"line\":1,\"blobSha\":\"5935bdd9e5c7f30787cb2b08a9f12f3eb4a9001a\",\"props\":{}},{\"path\":\"docusaurus/docs/dxl/_partials/x/control_table.mdx\",\"line\":1,\"blobSha\":\"0d1544b6b616b7622824aba8d207c0114d094139\"}],\"warnings\":[],\"rangeExpressions\":{\"lower\":{\"constant\":0},\"upper\":{\"constant\":1}}}},\"requested\":1,\"pending\":[\"live identity\",\"documented item preconditions\",\"readback\"],\"warning\":\"Preview performs no device I/O and is not an observed state or permission to change other items\"}"
+        }
+      ],
+      "structuredContent": {
+        "executed": false,
+        "item": {
+          "name": "LED",
+          "address": 65,
+          "width": 1,
+          "access": "RW",
+          "memory": "RAM",
+          "sourceLine": 137,
+          "rawCells": {
+            "address": "65",
+            "size(byte)": "1",
+            "dataname": "LED",
+            "access": "RW",
+            "initialvalue": "0",
+            "range": "0 ~ 1",
+            "unit": "-"
+          },
+          "key": "LED@65",
+          "source": {
+            "path": "docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx",
+            "blobSha": "651310e00f09478bd51d67751d45ebe826b3ed90",
+            "line": 137
+          },
+          "readStatus": "resolved-raw",
+          "encoding": "unsigned",
+          "range": [
+            0,
+            1
+          ],
+          "enums": null,
+          "scale": null,
+          "unit": "-",
+          "write": {
+            "status": "resolved",
+            "kind": "direct",
+            "encoding": "unsigned",
+            "bounds": [
+              0,
+              1
+            ],
+            "requiresTorqueOff": false,
+            "requiresLockZero": false,
+            "sources": [
+              {
+                "path": "docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx",
+                "line": 287,
+                "blobSha": "651310e00f09478bd51d67751d45ebe826b3ed90"
+              },
+              {
+                "path": "docusaurus/docs/dxl/_partials/x/control_table_led.mdx",
+                "line": 1,
+                "blobSha": "5935bdd9e5c7f30787cb2b08a9f12f3eb4a9001a",
+                "props": {}
+              },
+              {
+                "path": "docusaurus/docs/dxl/_partials/x/control_table.mdx",
+                "line": 1,
+                "blobSha": "0d1544b6b616b7622824aba8d207c0114d094139"
+              }
+            ],
+            "warnings": [],
+            "rangeExpressions": {
+              "lower": {
+                "constant": 0
+              },
+              "upper": {
+                "constant": 1
+              }
+            }
+          }
+        },
+        "requested": 1,
+        "pending": [
+          "live identity",
+          "documented item preconditions",
+          "readback"
+        ],
+        "warning": "Preview performs no device I/O and is not an observed state or permission to change other items"
+      }
+    }
+  ],
+  [
+    "dynamixel_write",
+    {
+      "target": "left",
+      "item": "LED",
+      "dryRun": false,
+      "confirmed": true,
+      "value": 1
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"outcome\":\"verified\",\"item\":\"LED@65\",\"requested\":1,\"location\":{\"id\":1,\"baud\":57600,\"protocol\":2},\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137},\"warnings\":[],\"identityVerifiedBefore\":true,\"effectItem\":\"LED\",\"before\":0,\"preconditions\":{},\"observed\":1,\"meaning\":\"Register state/equivalent documented representation verified; not physical behavior or trajectory completion\",\"closureConfirmed\":true,\"busReservationReleased\":true,\"sessionTarget\":{\"name\":\"left\",\"port\":\"/MOCK-ONLY\",\"model\":1200,\"firmware\":52,\"id\":1,\"baud\":57600,\"protocol\":2,\"catalogId\":\"x_series/xl_series/xl330-m288\",\"peerIds\":[],\"isolatedBus\":true,\"addressingVerified\":true,\"allowScan\":true,\"allowConfigure\":true,\"status\":\"ready\",\"revision\":1,\"canonicalPort\":\"/MOCK-ONLY\",\"knownSecondaryListeners\":[],\"persistence\":\"session only; operator config file is unchanged\"}}"
+        }
+      ],
+      "structuredContent": {
+        "outcome": "verified",
+        "item": "LED@65",
+        "requested": 1,
+        "location": {
+          "id": 1,
+          "baud": 57600,
+          "protocol": 2
+        },
+        "source": {
+          "path": "docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx",
+          "blobSha": "651310e00f09478bd51d67751d45ebe826b3ed90",
+          "line": 137
+        },
+        "warnings": [],
+        "identityVerifiedBefore": true,
+        "effectItem": "LED",
+        "before": 0,
+        "preconditions": {},
+        "observed": 1,
+        "meaning": "Register state/equivalent documented representation verified; not physical behavior or trajectory completion",
+        "closureConfirmed": true,
+        "busReservationReleased": true,
+        "sessionTarget": {
+          "name": "left",
+          "port": "/MOCK-ONLY",
+          "model": 1200,
+          "firmware": 52,
+          "id": 1,
+          "baud": 57600,
+          "protocol": 2,
+          "catalogId": "x_series/xl_series/xl330-m288",
+          "peerIds": [],
+          "isolatedBus": true,
+          "addressingVerified": true,
+          "allowScan": true,
+          "allowConfigure": true,
+          "status": "ready",
+          "revision": 1,
+          "canonicalPort": "/MOCK-ONLY",
+          "knownSecondaryListeners": [],
+          "persistence": "session only; operator config file is unchanged"
+        }
+      }
+    }
+  ],
+  [
+    "dynamixel_ping",
+    {
+      "target": "left",
+      "confirmed": true,
+      "dryRun": false
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"outcome\":\"read\",\"identities\":[{\"id\":1,\"modelNumber\":1200,\"firmwareVersion\":52}],\"items\":[],\"interpretation\":\"Raw bytes only; no catalog, signed encoding, physical units or write permission is inferred\",\"closureConfirmed\":true,\"busReservationReleased\":true}"
+        }
+      ],
+      "structuredContent": {
+        "outcome": "read",
+        "identities": [
+          {
+            "id": 1,
+            "modelNumber": 1200,
+            "firmwareVersion": 52
+          }
+        ],
+        "items": [],
+        "interpretation": "Raw bytes only; no catalog, signed encoding, physical units or write permission is inferred",
+        "closureConfirmed": true,
+        "busReservationReleased": true
+      }
+    }
+  ],
+  [
+    "dynamixel_read_raw",
+    {
+      "target": "left",
+      "address": 65,
+      "length": 1,
+      "confirmed": true,
+      "dryRun": false
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"outcome\":\"read\",\"identities\":[{\"id\":1,\"modelNumber\":1200,\"firmwareVersion\":52}],\"items\":[{\"id\":1,\"bytes\":[1]}],\"interpretation\":\"Raw bytes only; no catalog, signed encoding, physical units or write permission is inferred\",\"closureConfirmed\":true,\"busReservationReleased\":true}"
+        }
+      ],
+      "structuredContent": {
+        "outcome": "read",
+        "identities": [
+          {
+            "id": 1,
+            "modelNumber": 1200,
+            "firmwareVersion": 52
+          }
+        ],
+        "items": [
+          {
+            "id": 1,
+            "bytes": [
+              1
+            ]
+          }
+        ],
+        "interpretation": "Raw bytes only; no catalog, signed encoding, physical units or write permission is inferred",
+        "closureConfirmed": true,
+        "busReservationReleased": true
+      }
+    }
+  ],
+  [
+    "dynamixel_targets",
+    {},
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"targets\":[{\"name\":\"left\",\"port\":\"/MOCK-ONLY\",\"model\":1200,\"firmware\":52,\"id\":1,\"baud\":57600,\"protocol\":2,\"catalogId\":\"x_series/xl_series/xl330-m288\",\"peerIds\":[],\"isolatedBus\":true,\"addressingVerified\":true,\"allowScan\":true,\"allowConfigure\":true,\"status\":\"ready\",\"revision\":1,\"canonicalPort\":\"/MOCK-ONLY\",\"knownSecondaryListeners\":[],\"persistence\":\"session only; operator config file is unchanged\"}],\"persistence\":\"session only; explicit operator config remains unchanged\"}"
+        }
+      ],
+      "structuredContent": {
+        "targets": [
+          {
+            "name": "left",
+            "port": "/MOCK-ONLY",
+            "model": 1200,
+            "firmware": 52,
+            "id": 1,
+            "baud": 57600,
+            "protocol": 2,
+            "catalogId": "x_series/xl_series/xl330-m288",
+            "peerIds": [],
+            "isolatedBus": true,
+            "addressingVerified": true,
+            "allowScan": true,
+            "allowConfigure": true,
+            "status": "ready",
+            "revision": 1,
+            "canonicalPort": "/MOCK-ONLY",
+            "knownSecondaryListeners": [],
+            "persistence": "session only; operator config file is unchanged"
+          }
+        ],
+        "persistence": "session only; explicit operator config remains unchanged"
+      }
+    }
+  ]
+]

@@ -1,6 +1,7 @@
-"""Verify install ZIP without npm/pip installs, site packages or source-tree links."""
+"""Exercise the two host declarations with an isolated MCP client."""
 
 import argparse
+import asyncio
 import hashlib
 import json
 import os
@@ -9,9 +10,48 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from mcp import ClientSession, StdioServerParameters, stdio_client
 from package_runtime import extract_runtime, verify_files
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+async def smoke(root, cwd, env):
+    for manifest, var in (
+        ("mcp.json", "${PLUGIN_ROOT}"),
+        (".claude-plugin/plugin.json", "${CLAUDE_PLUGIN_ROOT}"),
+    ):
+        server = json.loads((root / manifest).read_bytes())["mcpServers"]["cyclo-mcp"]
+        command = server["command"]
+        args = [a.replace(var, str(root)) for a in server["args"]]
+        if (root / "vendor").is_dir():
+            assert command == ("python" if os.name == "nt" else "python3")
+            assert "-I" in args and "-S" in args
+        else:
+            assert command == "uv"
+        subprocess.run([command, *args, "--doctor"], env=env, cwd=cwd, check=True, timeout=60)
+        async with stdio_client(
+            StdioServerParameters(command=command, args=args, cwd=cwd, env=env)
+        ) as streams:
+            async with ClientSession(*streams, read_timeout_seconds=30) as client:
+                hello = await client.initialize()
+                assert hello.server_info.name == "cyclo-mcp"
+                actual = await client.list_tools()
+                expected = json.loads((root / "tests/baseline/tools.json").read_bytes())
+                assert (
+                    actual.model_dump(by_alias=True, exclude_none=True, exclude_unset=True)
+                    == expected
+                )
+                result = await client.call_tool("dynamixel_registry", {})
+                assert (
+                    len(result.structured_content["models"]) == 89
+                    and not result.structured_content["hardwareEnabled"]
+                )
+                assert (await client.call_tool("dynamixel_ports", {"confirmed": True})).is_error
+                sources = await client.call_tool("robotis_sources", {"query": "XM430"})
+                assert sources.structured_content["sources"]
+                print(f"{manifest} passed")
 
 
 def verify(archive, result_dir=None):
@@ -23,12 +63,10 @@ def verify(archive, result_dir=None):
             verify_files(root)
         else:
             root = extract_runtime(archive, tmp)
-        if (root / "node_modules").exists() or (root / ".venv").exists():
-            raise ValueError("Install ZIP must not reuse a development environment")
         env = {
-            key.upper(): value
-            for key, value in os.environ.items()
-            if key.upper()
+            k.upper(): v
+            for k, v in os.environ.items()
+            if k.upper()
             in {
                 "PATH",
                 "HOME",
@@ -36,60 +74,42 @@ def verify(archive, result_dir=None):
                 "WINDIR",
                 "TEMP",
                 "TMP",
+                "LOCALAPPDATA",
+                "USERPROFILE",
+                "UV_CACHE_DIR",
+                "UV_OFFLINE",
+                "APPDATA",
             }
         }
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        python = str(Path(sys.executable).resolve())
-        probe = """
-import json,sys
-from pathlib import Path
-root=Path(sys.argv[1])
-sys.path.insert(0,str(root/'modules/dynamixel'))
-sys.path.insert(0,str(root/'modules/dynamixel/python-vendor'))
-import serial,yaml,sdk_bridge
-assert serial.VERSION == '3.5'
-assert yaml.__version__ == '6.0.3'
-assert Path(serial.__file__).is_relative_to(root)
-assert Path(yaml.__file__).is_relative_to(root)
-assert sdk_bridge.sdk().PortHandler
-assert len(sdk_bridge.Bridge(sdk_bridge.sdk()).inventory()['models']) == 89
-assert yaml.safe_load('joint: {id: 1}') == {'joint': {'id': 1}}
-print('Isolated Python: bundled pyserial, PyYAML, official SDK and catalog loaded; no device opened.')
-"""
-        logs = []
-        for command in [
-            [python, "-I", "-S", "-B", "-c", probe, str(root)],
-            ["node", str(root / "scripts/doctor.mjs"), "--hardware-deps"],
-            ["node", str(ROOT / "validation/runtime-smoke.mjs"), str(root)],
-        ]:
-            result = subprocess.run(
-                command, cwd=tmp, env=env, text=True, capture_output=True, timeout=60
-            )
-            logs.append(result.stdout + result.stderr)
-            if result.returncode:
-                raise RuntimeError("Install ZIP verification failed:\n" + logs[-1])
+        env.update(
+            CYCLO_OFFLINE="1",
+            PYTHONDONTWRITEBYTECODE="1",
+            UV_PROJECT_ENVIRONMENT=str(Path(tmp) / "isolated"),
+            UV_PYTHON=sys.executable,
+        )
+        if (root / "vendor").is_dir():
+            env["PATH"] = str(Path(sys.executable).parent)
+        asyncio.run(smoke(root, tmp, env))
         verify_files(root)
-        evidence = {
-            "artifact": archive.name,
-            "sha256": hashlib.sha256(
+        evidence = dict(
+            artifact=archive.name,
+            sha256=hashlib.sha256(
                 (archive / "runtime-files.json").read_bytes()
                 if archive.is_dir()
                 else archive.read_bytes()
             ).hexdigest(),
-            "hashKind": "file inventory" if archive.is_dir() else "archive",
-            "scope": "Extracted install ZIP; no dependency installation or source-tree links; isolated Python; both host MCP declarations; no device I/O",
-            "status": "passed",
-            "logs": logs,
-        }
+            offlineBundle=(root / "vendor").is_dir(),
+            status="passed",
+        )
     out = (Path(result_dir) if result_dir else ROOT / "artifacts") / "runtime-test-results.json"
-    out.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(exist_ok=True, parents=True)
     out.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in evidence.items() if k != "logs"}, indent=2))
+    print(json.dumps(evidence, indent=2))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", help="Install ZIP or prepared repository directory")
+    parser.add_argument("archive", type=Path)
     parser.add_argument("--result-dir", type=Path)
     args = parser.parse_args()
-    verify(args.archive, result_dir=args.result_dir)
+    verify(args.archive, args.result_dir)

@@ -8,11 +8,11 @@ import argparse, ast, json, re
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel"))
-from catalog_json import load_json, write_catalog
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from cyclo_ai.dynamixel.catalog_json import load_json, write_catalog
 from xml.etree import ElementTree as ET
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel/python-vendor"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vendor"))
 import yaml
 from index_dhi_sources import git, metadata, ROOT
 from inspect_ros2_control import controller_blocks

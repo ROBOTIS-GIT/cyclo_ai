@@ -4,48 +4,47 @@ Contributions to documentation, device contracts, transports, tests, and usabili
 
 ## Development setup
 
-Use Node.js >=22 and Python >=3.9:
+Use Python 3.10 or newer and uv. Run these commands from the checkout.
 
 ```sh
-npm ci --ignore-scripts
-npm run setup -- --dev
-npm run doctor -- --hardware-deps
-npm test
+uv sync --locked
+uv run --locked python scripts/run.py --doctor
+uv run --offline --locked pytest -q
 ```
 
-Setup creates a local `.venv`; the runtime and test runner discover it automatically. `CYCLO_PRODUCTS_PYTHON` overrides that interpreter. On Linux/macOS, activate `.venv` before invoking Python commands directly. On Windows use `.venv/Scripts/python.exe`. Tests use synthetic devices, packet fixtures and loopback sockets, and never open attached robot ports.
+Use `UV_PROJECT_ENVIRONMENT` to select a separate environment if you already have a local virtual environment. The tests use synthetic devices, packet fixtures and loopback sockets. Never point tests at an attached robot.
 
 ## Find the right layer
 
-Read [architecture](references/architecture.md). Keep device semantics in contracts, packet I/O in the provider, session state in selection, and host instructions in skills. Do not add a model-specific shortcut to the MCP server when a reusable contract can describe it.
+Read [architecture](references/architecture.md). Keep device semantics in contracts, packet I/O in the SDK connection, session state in Session, and host instructions in skills. Do not add a model-specific shortcut to the MCP server when a reusable contract can describe it.
 
 - **New custom device:** start with [custom tables](references/custom-control-tables.md), a manufacturer source, and a synthetic fixture. Add only the conditions the source requires. Controllers and sensors do not need actuator registers.
 - **Bundled model or condition:** update the source index/compiler and fixtures, then regenerate using [catalog development](references/catalog-development.md). Test the supported case and a real boundary such as a firmware change, wrong encoding or failed prerequisite.
 - **Transport:** implement the connection interface in the architecture guide. Test packet parsing, timeout, cancellation, close failure and alias ownership without a real robot.
-- **MCP workflow:** test the complete user journey through `Client` and an injected provider. Check that errors are actionable and permissions survive selection.
+- **MCP workflow:** test the complete user journey through `ClientSession` and an injected connection factory. Check that errors are actionable and permissions survive selection.
 - **Documentation/skills:** include a concrete successful example. Reuse established task authorization; ask users only for missing information.
 
 ## Before submitting
 
 ```sh
-npm run format
-npm run format:python
-npm run format:check
-npm run format:python:check
-npm test
+uv run ruff format src tests scripts validation
+uv run ruff format --check src tests scripts validation
+uv run --offline --locked pytest -q
 ```
 
-Stage intentional new/deleted files, then refresh the explicit release inventory:
+Stage intentional additions and deletions before refreshing the explicit release inventory. Review the diff for private files.
 
 ```sh
-git add <changed-source-files>
-npm run package:manifest
-# Inspect release-files.json. It must contain only distributable source.
-npm run package
-node scripts/python.mjs validation/verify_archive.py artifacts/cyclo-ai-0.2.3.zip
-npm run package:runtime
-npm run verify:runtime -- artifacts/cyclo-ai-0.2.3-install.zip
+uv run python validation/package_release.py --refresh-manifest
+uv run python validation/validate_package.py
+uv run python validation/package_release.py
+uv run python validation/verify_archive.py artifacts/cyclo-ai-0.2.3.zip
+uv run python validation/package_runtime.py
+uv run python validation/verify_runtime.py artifacts/cyclo-ai-0.2.3-install.zip
+uv run python validation/package_runtime.py --offline-bundle
 ```
+
+Run the same verifier on the platform ZIP printed by the last command. See [release preparation](references/releasing.md) for platform requirements.
 
 Generated test output is ignored. Customer profiles, virtual environments, credentials and local source tables do not belong in the release manifest. Do not edit the vendored SDK; update its pinned revision and source hashes as a separate reviewed dependency change.
 

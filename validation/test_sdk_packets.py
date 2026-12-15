@@ -1,6 +1,6 @@
 """Real pinned SDK parsers over an in-memory byte port. No serial dependency/I/O."""
 
-import importlib.util, sys, types, unittest
+import sys, types, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,9 +13,35 @@ def prohibited(*args, **kwargs):
 
 serial.Serial = prohibited
 sys.modules["serial"] = serial
-spec = importlib.util.spec_from_file_location("bridge", ROOT / "modules/dynamixel/sdk_bridge.py")
-bridge = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(bridge)
+from cyclo_ai.dynamixel import sdk as bridge
+
+
+class PacketFixture(bridge.Connection):
+    """Adapt recorded packet fixture dictionaries to the direct Python API."""
+
+    def command(self, r):
+        op = r["op"]
+        if op == "open":
+            return self.open(r["port"], r["baud"], r.get("timeoutMs", 100), r["protocol"])
+        if op == "close":
+            return self.close()
+        if op == "bind":
+            return self.bind(r)
+        if op == "read":
+            return self.read(r["id"], r["address"], r["size"])
+        if op == "write":
+            return self.write(r["id"], r["address"], r["data"], r.get("expectStatus", True))
+        if op in ("ping", "probe"):
+            return self.ping(r["id"])
+        if op == "syncRead":
+            return self.sync_read(r["ids"], r["address"], r["size"])
+        if op == "bulkRead":
+            return self.bulk_read(r["entries"])
+        if op == "writeGroup":
+            return self.write_group(r)
+        raise AssertionError(op)
+
+
 api = bridge.sdk()
 SDKPortHandler = api.PortHandler
 
@@ -157,7 +183,7 @@ class Packets(unittest.TestCase):
 
     def test_bridge_named_write_requires_bound_metadata_and_rejects_motion(self):
         mock = types.SimpleNamespace(PortHandler=FakePort, PacketHandler=api.PacketHandler)
-        b = bridge.Bridge(mock)
+        b = PacketFixture(mock)
         b.command({"op": "open", "port": "MOCK", "baud": 57600, "protocol": 2})
         b.port.protocol = 2
         with self.assertRaisesRegex(ValueError, "source-bound"):

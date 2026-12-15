@@ -1,16 +1,15 @@
 """Offline inventory, parser and canonical bridge-rule acceptance."""
 
-import importlib.util, json, sys, unittest
+import json, sys, unittest
 from pathlib import Path
-import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel"))
-from catalog_json import load_json
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from cyclo_ai.dynamixel.catalog_json import load_json
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from compile_control_items import rows
-from test_sdk_packets import bridge, api, FakePort
+from test_sdk_packets import bridge, PacketFixture, api, FakePort
 
 ITEMS = load_json((ROOT / "references/control-items.json"))
 
@@ -33,7 +32,7 @@ class Items(unittest.TestCase):
         self.assertEqual(op["write"]["values"], [0, 1, 3, 4, 5, 16])
 
     def motor(self):
-        b = bridge.Bridge(api)
+        b = PacketFixture(api)
         p = FakePort()
         p.model = 1020
         p.firmware = 42
@@ -123,7 +122,7 @@ class Items(unittest.TestCase):
             },
         )
         with self.assertRaisesRegex(ValueError, "primary"):
-            b.validate_write({"id": 2, "address": 102, "data": [0, 0]})
+            bridge.validate_write(b, {"id": 2, "address": 102, "data": [0, 0]})
 
     def test_bridge_rejects_self_peer_before_identity_io(self):
         b, p = self.motor()

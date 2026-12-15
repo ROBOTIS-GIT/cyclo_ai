@@ -17,7 +17,7 @@ Use the [active host adapter](../../references/hosts.md) for Skill invocation an
 
 When invoked for setup, use [first use and first success](../../references/first-run.md). Ask which goal the user wants and complete the relevant safe local check; do not enable hardware or install unrelated dependencies as an onboarding side effect.
 
-Read [execution boundaries](../../references/execution.md) and [device runtime](../../modules/dynamixel/README.md) before tool use. Existing task restrictions always apply; documentation or a tool being available is not permission to access hardware.
+Read [execution boundaries](../../references/execution.md) and [device runtime](../../references/device-runtime.md) before tool use. Existing task restrictions always apply; documentation or a tool being available is not permission to access hardware.
 
 For the broader ROBOTIS portfolio start with [product expert](../robotis-expert/SKILL.md); software integration uses [integration](../robotis-integrate/SKILL.md); actuator explanations and Control Table, motor-control and ID/baud/LED/profile requests use [DYNAMIXEL expert](../dynamixel-expert/SKILL.md). Custom/unindexed actuators and user-supplied XML/register tables also use that skill and its [external-table workflow](../../references/custom-control-tables.md). Use the standalone product MCP for catalog and reviewed custom-table operations; do not bypass explicit policy denials or failed live preconditions.
 

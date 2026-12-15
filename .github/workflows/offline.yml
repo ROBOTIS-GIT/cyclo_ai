@@ -1,8 +1,5 @@
 name: Offline plugin checks
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -11,40 +8,34 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.10', '3.12']
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Exercise contributor setup
-        run: npm run setup -- --dev
-      - run: npm run doctor -- --hardware-deps
-      - run: npm run format:check
-        if: runner.os != 'Windows'
-      - run: npm run format:python:check
-        if: runner.os != 'Windows'
-      - run: npm test
-        if: runner.os != 'Windows'
-      - name: Run Windows integration and runtime tests
-        if: runner.os == 'Windows'
-        run: node --test tests/integration.test.mjs tests/python-runtime.test.mjs
-      - name: Print failed test details
-        if: failure()
-        shell: python
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: uv run --offline --locked python scripts/run.py --doctor
+      - run: uv run --offline --locked ruff format --check src tests scripts validation
+      - run: uv run --offline --locked pytest -q
+      - run: uv run --offline --locked python validation/validate_package.py
+      - run: uv build --wheel
+      - name: Import the installed wheel outside the source tree
+        shell: bash
         run: |
-          import sys
-          from pathlib import Path
-          sys.stdout.reconfigure(encoding='utf-8')
-          logs = list(Path('validation/current').glob('*.txt'))
-          for path in logs:
-              if path.is_file():
-                  print(f'::group::{path}')
-                  print(path.read_text(encoding='utf-8', errors='replace'))
-                  print('::endgroup::')
+          uv export --locked --no-dev --no-emit-project --output-file dist/pins.txt > /dev/null
+          uv venv --python python dist/check
+          py=dist/check/bin/python
+          if [[ "$RUNNER_OS" == Windows ]]; then py=dist/check/Scripts/python.exe; fi
+          uv pip install --python "$py" --require-hashes --no-deps --only-binary :all: -r dist/pins.txt
+          uv pip install --python "$py" --no-deps dist/*.whl
+          uv pip check --python "$py"
+          "$py" -I -c 'from cyclo_ai.tools import Tools; from cyclo_ai.server import TOOLS; from cyclo_ai.dynamixel.sdk import sdk; assert sdk().PacketHandler(2) and len(TOOLS.tools)==18 and len(Tools({"CYCLO_OFFLINE":"1"}).reg.models)==89'
+      - run: uv run --locked python validation/package_runtime.py --offline-bundle
+      - shell: bash
+        run: uv run --offline --locked python validation/verify_runtime.py artifacts/*-install-*.zip

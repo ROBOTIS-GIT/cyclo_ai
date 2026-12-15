@@ -17,7 +17,7 @@ class Distribution(unittest.TestCase):
             files = {
                 "plugin.json": json.dumps({"name": "cyclo-ai", "version": "0.2.0"}).encode(),
                 "README.md": b"# Cyclo AI\n",
-                "modules/dynamixel/runtime-deps.mjs": b"export const bundled = true;\n",
+                "src/cyclo_ai/server.py": b"bundled = True\n",
                 ".github/workflows/offline.yml": b"name: must not run from distribution\n",
                 "release-files.json": json.dumps(
                     ["plugin.json", ".github/workflows/offline.yml"]
@@ -34,8 +34,8 @@ class Distribution(unittest.TestCase):
             verify_files(output)
             self.assertFalse((output / ".github").exists())
             self.assertEqual(
-                (output / "modules/dynamixel/runtime-deps.mjs").read_bytes(),
-                files["modules/dynamixel/runtime-deps.mjs"],
+                (output / "src/cyclo_ai/server.py").read_bytes(),
+                files["src/cyclo_ai/server.py"],
             )
             metadata = json.loads((output / "distribution.json").read_bytes())
             self.assertEqual(metadata["sourceCommit"], "a" * 40)

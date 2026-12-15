@@ -1,46 +1,44 @@
 """Install archives must contain intact dependencies and no escaping entries."""
 
 import hashlib
-import io
+from unittest.mock import patch
 import json
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from package_runtime import python_files, verify_files, extract_runtime
+from package_runtime import bundle, verify_files, extract_runtime
 
 
 class RuntimePackage(unittest.TestCase):
-    def test_python_archive_hash_and_license_are_required(self):
-        buffer = io.BytesIO()
-        with zipfile.ZipFile(buffer, "w") as archive:
-            archive.writestr("serial/__init__.py", "VERSION='3.5'\n")
-            archive.writestr("pyserial-3.5.dist-info/LICENSE.txt", "BSD license")
-        data = buffer.getvalue()
-        spec = {"package": "serial", "sha256": hashlib.sha256(data).hexdigest()}
-        files = python_files(spec, data)
-        self.assertIn("serial/__init__.py", files)
-        self.assertEqual(files["serial/LICENSE.txt"], b"BSD license")
-        with self.assertRaisesRegex(ValueError, "hash"):
-            python_files({**spec, "sha256": "0" * 64}, data)
+    def test_bundle_requires_binary_wheels_and_hashes(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("package_runtime.subprocess.run") as run:
+            with self.assertRaisesRegex(ValueError, "Missing runtime"):
+                bundle(Path(tmp), Path(tmp))
+            export, install = [call.args[0] for call in run.call_args_list]
+            self.assertIn("--locked", export)
+            self.assertIn("--no-dev", export)
+            self.assertIn("--require-hashes", install)
+            self.assertEqual(install[install.index("--only-binary") + 1], ":all:")
+            self.assertIn("--target", install)
 
     def test_runtime_inventory_detects_modified_and_extra_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             data = b"runtime bytes"
-            (root / "server.mjs").write_bytes(data)
+            (root / "server.py").write_bytes(data)
             (root / "runtime-files.json").write_text(
                 json.dumps(
                     {
-                        "server.mjs": hashlib.sha256(data).hexdigest(),
+                        "server.py": hashlib.sha256(data).hexdigest(),
                     }
                 )
             )
             verify_files(root)
-            (root / "server.mjs").write_bytes(b"changed")
+            (root / "server.py").write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "hash"):
                 verify_files(root)
-            (root / "server.mjs").write_bytes(data)
+            (root / "server.py").write_bytes(data)
             (root / "private.local.json").write_text("customer data")
             with self.assertRaisesRegex(ValueError, "inventory"):
                 verify_files(root)

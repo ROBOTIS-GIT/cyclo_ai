@@ -1,25 +1,44 @@
 # Runtime architecture
 
-The project has three layers: reusable device operations, an MCP interface, and task skills. Documentation retrieval uses a separate read-only knowledge path. Private firmware code is not a runtime dependency.
+Codex and Claude Code start one Python process for the MCP server. Only the MCP SDK writes to stdout. Diagnostic messages go to stderr. The 28 skills share the same server.
 
-| Layer | Entry points | Responsibility |
-| --- | --- | --- |
-| Host interface | `modules/dynamixel/server.mjs` | Tool schemas, operator policy, cancellation, error envelopes and bus ownership |
-| Session state | `selection.mjs`, `bus-session.mjs` | Scan observations, single/batch selection, inherited permissions, transport ownership and reconciliation |
-| Device operations | `table.mjs`, `workflow.mjs`, `swap.mjs`, `group.mjs`, `raw-read.mjs` | Source-resolved operations, verified transitions and read batching |
-| Contracts | `registry.mjs`, `item-metadata.mjs`, `custom_tables.py` | Identity, item layout, encoding, applicability and prerequisites |
-| Connection | `provider.mjs`, `sdk_bridge.py`, `transports.py` | Owned Python subprocess, official SDK packets, serial/TCP/UDP and explicit closure |
-| Knowledge | `manual.mjs`, `modules/knowledge/source.mjs` | Pinned source retrieval with original text, line numbers and hashes |
-| Guidance | `skills/`, `references/` | User workflows, product knowledge and host setup |
+```text
+Host ──stdio──> cyclo_ai.server ──> Tools.call
+                                    ├── knowledge ──> local indexes and pinned public sources
+                                    └── session and bus policy
+                                         └── device operations
+                                              └── SDK connection
+                                                   └── serial, TCP or UDP
+```
 
-A connection exposes `ping`, `probe`, `read`, `write`, `close`, and optionally `syncRead`, `bind`, `canBaud`. `read` returns exact bytes; `write` receives explicit bytes and acknowledgement policy. `close` resolves only when transport closure is established. A failed open must clean up its owned transport or throw `TransportClosureError`. This allows the host to release a lease after an ordinary failed open while retaining it when ownership is uncertain.
+## Where to make a change
 
-Operations accept an injected connection factory and an AbortSignal. They return an outcome, observed data, and closure evidence. Device status errors, missing acknowledgements, readback mismatches, and physical completion are different states. Never represent a successful register write as a completed physical motion.
+Paths start at `src/cyclo_ai/`. Device modules live in `dynamixel/` and have no MCP imports.
 
-Large read requests are split into SDK batches (at most 16 IDs and 4096 returned bytes per batch). Named item reads iterate over the requested table items. Integer reads up to 6 bytes use exact JSON numbers; 7/8-byte integers use `rawUnsignedDecimal` and, when resolved, `valueDecimal` strings to avoid precision loss. Wider blocks retain raw bytes. Cancellation is checked between operations. Batches are ordered observations, not a simultaneous snapshot across an entire robot.
+| Files | Responsibility |
+| --- | --- |
+| `server.py`, `tools.json` | Register the 18 tools, validate arguments, supply defaults and return MCP content and errors |
+| `config.py`, `tools.py` | Load operator policy, check permission and confirmation, route previews and live requests |
+| `session.py` | Track scan expiry, selection, inherited permissions, revisions and reconciliation |
+| `bus.py`, `cancellation.py` | Reserve the physical bus, check cancellation and confirm closure |
+| `discovery.py`, `control.py`, `group.py`, `workflow.py` | Inspect devices, plan and verify reads, writes and address transitions |
+| `registry.py`, `catalog_json.py`, `custom_tables.py` | Resolve models and item metadata from checked catalog shards and operator profiles |
+| `table_conditions.py`, `validation.py` | Apply scalar and live conditions, resolve indirect items and recheck outgoing bytes |
+| `sdk.py`, `transports.py`, `upstream/` | Use the pinned ROBOTIS packet handlers over serial, TCP and UDP |
+| `knowledge.py` | Search local documentation and code indexes, verify requested source files and return original lines with their provenance |
 
-Selection does not write or grant configuration permission. Read-only buses create read-only targets. Addressing verification is required by writes, not ordinary selection or inspection. A fresh scan can replace a blocked target under the original name. Multi-selection rolls back session additions if one candidate fails.
+The SDK connection accepts a registry and exposes synchronous packet operations. To test the full policy path, pass a connection factory and a lease factory to `Tools` as shown in [the policy tests](../tests/test_policy.py). To use a device operation directly in Python, supply a registry, an owned `Link` and a verified target as in [the operation tests](../tests/test_operations.py). Direct callers own authorization, bus reservation and session recovery.
 
-JavaScript validates plans before I/O; Python independently validates the final write against the same canonical contract. Changes to shared conditions need JavaScript/Python parity tests. Keep those checks aligned rather than bypassing either layer.
+## Ownership and cancellation
 
-`release-files.json` is the reviewed distribution inventory. Packaging and source validation read it without crawling local environments. Fixed archive timestamps and permissions make repeated builds of identical source reproducible. CI validates both the checkout and extracted release bytes.
+The server runs synchronous work on worker threads. The session lock protects short state changes. Each operation holds its own lease across transport changes. A competing call on the same bus gets a reservation error. Other buses can proceed while a packet is in flight.
+
+Cancelling an asyncio task cannot interrupt a running driver call. The worker checks the cancellation flag and deadline between operations and before transmission. It closes its connection before releasing the lease. A timed-out write can have reached the device. Wait for closure, inspect the bus and select the target again before another write. A failed close retains the reservation. After a forced process exit, confirm the owner has stopped and the transport is closed before cleaning up stale locks. A driver that never returns can delay shutdown.
+
+## Device contracts
+
+Selection inherits the bus permissions. A scan observation expires after five minutes. Multi-selection restores the prior session if any candidate fails. Address changes require verified addressing and destination checks. The SDK connection rechecks identity, item layout, live conditions and encoded bytes immediately before transmission. A verified register value does not establish physical motion.
+
+Large reads use batches of at most 16 IDs and 4096 returned bytes. The entire operation spans multiple observations. Integer reads up to six bytes fit in exact JSON numbers. Seven- and eight-byte integers use decimal strings. Wider blocks retain raw bytes.
+
+The [release inventory](../release-files.json) lists the files allowed in source and install archives. See [release preparation](releasing.md) for dependency bundles and verification.
