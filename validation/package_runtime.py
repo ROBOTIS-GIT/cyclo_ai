@@ -112,6 +112,9 @@ def extract_runtime(archive, destination):
         names = set()
         size = 0
         for entry in z.infolist():
+            # Reject names that zipfile rewrote before we could validate them.
+            if entry.orig_filename != entry.filename:
+                raise ValueError("Runtime archive path changed during ZIP decoding")
             path = safe_name(entry.filename)
             size += entry.file_size
             if (

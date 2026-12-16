@@ -5,6 +5,7 @@ from .discovery import identity, observation
 from .group import binding
 from .registry import item_for, write_request
 from .sdk import CommunicationError
+from .session import SECONDARY_IDS
 from .table_conditions import live
 from .validation import resolve_alias
 from .workflow import configure, require_address
@@ -28,6 +29,27 @@ MODE_FIELDS = (
     "Position P Gain",
     "Present Position",
 )
+
+
+def read_secondary(reg, connection, peer):
+    model = reg.model(peer)
+    row = next((i for i in model["items"] if i["name"] in SECONDARY_IDS), None)
+    if not row:
+        return None
+    if (
+        not peer["allowScan"]
+        or row["readStatus"] != "resolved-raw"
+        or peer["firmware"] < row.get("minimumFirmware", 0)
+        or model["protocol"] not in row.get("protocols", [model["protocol"]])
+    ):
+        raise ValueError("Cannot verify secondary ID for this device and read policy")
+    if "verify" in peer:
+        peer["verify"]()
+    identity(reg, connection, peer, model)
+    data = connection.read(peer["id"], row["address"], row["width"])
+    if len(data) != row["width"]:
+        raise ValueError("Invalid secondary ID width")
+    return int.from_bytes(data, "little")
 
 
 def read_items(reg, link, t, keys):
@@ -156,7 +178,7 @@ class Write:
                 not self.rule.get("requiresTorqueOff"),
             )
             if "mappingEvidence" in self.r or self.item["memory"] != "EEPROM":
-                for name in ("Secondary ID", "Secondary(Shadow) ID"):
+                for name in SECONDARY_IDS:
                     if name in self.rows and self.read(name, peer) == self.t["id"]:
                         raise ValueError(
                             "Known peer Secondary ID listens at the selected primary address; one-target RAM write would affect another axis"
@@ -306,16 +328,24 @@ class Write:
                 result["warnings"].extend(r["warnings"])
                 return result
             expect = self.preflight()
+            if self.link.before_write:
+                self.link.before_write(self.c)
             checkpoint()
-            self.attempted = True
             try:
                 response = self.c.write(self.t["id"], self.address, self.data, expect)
+                self.attempted = True
                 if response is not None:
                     r["transmission"] = response
-            except (CommunicationError, OSError) as exc:
-                r["ackError"] = str(exc)
-                if not expect:
+            except Exception as exc:
+                sent = getattr(self.c, "write_attempted", None)
+                self.attempted = sent is not False
+                if (
+                    sent is not True
+                    or not expect
+                    or not isinstance(exc, (CommunicationError, OSError))
+                ):
                     raise
+                r["ackError"] = str(exc)
             checkpoint()
             self.verify()
         except Exception as exc:

@@ -7,6 +7,12 @@ from .registry import Registry
 from .transports import TransportClosureError, port_class
 from .validation import packet_layout, require_group_item, validate_write
 
+# The SDK limits the status length field to 250 (P1) or 1024 (P2).
+# P2 can add a stuffing byte for every three payload bytes.
+MAX_PAYLOAD = {1: 250 - 2, 2: 1024 - 4}
+RAW_CHUNK = {1: 244, 2: MAX_PAYLOAD[2] * 3 // 4}
+WRITE_INSTRUCTIONS = {0x03, 0x83, 0x93}  # WRITE, SYNC_WRITE, BULK_WRITE
+
 
 class DeviceStatusError(RuntimeError):
     kind = "device-status"
@@ -96,8 +102,23 @@ class Connection:
         api = self.api
 
         class BoundedPort(port_class(api, port)):
+            write_attempted = False
+
+            def writePort(self, packet):
+                # A validation read also calls writePort. Only count the WRITE itself.
+                if packet[4 if protocol == 1 else 7] in WRITE_INSTRUCTIONS:
+                    checkpoint()
+                    self.write_attempted = True
+                return super().writePort(packet)
+
             def setPacketTimeout(self, packet_length):
-                self.setPacketTimeoutMillis(timeout)
+                # Large group replies share one SDK timeout. Include wire time
+                # and worst-case stuffing without extending short scan probes.
+                if packet_length > 16:
+                    wire_ms = (packet_length * 4 // 3) * 10000 / baud
+                    self.setPacketTimeoutMillis(max(timeout, wire_ms + 20))
+                else:
+                    self.setPacketTimeoutMillis(timeout)
 
         self.port = BoundedPort(port)
         self.handler = api.PacketHandler(protocol)
@@ -136,7 +157,7 @@ class Connection:
             or len(set(ids)) != len(ids)
             or any(type(i) is not int or not 0 <= i <= 252 for i in ids)
             or type(size) is not int
-            or not 1 <= size <= 1024
+            or not 1 <= size <= MAX_PAYLOAD[self.protocol]
             or size * len(ids) > 4096
             or type(address) is not int
             or not 0 <= address <= 65536 - size
@@ -145,10 +166,7 @@ class Connection:
         self.check(self.handler.syncReadTx(self.port, address, size, ids, len(ids), False), 0)
         responses = []
         for device_id in ids:
-            data, result, error = self.handler.readRx(self.port, device_id, size)
-            self.check(result, error)
-            if len(data) != size:
-                raise RuntimeError("Sync Read width mismatch")
+            data = self._read_status(device_id, size)
             responses.append({"id": device_id, "bytes": data})
         return responses
 
@@ -198,7 +216,12 @@ class Connection:
         self.bound = (m, r)
         return {"bound": True}
 
+    @property
+    def write_attempted(self):
+        return self.port.write_attempted
+
     def write(self, device_id, address, data, expect_status=True):
+        self.port.write_attempted = False
         checkpoint()
         r = dict(id=device_id, address=address, data=list(data))
         validate_write(self, r)
@@ -315,12 +338,14 @@ class Connection:
             result["identityVerifiedBefore"] = True
             result["instruction"] = instruction
             result["packetBytes"] = packet_bytes
-            result["transmission"] = {
-                "attempted": True,
-                "acknowledgement": "none: broadcast group write",
-            }
-            self.check(group.txPacket(), 0)
-            result["transmission"]["transmitted"] = True
+            self.port.write_attempted = False
+            try:
+                self.check(group.txPacket(), 0)
+            finally:
+                result["transmission"]["attempted"] = self.write_attempted
+            result["transmission"].update(
+                transmitted=True, acknowledgement="none: broadcast group write"
+            )
             for n, (e, item, _) in enumerate(plans):
                 try:
                     self.bind(e)
@@ -379,7 +404,7 @@ class Connection:
             address, size = e["address"], e["size"]
             if (
                 type(size) is not int
-                or not 1 <= size <= 1024
+                or not 1 <= size <= MAX_PAYLOAD[self.protocol]
                 or type(address) is not int
                 or not 0 <= address <= 65536 - size
             ):
@@ -421,10 +446,7 @@ class Connection:
             self.check(self.handler.bulkReadTx(self.port, params, len(params), False), 0)
         responses = []
         for e in entries:
-            data, status, error = self.handler.readRx(self.port, e["id"], e["size"])
-            self.check(status, error)
-            if len(data) != e["size"]:
-                raise RuntimeError("Bulk Read response width mismatch")
+            data = self._read_status(e["id"], e["size"])
             responses.append({"id": e["id"], "bytes": data})
         return responses
 
@@ -432,17 +454,33 @@ class Connection:
         checkpoint()
         if (
             not 0 <= device_id <= (253 if self.protocol == 1 else 252)
-            or not 1 <= size <= 1024
+            or not 1 <= size <= MAX_PAYLOAD[self.protocol]
             or not 0 <= address <= 65536 - size
             or self.protocol == 1
             and address + size > 256
         ):
             raise ValueError("Invalid bounded register read")
-        data, result, error = self.handler.readTxRx(self.port, device_id, address, size)
-        self.check(result, error)
-        if len(data) != size:
-            raise RuntimeError("Unexpected register read width")
-        return data
+        self.check(self.handler.readTx(self.port, device_id, address, size), 0)
+        return self._read_status(device_id, size)
+
+    def _read_status(self, device_id, size):
+        # readRx slices by requested width and can include checksum bytes.
+        # rxPacket checks the CRC and updates LENGTH after removing stuffing.
+        checkpoint()
+        if self.protocol == 1:
+            packet, result = self.handler.rxPacket(self.port)
+            self.check(result, 0)
+            responder, width, start = packet[2], packet[3] - 2, 5
+        else:
+            packet, result = self.handler.rxPacket(self.port, False)
+            self.check(result, 0)
+            responder, width, start = packet[4], (packet[5] | packet[6] << 8) - 4, 9
+        if responder != device_id:
+            raise RuntimeError("Unexpected status responder ID")
+        self.check(0, packet[start - 1])
+        if width != size:
+            raise RuntimeError(f"Unexpected register read width {width}, expected {size}")
+        return packet[start : start + size]
 
     def check(self, result, error):
         if result != 0:

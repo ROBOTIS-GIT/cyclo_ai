@@ -4,7 +4,7 @@ from .cancellation import checkpoint
 from .discovery import identity
 from .group import binding
 from .registry import item_for, write_request
-from .sdk import CommunicationError, DeviceStatusError
+from .sdk import CommunicationError
 from .table_conditions import live
 
 FIELDS = dict(
@@ -159,12 +159,14 @@ def configure(reg, link, t, key, destination, *, alias=None):
         )
         r["changes"].append(record)
         checkpoint()
-        attempted = True
         try:
             c.write(t["id"], address, data)
-        except DeviceStatusError:
-            raise
-        except (CommunicationError, OSError) as exc:
+            attempted = True
+        except Exception as exc:
+            sent = getattr(c, "write_attempted", None)
+            attempted = sent is not False
+            if sent is not True or not isinstance(exc, (CommunicationError, OSError)):
+                raise
             record["ackError"] = str(exc)
         location[key] = destination
         if key == "baud":

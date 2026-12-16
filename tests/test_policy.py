@@ -377,3 +377,129 @@ def test_dual_axis_selection_requires_matching_observed_peer():
         with pytest.raises(ValueError, match="peer"):
             call(tools, "select", **args, peerIds=[2] if len(ids) == 1 else [])
     assert call(tools, "select", **args, peerIds=[2])["target"]["peerIds"] == [2]
+
+
+@pytest.mark.parametrize("item,value", [("LED", 0), ("LED", 1), ("ID", 3)])
+def test_no_write_after_final_validation_timeout(monkeypatch, item, value):
+    from table_packet_fixture import api, fixture
+
+    from cyclo_ai.dynamixel import sdk
+
+    f = fixture("x_series/xm_series/xm430-w350")
+    monkeypatch.setattr(api, "PortHandler", f["Port"])
+    tools = Tools({}, lease=MockLease)
+    select(tools, ids=[1])
+    validate = sdk.validate_write
+
+    def fail_read(connection, request):
+        def timeout(*args):
+            raise sdk.CommunicationError("pre-send read timeout", -3001)
+
+        with monkeypatch.context() as ctx:
+            ctx.setattr(connection, "read", timeout)
+            validate(connection, request)
+
+    monkeypatch.setattr(sdk, "validate_write", fail_read)
+    r = call(tools, "write", target="m1", item=item, value=value, **LIVE)
+    assert not any(frame[7] == 3 for frame in f["state"]["frames"])
+    assert r["outcome"] == "not_written" and "pre-send" in r["error"]
+    assert "ackError" not in r and r["location"]["id"] == 1
+
+
+@pytest.mark.parametrize("op", ["read", "read_many"])
+def test_observed_secondary_listener_blocks_ram_write(op):
+    tools, d = setup()
+    select(tools)
+    key = "Secondary(Shadow) ID"
+    d.set(key, 1, 2)
+    args = {"target": "m2"} if op == "read" else {"targets": ["m1", "m2"]}
+    assert call(tools, op, item=key, **args, **LIVE)["outcome"] == "read"
+    assert tools.session.describe("m1")["knownSecondaryListeners"] == ["m2"]
+    with pytest.raises(ValueError, match="secondary"):
+        call(tools, "write", item="LED", target="m1", value=1, **LIVE)
+    assert not d.writes
+    d.set(key, 255, 2)
+    call(tools, op, item=key, **args, **LIVE)
+    assert tools.session.describe("m1")["knownSecondaryListeners"] == []
+
+
+def test_secondary_changed_between_read_and_write():
+    tools, d = setup()
+    select(tools)
+    key = "Secondary(Shadow) ID"
+    call(tools, "read", target="m2", item=key, **LIVE)
+    d.set(key, 1, 2)
+    r = call(tools, "write", item="LED", target="m1", value=1, **LIVE)
+    assert r["outcome"] == "not_written" and "secondary" in r["error"]
+    assert not d.writes
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX character device aliases")
+def test_alias_selection_and_reconciliation(tmp_path):
+    tools, d = setup()
+    tools.lease = Lease
+    a, b = tmp_path / "a", tmp_path / "b"
+    for alias in (a, b):
+        alias.symlink_to("/dev/null")
+    select(tools, port=str(a), ids=[1])
+    scan = call(tools, "scan", **dict(QUERY, port=str(b)))
+    args = {"scanId": scan["scanId"], "confirmed": True, "addressingVerified": True}
+    with pytest.raises(ValueError, match="already selected"):
+        call(
+            tools,
+            "select",
+            name="duplicate",
+            candidateId=scan["candidates"][0]["candidateId"],
+            **args,
+        )
+    call(tools, "select", name="m2", candidateId=scan["candidates"][1]["candidateId"], **args)
+    d.disconnect = True
+    assert call(tools, "write", target="m1", item="LED", value=1, **LIVE)["outcome"] == "uncertain"
+    assert scan["scanId"] not in tools.session.scans
+    with pytest.raises(ValueError, match="reconciliation"):
+        call(tools, "write", target="m2", item="LED", value=1, **LIVE)
+    assert len(d.writes) == 1
+
+
+def test_implicit_protocol_preserves_other_targets(tmp_path):
+    _, d = setup()
+    t = {k: v for k, v in d.target.items() if k != "protocol"}
+    path = tmp_path / "policy.json"
+    path.write_text(json.dumps({"targets": {"m1": t, "m2": dict(t, id=2)}}))
+    tools = Tools({"CYCLO_PRODUCTS_CONFIG": str(path)}, connect=d.connect, lease=MockLease)
+    assert call(tools, "write", target="m1", item="LED", value=1, **LIVE)["outcome"] == "verified"
+    assert tools.session.target("m2")["status"] == "ready"
+    assert call(tools, "write", target="m1", item="ID", value=3, **LIVE)["outcome"] == "verified"
+    with pytest.raises(ValueError, match="reconciliation"):
+        tools.session.target("m2")
+
+
+def test_real_sdk_recovers_lost_ack_only_after_write(monkeypatch):
+    from table_packet_fixture import api, fixture
+
+    f = fixture("x_series/xm_series/xm430-w350")
+
+    class LostAck(f["Port"]):
+        def writePort(self, packet):
+            count = super().writePort(packet)
+            if packet[7] == 3:
+                self.buffer.clear()
+            return count
+
+    monkeypatch.setattr(api, "PortHandler", LostAck)
+    tools = Tools({}, lease=MockLease)
+    select(tools, ids=[1])
+    r = call(tools, "write", target="m1", item="LED", value=1, **LIVE)
+    assert r["outcome"] == "verified" and r["ackError"] and r["observed"] == 1
+    assert sum(frame[7] == 3 for frame in f["state"]["frames"]) == 1
+
+
+def test_group_write_detects_existing_secondary_listener():
+    tools, d = setup(ids=[1, 2, 3])
+    select(tools, ids=[1, 2, 3])
+    d.set("Secondary(Shadow) ID", 2, 3)
+    d.write_group = lambda _: pytest.fail("unexpected group packet")
+    targets = [{"target": name, "value": 1} for name in ("m1", "m2")]
+    r = call(tools, "write_many", targets=targets, item="LED", **LIVE)
+    assert r["outcome"] == "not_written" and "secondary" in r["error"]
+    assert tools.session.describe("m2")["knownSecondaryListeners"] == ["m3"]

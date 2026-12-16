@@ -144,6 +144,8 @@ def write_many(link, baud, protocol, preview, entries):
     attempted = False
     try:
         c = link.open(baud, protocol)
+        if link.before_write:
+            link.before_write(c)
         checkpoint()
         attempted = True
         r.update(c.write_group(dict(instruction=r["instruction"], entries=entries)))

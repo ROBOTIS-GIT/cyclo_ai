@@ -43,14 +43,26 @@ class RuntimePackage(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "inventory"):
                 verify_files(root)
 
-    def test_archive_traversal_duplicate_and_symlink_are_rejected(self):
-        for name in ["cyclo-ai/../escape", "elsewhere/file", "cyclo-ai/dir\\escape"]:
+    def test_unsafe_archive_paths_are_rejected_before_extraction(self):
+        for name in [
+            "cyclo-ai/../escape",
+            "elsewhere/file",
+            "cyclo-ai/dir\\escape",
+            "cyclo-ai/file\x00suffix",
+        ]:
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 archive = Path(tmp) / "test.zip"
                 with zipfile.ZipFile(archive, "w") as z:
-                    z.writestr(name, "bad")
+                    # ZipInfo's constructor normalizes backslashes on Windows.
+                    entry = zipfile.ZipInfo()
+                    entry.filename = name
+                    z.writestr(entry, "bad")
+                with zipfile.ZipFile(archive) as z:
+                    self.assertEqual(z.infolist()[0].orig_filename, name)
+                output = Path(tmp) / "output"
                 with self.assertRaisesRegex(ValueError, "path"):
-                    extract_runtime(archive, Path(tmp) / "output")
+                    extract_runtime(archive, output)
+                self.assertFalse(output.exists())
 
     def test_duplicate_and_symlink_entries_are_rejected(self):
         for kind in ["duplicate", "symlink"]:

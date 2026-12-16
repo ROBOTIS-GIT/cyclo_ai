@@ -3,6 +3,7 @@ from time import monotonic
 
 from .cancellation import checkpoint
 from .registry import read_value
+from .sdk import RAW_CHUNK
 
 
 def identify(registry, c, device_id, protocol, catalog_id=None, ping_only=False):
@@ -260,20 +261,33 @@ def inspect_bytes(reg, link, plan, expected):
         r["identities"] = check()
         if "address" in plan:
             address, length = plan["address"], plan["length"]
-            if plan.get("synchronized"):
-                groups = batches(ids, length)
-                for batch in groups:
-                    checkpoint()
-                    r["items"].extend(c.sync_read(batch, address, length))
-                r["batchCount"] = len(groups)
-            else:
-                for i in ids:
-                    checkpoint()
-                    r["items"].append(dict(id=i, bytes=list(c.read(i, address, length))))
-            if len(r["items"]) != len(ids) or {
-                x["id"] for x in r["items"] if len(x["bytes"]) == length
-            } != set(ids):
-                raise ValueError("Read ID/width mismatch")
+            chunk_size = RAW_CHUNK[protocol]
+            data = {i: [] for i in ids}
+            count = 0
+            for offset in range(0, length, chunk_size):
+                checkpoint()
+                size = min(chunk_size, length - offset)
+                if plan.get("synchronized"):
+                    for batch in batches(ids, size):
+                        checkpoint()
+                        rows = c.sync_read(batch, address + offset, size)
+                        if len(rows) != len(batch) or {x["id"] for x in rows} != set(batch):
+                            raise ValueError("Read ID mismatch")
+                        for row in rows:
+                            if len(row["bytes"]) != size:
+                                raise ValueError("Read width mismatch")
+                            data[row["id"]].extend(row["bytes"])
+                        count += 1
+                else:
+                    for i in ids:
+                        checkpoint()
+                        part = c.read(i, address + offset, size)
+                        if len(part) != size:
+                            raise ValueError("Read width mismatch")
+                        data[i].extend(part)
+            if count:
+                r["batchCount"] = count
+            r["items"] = [{"id": i, "bytes": data[i]} for i in ids]
             if check() != r["identities"]:
                 raise ValueError("Responder identity changed during read")
     except Exception as exc:

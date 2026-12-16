@@ -1,3 +1,4 @@
+import pytest
 from device import Device, MockLease
 from test_policy import LIVE, call, select, setup
 
@@ -108,3 +109,102 @@ def test_dual_axis_peer():
     d.set("Torque Enable", 1, 2)
     assert write("ID", 4)["outcome"] == "not_written"
     assert not d.writes
+
+
+@pytest.mark.parametrize("protocol,kind", [(1, "read"), (2, "read"), (2, "sync"), (2, "bulk")])
+@pytest.mark.parametrize("payload", [[42], [42, 43, 44]])
+def test_wrong_payload_width(monkeypatch, protocol, kind, payload):
+    from test_sdk_packets import FakePort, api
+
+    from cyclo_ai.dynamixel.sdk import Connection
+
+    class WrongWidth(FakePort):
+        def writePort(self, frame):
+            if protocol == 1:
+                packet = [255, 255, 1, len(payload) + 2, 0, *payload]
+                packet.append(~sum(packet[2:]) & 255)
+            else:
+                packet = [255, 255, 253, 0, 1, len(payload) + 4, 0, 85, 0, *payload]
+                crc = api.Protocol2PacketHandler().updateCRC(0, packet, len(packet))
+                packet.extend([crc & 255, crc >> 8])
+            self.buffer = packet
+            return len(frame)
+
+    monkeypatch.setattr(api, "PortHandler", WrongWidth)
+    c = Connection(api).open("MOCK", 57600, 100, protocol)
+    try:
+        with pytest.raises(RuntimeError, match="width"):
+            if kind == "sync":
+                c.sync_read([1], 0, 2)
+            elif kind == "bulk":
+                c.bulk_read([{"id": i, "address": 0, "size": 2} for i in (1, 2)])
+            else:
+                c.read(1, 0, 2)
+    finally:
+        c.close()
+
+
+@pytest.mark.parametrize(
+    "protocol,length,sync", [(1, 256, False), (2, 1024, False), (2, 1024, True)]
+)
+def test_raw_read_spans_packets(monkeypatch, protocol, length, sync):
+    from test_sdk_packets import FakePort, api
+
+    class Raw(FakePort):
+        def writePort(self, frame):
+            bytes(frame)
+            if protocol == 1:
+                if frame[4] == 1:
+                    return super().writePort(frame)
+                address, size = frame[5:7]
+                assert size <= 248
+                self.values[address] = list(range(address, address + size))
+                return super().writePort(frame)
+            if frame[7] == 1:
+                return super().writePort(frame)
+            address = int.from_bytes(frame[8:10], "little")
+            size = int.from_bytes(frame[10:12], "little")
+            assert size <= 1020
+            packet = [255, 255, 253, 0, 1, (size + 4) & 255, (size + 4) >> 8, 85, 0]
+            packet.extend(i % 256 for i in range(address, address + size))
+            crc = api.Protocol2PacketHandler().updateCRC(0, packet, len(packet))
+            self.buffer = packet + [crc & 255, crc >> 8]
+            return len(frame)
+
+    monkeypatch.setattr(api, "PortHandler", Raw)
+    tools = Tools({}, lease=MockLease)
+    args = {
+        "port": "MOCK",
+        "ids": [1],
+        "baud": 57600,
+        "protocol": protocol,
+        "address": 0,
+        "length": length,
+        "synchronized": sync,
+    }
+    assert not call(tools, "read_raw", **args)["executed"]
+    r = call(tools, "read_raw", **args, **LIVE)
+    assert r["outcome"] == "read", r
+    assert r["items"] == [{"id": 1, "bytes": [i % 256 for i in range(length)]}]
+
+
+def test_read_checks_length_after_removing_stuffing(monkeypatch):
+    from test_sdk_packets import FakePort, api
+
+    from cyclo_ai.dynamixel.sdk import Connection
+
+    class Stuffed(FakePort):
+        def writePort(self, frame):
+            packet = [255, 255, 253, 0, 1, 9, 0, 85, 0, 255, 255, 253, 253, 42]
+            crc = api.Protocol2PacketHandler().updateCRC(0, packet, len(packet))
+            self.buffer = packet + [crc & 255, crc >> 8]
+            return len(frame)
+
+    monkeypatch.setattr(api, "PortHandler", Stuffed)
+    c = Connection(api).open("MOCK", 57600, 100, 2)
+    try:
+        assert c.read(1, 0, 4) == [255, 255, 253, 42]
+        with pytest.raises(RuntimeError, match="width"):
+            c.read(1, 0, 5)
+    finally:
+        c.close()

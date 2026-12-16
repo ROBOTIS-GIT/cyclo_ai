@@ -117,6 +117,7 @@ class Device:
         return True
 
     def write(self, i, a, data, expect_status=True):
+        self.write_attempted = True
         self.writes.append((i, a, data, expect_status))
         for n, v in enumerate(data):
             self.memory[i][self.physical(i, a + n)] = v

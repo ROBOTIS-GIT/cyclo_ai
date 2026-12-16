@@ -5,9 +5,9 @@ import os
 from . import knowledge
 from .config import confirm, hardware_enabled, read_config
 from .dynamixel import group, sdk
-from .dynamixel.bus import Lease, Link
+from .dynamixel.bus import Lease, Link, port_binding
 from .dynamixel.cancellation import checkpoint
-from .dynamixel.control import Write, read_items
+from .dynamixel.control import Write, read_items, read_secondary
 from .dynamixel.discovery import inspect_bytes, inspect_plan, scan, scan_plan
 from .dynamixel.registry import Registry, item_for, write_request
 from .dynamixel.session import Session
@@ -148,24 +148,34 @@ class Tools:
                     "Unknown target or operation not authorized in operator config"
                 )
             self.authorize()
-            port = targets[0]["port"]
-            if port in self.busy:
+            lease = self.lease(targets[0]["port"])
+            key = getattr(lease, "key", lease.port)
+            if key in self.busy:
+                lease.release()
                 raise RuntimeError(
                     "Bus is reserved; confirm owner/transport closure before operator cleanup"
                 )
-            self.busy.add(port)
-            if write or op == "scan":
-                s.clear(port)
+            self.busy.add(key)
         try:
-            return self.execute(op, a, targets, work, ram, write)
+            return self.execute(op, a, targets, work, ram, write, lease, key)
         finally:
             with s.lock:
-                self.busy.remove(port)
+                self.busy.remove(key)
 
-    def execute(self, op, a, targets, work, ram, write):
+    def check_secondary(self, connection, peers, primary_ids):
+        for peer in peers:
+            checkpoint()
+            value = read_secondary(self.reg, connection, peer)
+            if value is None:
+                continue
+            with self.session.lock:
+                peer["secondaryId"] = value
+            if value < 253 and value != peer["id"] and value in primary_ids:
+                raise ValueError("Another selected device listens at this secondary ID")
+
+    def execute(self, op, a, targets, work, ram, write, lease, key):
         s = self.session
-        port = targets[0]["port"]
-        lease = self.lease(port)
+        bus = targets[0]
         entered = False
         bound = False
         result = None
@@ -178,13 +188,27 @@ class Tools:
         try:
             lease.verify()
             with s.lock:
+                # Configured targets have no scan to establish their physical bus.
+                for t in s.targets.values():
+                    if "verify" not in t and "_busKey" not in t and isinstance(lease, Lease):
+                        try:
+                            _, _, t["_busKey"] = port_binding(t["port"])
+                        except (OSError, ValueError):
+                            continue
                 for t in targets:
                     if "verify" in t:
                         t["verify"]()
+                    if t.get("_busKey", key) != key:
+                        raise RuntimeError("Bus binding changed; scan and select again")
+                    t["_busKey"] = key
                     t["canonicalPort"] = lease.port
+                if write or op == "scan":
+                    s.clear(bus)
                 bound = True
                 if ram:
+                    peers = {}
                     for t in targets:
+                        peers.update(s.peers(t))
                         listeners = s.listeners(t)
                         if listeners:
                             raise ValueError(
@@ -192,6 +216,16 @@ class Tools:
                                 + ", ".join(listeners)
                                 + ". Read/EEPROM access is separate; no group write is inferred."
                             )
+                    selected = [p for p in peers.values() if p["status"] == "ready"]
+                    primary_ids = {t["id"] for t in targets}
+                    if bus["port"].startswith(("tcp://", "udp://")) and any(
+                        peer["port"] != bus["port"] for peer in selected
+                    ):
+                        raise ValueError(
+                            "Cannot verify secondary IDs across separate bridge endpoints"
+                        )
+                    if selected:
+                        link.before_write = lambda c: self.check_secondary(c, selected, primary_ids)
             checkpoint()
             entered = True
             result = work(link)
@@ -200,7 +234,7 @@ class Tools:
                 exc.requires_reidentification = True
                 if write:
                     with s.lock:
-                        s.retire(port, "bus binding or ownership changed")
+                        s.retire(bus, "bus binding or ownership changed")
             raise
         finally:
             try:
@@ -216,7 +250,7 @@ class Tools:
                 checkpoint()
             except TimeoutError:
                 if write:
-                    s.retire(port, "Interrupted write requires read-only reconciliation")
+                    s.retire(bus, "Interrupted write requires read-only reconciliation")
                 raise
             if op == "scan":
                 selection = s.record(targets[0], result, lease.verify)
@@ -227,19 +261,21 @@ class Tools:
                     if selection
                     else "No selectable observation: inspect completeness/errors and do not guess a device.",
                 )
+            elif op in ("read", "read_many"):
+                s.observe_read(targets, result)
             elif op == "write":
                 s.settle(a["target"], result)
             elif op == "write_many" and (not released or result["outcome"] == "uncertain"):
-                s.retire(port, "Group write requires read-only reconciliation")
+                s.retire(bus, "Group write requires read-only reconciliation")
             elif op == "swap_ids":
-                s.retire(port, "ID swap changed bus addressing; re-identify affected targets")
+                s.retire(bus, "ID swap changed bus addressing; re-identify affected targets")
                 if result["outcome"] == "verified" and released:
                     names = [a["targetA"], a["targetB"]]
-                    for name, key in zip(names, "ab"):
+                    for name, side in zip(names, "ab"):
                         t = s.targets[name]
                         t.pop("reason", None)
                         t.update(
-                            result["locations"][key], status="ready", revision=t["revision"] + 1
+                            result["locations"][side], status="ready", revision=t["revision"] + 1
                         )
                     result["targets"] = [s.describe(n) for n in names]
         return result

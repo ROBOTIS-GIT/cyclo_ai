@@ -45,3 +45,26 @@ def package_files(root):
         if not path.is_file() or not path.resolve().is_relative_to(root):
             raise ValueError(f"Missing or escaping release file: {name}")
     return names
+
+
+def wheel_files(root):
+    files = {}
+    for name in package_files(root):
+        if name.startswith("references/"):
+            files[name] = "cyclo_ai/" + name
+        elif name.startswith("src/cyclo_ai/"):
+            files[name] = name.removeprefix("src/")
+    return files
+
+
+def get_build_hook():
+    # Hatchling runs in the isolated build environment. Manifest checks also
+    # run in the test environment, which needs no build dependencies.
+    from hatchling.builders.hooks.plugin.interface import BuildHookInterface
+
+    class WheelFiles(BuildHookInterface):
+        def initialize(self, version, build_data):
+            if version != "editable":
+                build_data["force_include"].update(wheel_files(self.root))
+
+    return WheelFiles

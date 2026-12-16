@@ -25,10 +25,12 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/cyclo_ai"]
+bypass-selection = true
+exclude = ["**"]
+dev-mode-dirs = ["src"]
 
-[tool.hatch.build.targets.wheel.force-include]
-"references" = "cyclo_ai/references"
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "validation/package_files.py"
 
 [tool.pytest.ini_options]
 pythonpath = ["validation"]

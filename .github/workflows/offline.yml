@@ -24,7 +24,20 @@ jobs:
       - run: uv run --offline --locked ruff format --check src tests scripts validation
       - run: uv run --offline --locked pytest -q
       - run: uv run --offline --locked python validation/validate_package.py
-      - run: uv build --wheel
+      - name: Check the wheel against the release inventory
+        shell: bash
+        run: |
+          touch references/fixture.local.json src/cyclo_ai/unlisted.json
+          uv build --wheel
+          uv run --offline --locked python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from validation.package_files import wheel_files
+          with ZipFile(next(Path("dist").glob("*.whl"))) as wheel:
+              paths = {p for p in wheel.namelist() if ".dist-info/" not in p}
+              assert paths == set(wheel_files(".").values())
+          PY
+          rm references/fixture.local.json src/cyclo_ai/unlisted.json
       - name: Import the installed wheel outside the source tree
         shell: bash
         run: |

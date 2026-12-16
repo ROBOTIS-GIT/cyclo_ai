@@ -28,30 +28,39 @@ def fingerprint(path):
     return info.st_dev, info.st_ino, info.st_ctime_ns, info.st_rdev
 
 
+def port_binding(port):
+    canonical = port
+    pinned = None
+    if port.startswith(("tcp://", "udp://")):
+        u = urlsplit(port)
+        if (
+            not u.hostname
+            or not u.port
+            or u.username is not None
+            or u.password is not None
+            or u.path not in ("", "/")
+            or u.query
+            or u.fragment
+        ):
+            raise ValueError("Invalid explicit bridge endpoint")
+        key = "bridge:" + ("[" + u.hostname + "]" if ":" in u.hostname else u.hostname)
+    elif os.name == "nt":
+        canonical = windows_port(port)
+        key = "serial:" + canonical
+    else:
+        canonical = str(Path(port).resolve(strict=True))
+        pinned = fingerprint(canonical)
+        key = "device:" + str(pinned[-1])
+    return canonical, pinned, key
+
+
 class Lease:
     def __init__(self, port):
-        self.original = self.port = port
-        self.pinned = None
-        if port.startswith(("tcp://", "udp://")):
-            u = urlsplit(port)
-            if (
-                not u.hostname
-                or not u.port
-                or u.username is not None
-                or u.password is not None
-                or u.path not in ("", "/")
-                or u.query
-                or u.fragment
-            ):
-                raise ValueError("Invalid explicit bridge endpoint")
-            keys = ["bridge:" + ("[" + u.hostname + "]" if ":" in u.hostname else u.hostname)]
-        elif os.name == "nt":
-            self.port = windows_port(port)
-            keys = ["serial:" + self.port]
-        else:
-            self.port = str(Path(port).resolve(strict=True))
-            self.pinned = fingerprint(self.port)
-            keys = ["path:" + self.port, "device:" + str(self.pinned[-1])]
+        self.original = port
+        self.port, self.pinned, self.key = port_binding(port)
+        keys = [self.key]
+        if self.pinned:
+            keys.append("path:" + self.port)
         uid = os.getuid() if hasattr(os, "getuid") else "user"
         directory = Path(tempfile.gettempdir()) / f"cyclo-products-{uid}"
         directory.mkdir(mode=0o700, exist_ok=True)
@@ -108,8 +117,9 @@ class Lease:
 class Link:
     """At most one open connection per operation, including rate changes."""
 
-    def __init__(self, connect):
+    def __init__(self, connect, *, before_write=None):
         self.connect = connect
+        self.before_write = before_write
         self.active = None
         self.uncertain = False
 

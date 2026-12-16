@@ -6,6 +6,14 @@ from threading import RLock
 from time import time
 from uuid import uuid4
 
+SECONDARY_IDS = ("Secondary ID", "Secondary(Shadow) ID")
+
+
+def same_bus(a, b):
+    if isinstance(b, str):
+        return a["port"] == b
+    return a["port"] == b["port"] or a.get("_busKey", a["port"]) == b.get("_busKey", b["port"])
+
 
 class Session:
     def __init__(self, registry, config, dynamic=True, clock=time):
@@ -41,15 +49,15 @@ class Session:
             raise ValueError("Unknown bus/target; configure a port-only bus for discovery")
         return t
 
-    def clear(self, port):
-        self.scans = {k: v for k, v in self.scans.items() if v["bus"]["port"] != port}
+    def clear(self, bus):
+        self.scans = {k: v for k, v in self.scans.items() if not same_bus(v["bus"], bus)}
 
     def record(self, bus, result, verify):
         if not all(
             result.get(k) for k in ("complete", "closureConfirmed", "busReservationReleased")
         ):
             return {}
-        self.clear(bus["port"])
+        self.clear(bus)
         key = str(uuid4())
         expires = self.clock() + 300
         candidates = [dict(d, candidateId=str(uuid4())) for d in result["devices"]]
@@ -103,6 +111,7 @@ class Session:
         bus = record["bus"]
         t = dict(
             port=bus["port"],
+            _busKey=bus.get("_busKey", bus["port"]),
             model=candidate["modelNumber"],
             firmware=candidate["firmwareVersion"],
             protocol=candidate["protocol"],
@@ -148,7 +157,8 @@ class Session:
             raise ValueError("Observation changed during selection; scan again")
         if any(
             old["status"] == "ready"
-            and all(old.get(k, t[k]) == t[k] for k in ("port", "id", "baud", "protocol"))
+            and same_bus(old, t)
+            and all(old.get(k, t[k]) == t[k] for k in ("id", "baud", "protocol"))
             for old in self.targets.values()
         ):
             raise ValueError("This address is already selected; reuse its existing target")
@@ -179,34 +189,51 @@ class Session:
             )
         return t
 
-    def retire(self, port, reason, exclude=None):
-        self.clear(port)
+    def retire(self, bus, reason, exclude=None):
+        self.clear(bus)
         for name, t in self.targets.items():
-            if name != exclude and t["port"] == port:
+            if name != exclude and same_bus(t, bus):
                 t.update(status="reconciliation-required", reason=reason)
 
-    def listeners(self, t):
-        def wire(x):
+    def peers(self, target):
+        def wire(t):
+            if "protocol" in t:
+                return t["protocol"]
             try:
-                return self.registry.model(x)["protocol"]
+                return self.registry.model(t)["protocol"]
             except ValueError:
-                return x.get("protocol")
+                return t.get("protocol")
 
+        protocol = wire(target)
+        return {
+            name: t
+            for name, t in self.targets.items()
+            if t["id"] != target["id"]
+            and same_bus(t, target)
+            and t["baud"] == target["baud"]
+            and wire(t) == protocol
+        }
+
+    def listeners(self, t):
         return [
-            name
-            for name, x in self.targets.items()
-            if x["id"] != t["id"]
-            and x.get("canonicalPort", x["port"]) == t.get("canonicalPort", t["port"])
-            and x["baud"] == t["baud"]
-            and x.get("secondaryId") == t["id"] < 253
-            and wire(x) == wire(t)
+            name for name, peer in self.peers(t).items() if peer.get("secondaryId") == t["id"] < 253
         ]
+
+    def observe_read(self, targets, result):
+        if result["outcome"] != "read" or not (
+            result["closureConfirmed"] and result["busReservationReleased"]
+        ):
+            return
+        by_id = {t["id"]: t for t in targets}
+        for row in result["items"]:
+            if row["item"].split("@", 1)[0] in SECONDARY_IDS:
+                by_id[row.get("id", targets[0]["id"])]["secondaryId"] = row["rawUnsigned"]
 
     def describe(self, name):
         t = self.targets[name]
         return dict(
             name=name,
-            **{k: v for k, v in t.items() if k != "verify"},
+            **{k: v for k, v in t.items() if k not in ("verify", "_busKey")},
             knownSecondaryListeners=self.listeners(t),
             persistence="session only; operator config file is unchanged",
         )
@@ -219,13 +246,18 @@ class Session:
         outcome = r["outcome"]
         closed = r["closureConfirmed"] and r["busReservationReleased"]
         if closed and outcome in ("verified", "accepted-pending"):
-            if any(t.get(k) != v for k, v in r["location"].items()):
-                self.retire(t["port"], "communication identity changed; select again", name)
+            previous = {
+                "id": t["id"],
+                "baud": t["baud"],
+                "protocol": self.registry.model(t)["protocol"],
+            }
+            if previous != r["location"]:
+                self.retire(t, "communication identity changed; select again", name)
             t.update(r["location"], revision=t["revision"] + 1)
             if outcome == "verified":
                 t.pop("observability", None)
                 t.pop("reason", None)
-            if r.get("effectItem") in ("Secondary ID", "Secondary(Shadow) ID"):
+            if r.get("effectItem") in SECONDARY_IDS:
                 t["secondaryId"] = r.get("effectiveValue", r["requested"])
         elif closed and outcome == "not_written" and r.get("identityVerifiedBefore"):
             t.update(lastOutcome=outcome, lastReason=r.get("error"))
@@ -240,5 +272,5 @@ class Session:
                 reason="READ replies unavailable; only independently verifiable documented operations can proceed, with no automatic retry/restore",
             )
         else:
-            self.retire(t["port"], "uncertain device or bus state")
+            self.retire(t, "uncertain device or bus state")
         r["sessionTarget"] = self.describe(name)
