@@ -20,12 +20,13 @@ def refresh_manifest(root):
     print(f"Updated {MANIFEST}: {len(names)} files. Review the diff before release.")
 
 
-def build(root=ROOT):
+def build(root=ROOT, output_dir=None):
     root = Path(root).resolve()
     check(root)
     files = package_files(root)
     version = json.loads((root / "plugin.json").read_text(encoding="utf-8"))["version"]
-    out = root / "artifacts" / f"cyclo-ai-{version}.zip"
+    directory = Path(output_dir) if output_dir else root / "artifacts"
+    out = directory / f"cyclo-ai-{version}.zip"
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         for name in files:
@@ -51,7 +52,7 @@ def build(root=ROOT):
         "extracted_schema_reference_and_source_hash_checks": "passed",
         "byte_comparison": "passed",
     }
-    (root / "artifacts/package-result.json").write_text(
+    (directory / "package-result.json").write_text(
         json.dumps(result, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(result, indent=2))
@@ -61,8 +62,9 @@ def build(root=ROOT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refresh-manifest", action="store_true")
+    parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
     if args.refresh_manifest:
         refresh_manifest(ROOT)
     else:
-        build()
+        build(output_dir=args.output_dir)

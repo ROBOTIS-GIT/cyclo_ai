@@ -85,3 +85,23 @@ class ReleaseFiles(unittest.TestCase):
                 self.assertEqual(
                     z.namelist(), ["cyclo-ai/plugin.json", "cyclo-ai/release-files.json"]
                 )
+
+
+def test_wheel_only_includes_manifest_files(tmp_path):
+    from package_files import wheel_files
+
+    names = ["references/doc.json", "release-files.json", "src/cyclo_ai/server.py"]
+    for name in names + [
+        "references/test.local.json",
+        "references/.env",
+        "references/extra.xml",
+        "src/cyclo_ai/extra.json",
+    ]:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    (tmp_path / "release-files.json").write_text(json.dumps(names))
+    assert wheel_files(tmp_path) == {
+        "references/doc.json": "cyclo_ai/references/doc.json",
+        "src/cyclo_ai/server.py": "cyclo_ai/server.py",
+    }

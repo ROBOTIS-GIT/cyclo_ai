@@ -9,7 +9,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel/python-vendor"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vendor"))
 import yaml
 
 DHI_REV = "6bb5f93ecad1fe3c231e3ece580344e8f0a6efc3"

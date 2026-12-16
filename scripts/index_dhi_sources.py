@@ -8,8 +8,8 @@ import argparse, hashlib, json, re, subprocess
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel"))
-from catalog_json import write_catalog
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from cyclo_ai.dynamixel.catalog_json import write_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 PINS = {

@@ -2,10 +2,9 @@
 
 import unittest, json, sys
 from pathlib import Path
-import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel"))
-from catalog_json import load_json
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from cyclo_ai.dynamixel.catalog_json import load_json
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from index_dhi_products import artifacts

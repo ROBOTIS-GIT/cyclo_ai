@@ -3,9 +3,17 @@
   "mcpServers": {
     "cyclo-mcp": {
       "type": "stdio",
-      "command": "node",
+      "command": "uv",
       "args": [
-        "${PLUGIN_ROOT}/modules/dynamixel/server.mjs"
+        "run",
+        "--locked",
+        "--no-dev",
+        "--project",
+        "${PLUGIN_ROOT}",
+        "python",
+        "-I",
+        "-B",
+        "${PLUGIN_ROOT}/scripts/run.py"
       ],
       "cwd": "${PLUGIN_ROOT}",
       "env": {}

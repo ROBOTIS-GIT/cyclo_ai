@@ -56,10 +56,7 @@ def prepare(archive, destination, source_commit):
     readme = root / "README.md"
     text = readme.read_text(encoding="utf-8")
     note = (
-        "\nThis is the generated `claude-dist` distribution branch. Runtime libraries "
-        "are included; npm and pip installation are not required. Node.js 22+ and "
-        "Python 3.9+ remain prerequisites. Develop against `main`; do not edit "
-        "generated files on this branch.\n"
+        "\nThis distribution uses uv and Python 3.10 or newer. Develop against the main branch.\n"
     )
     title, separator, body = text.partition("\n")
     readme.write_bytes((title + "\n" + note + body).encode("utf-8"))

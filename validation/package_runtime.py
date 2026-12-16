@@ -1,14 +1,14 @@
-"""Build an install ZIP with pinned libraries; Node and Python stay prerequisites."""
+"""Build a portable uv plugin or a Python-only offline install for this platform."""
 
+import platform
+import sys
+from importlib.metadata import distributions
 import argparse
 import hashlib
-import io
 import json
 import stat
 import subprocess
-import tarfile
 import tempfile
-import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 from package_files import package_files
@@ -28,28 +28,70 @@ def safe_name(name):
     return path
 
 
-def python_files(spec, data):
-    if hashlib.sha256(data).hexdigest() != spec["sha256"]:
-        raise ValueError("Python dependency hash mismatch")
-    package = spec["package"]
-    files = {}
-    if spec.get("archive", "wheel") == "wheel":
-        with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            entries = [(p.filename, archive.read(p)) for p in archive.infolist() if not p.is_dir()]
-        prefix = package + "/"
-    else:
-        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
-            entries = [(p.name, archive.extractfile(p).read()) for p in archive if p.isfile()]
-        prefix = spec["sourcePrefix"]
-    for name, content in entries:
-        safe_name(name)
-        if name.startswith(prefix) and name.endswith(".py"):
-            files[package + "/" + name[len(prefix) :]] = content
-        elif PurePosixPath(name).name in ("LICENSE", "LICENSE.txt"):
-            files[package + "/LICENSE.txt"] = content
-    if package + "/__init__.py" not in files or package + "/LICENSE.txt" not in files:
-        raise ValueError("Python dependency source or license missing")
-    return files
+def bundle(root, stage):
+    """Install only hash-locked binary wheels into a fresh staging directory."""
+    vendor = stage / "vendor"
+    requirements = stage / "runtime-requirements.txt"
+    subprocess.run(
+        [
+            "uv",
+            "export",
+            "--locked",
+            "--no-dev",
+            "--no-emit-project",
+            "--no-header",
+            "--output-file",
+            str(requirements),
+        ],
+        cwd=root,
+        stdout=subprocess.DEVNULL,
+        check=True,
+    )
+    subprocess.run(
+        [
+            "uv",
+            "pip",
+            "install",
+            "--no-config",
+            "--target",
+            str(vendor),
+            "--python",
+            sys.executable,
+            "--no-deps",
+            "--only-binary",
+            ":all:",
+            "--require-hashes",
+            "-r",
+            str(requirements),
+        ],
+        cwd=root,
+        check=True,
+    )
+    import shutil
+
+    for name in ("bin", "Scripts"):
+        if (vendor / name).is_dir():
+            shutil.rmtree(vendor / name)
+    packages = {d.name: d.version for d in distributions(path=[str(vendor)])}
+    if not {"mcp", "pyserial", "pyyaml"} <= {k.lower() for k in packages}:
+        raise ValueError("Missing runtime dependency")
+    for name, variable in (
+        ("mcp.json", "${PLUGIN_ROOT}"),
+        (".claude-plugin/plugin.json", "${CLAUDE_PLUGIN_ROOT}"),
+    ):
+        path = stage / name
+        data = json.loads(path.read_bytes())
+        data["mcpServers"]["cyclo-mcp"].update(
+            command="python" if sys.platform == "win32" else "python3",
+            args=["-I", "-S", "-B", variable + "/scripts/run.py"],
+        )
+        path.write_bytes((json.dumps(data, indent=2) + "\n").encode())
+    return dict(
+        python=sys.implementation.cache_tag,
+        system=sys.platform,
+        machine=platform.machine().lower(),
+        packages=dict(sorted(packages.items())),
+    )
 
 
 def verify_files(root):
@@ -70,6 +112,9 @@ def extract_runtime(archive, destination):
         names = set()
         size = 0
         for entry in z.infolist():
+            # Reject names that zipfile rewrote before we could validate them.
+            if entry.orig_filename != entry.filename:
+                raise ValueError("Runtime archive path changed during ZIP decoding")
             path = safe_name(entry.filename)
             size += entry.file_size
             if (
@@ -77,9 +122,9 @@ def extract_runtime(archive, destination):
                 or len(path.parts) < 2
                 or entry.filename in names
                 or stat.S_ISLNK(entry.external_attr >> 16)
-                or entry.file_size >= 5 * 1024 * 1024
+                or entry.file_size >= (32 if path.parts[1] == "vendor" else 5) * 1024 * 1024
                 or size >= 256 * 1024 * 1024
-                or len(names) >= 512
+                or len(names) >= 8192
             ):
                 raise ValueError("Invalid runtime archive path, type, count or size")
             names.add(entry.filename)
@@ -89,12 +134,17 @@ def extract_runtime(archive, destination):
     return root
 
 
-def build(root=ROOT, output_dir=None):
+def build(root=ROOT, output_dir=None, offline=False):
     root = Path(root).resolve()
     check(root)
     version = json.loads((root / "plugin.json").read_text(encoding="utf-8"))["version"]
     output_dir = Path(output_dir) if output_dir else root / "artifacts"
-    out = output_dir / f"cyclo-ai-{version}-install.zip"
+    suffix = (
+        f"-{sys.platform}-{platform.machine().lower()}-{sys.implementation.cache_tag}"
+        if offline
+        else ""
+    )
+    out = output_dir / f"cyclo-ai-{version}-install{suffix}.zip"
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="cyclo runtime build ") as tmp:
         stage = Path(tmp) / "cyclo-ai"
@@ -103,25 +153,14 @@ def build(root=ROOT, output_dir=None):
             path = stage / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes((root / name).read_bytes())
-        subprocess.run(
-            ["node", str(root / "scripts/bundle-runtime.mjs"), str(stage)], cwd=root, check=True
+        dependencies = (
+            bundle(root, stage)
+            if offline
+            else {
+                "manager": "uv",
+                "lockSHA256": hashlib.sha256((root / "uv.lock").read_bytes()).hexdigest(),
+            }
         )
-        dependencies = json.loads((stage / "runtime-dependencies.json").read_text(encoding="utf-8"))
-        dependencies["python"] = []
-        pins = json.loads(
-            (root / "modules/dynamixel/python-dependencies.json").read_text(encoding="utf-8")
-        )
-        for name, spec in pins.items():
-            # Build-time only. Never run pip, setup.py or downloaded code.
-            if not spec["url"].startswith("https://files.pythonhosted.org/"):
-                raise ValueError("Python source must come from the pinned PyPI download host")
-            with urllib.request.urlopen(spec["url"], timeout=30) as response:
-                data = response.read(5 * 1024 * 1024)
-            for relative, content in python_files(spec, data).items():
-                path = stage / "modules/dynamixel/python-vendor" / relative
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(content)
-            dependencies["python"].append({"name": name, **spec})
         (stage / "runtime-dependencies.json").write_bytes(
             (json.dumps(dependencies, indent=2) + "\n").encode("utf-8")
         )
@@ -145,9 +184,11 @@ def build(root=ROOT, output_dir=None):
             "sha256": hashlib.sha256(out.read_bytes()).hexdigest(),
             "files": len(files) + 1,
             "runtimeLibraries": dependencies,
-            "requires": {"node": ">=22", "python": ">=3.9"},
+            "requires": {"python": sys.implementation.cache_tag}
+            if offline
+            else {"python": ">=3.10", "uv": True},
         }
-    (output_dir / "runtime-package-result.json").write_text(
+    (output_dir / f"runtime-package-result{suffix}.json").write_text(
         json.dumps(result, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps({k: v for k, v in result.items() if k != "runtimeLibraries"}, indent=2))
@@ -157,5 +198,6 @@ def build(root=ROOT, output_dir=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--offline-bundle", action="store_true")
     args = parser.parse_args()
-    build(output_dir=args.output_dir)
+    build(output_dir=args.output_dir, offline=args.offline_bundle)

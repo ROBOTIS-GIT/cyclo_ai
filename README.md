@@ -22,33 +22,26 @@ A natural-language prompt reads connected DYNAMIXEL actuators and presents their
 
 ## Quickstart
 
-Use **Node.js 22 or newer** and **Python 3.9 or newer** on the computer that will run the plugin. Hardware access uses the local MCP server; documentation and model-selection questions need no connected robot.
+Cyclo AI runs one Python MCP server on Windows, Linux or macOS. It uses the official MCP Python SDK and a pinned copy of the ROBOTIS DynamixelSDK. You can search the local catalog without a robot, ROS 2, CYCLO Core or a background service.
 
 ### 1. Prepare the package
 
-Download `cyclo-ai-<version>-install.zip` from the Assets section of the
-[GitHub release](https://github.com/ROBOTIS-GIT/cyclo_ai/releases) and extract it.
-It includes the MCP JavaScript libraries, pyserial, and PyYAML. With Node.js and
-Python already installed, run `node scripts/doctor.mjs --hardware-deps` from the
-extracted `cyclo-ai` directory, then load it using the host installation guide.
-No npm or pip installation is needed for this install ZIP. ROS, simulators,
-training frameworks, and physical adapter drivers remain separate prerequisites.
-
-For a source checkout or the source ZIP, install dependencies first:
+For a checkout or the portable `cyclo-ai-<version>-install.zip`, use [uv](https://docs.astral.sh/uv/) and Python 3.10 or newer. Run these commands from the plugin root.
 
 ```sh
-git clone https://github.com/ROBOTIS-GIT/cyclo_ai.git
-cd cyclo_ai
-npm ci --ignore-scripts
-npm run setup
-npm run doctor -- --hardware-deps
+uv sync --locked --no-dev
+uv run --locked --no-dev python scripts/run.py --doctor
 ```
 
-Setup creates a local Python environment. The diagnostic command checks dependencies without opening devices.
+The first sync downloads the locked dependencies into a project environment. The host must be able to find `uv`. To run the stdio server directly, use `uv run --locked --no-dev cyclo-mcp`.
+
+For an offline machine, use the ZIP for its OS, CPU and CPython version. For example, `cyclo-ai-<version>-install-linux-x86_64-cpython-312.zip` targets Linux x86-64 with CPython 3.12. Extract the entire directory. Run `python3 -I -S -B scripts/run.py --doctor` there, using `python` on Windows. These archives include the runtime libraries. The interpreter and device drivers remain separate. The check reads local metadata without scanning ports.
+
+See [release assets](https://github.com/ROBOTIS-GIT/cyclo_ai/releases) for published packages and [release preparation](references/releasing.md) to build locally. Use the instructions for the version you downloaded.
 
 ### 2. Load it in your agent
 
-Follow the [host installation guide](references/hosts.md) to register the prepared directory in Codex or load it in Claude Code. The guide also covers `CYCLO_PRODUCTS_PYTHON` when a host copies the plugin into a cache. These are local installation instructions; a public marketplace installation link will be added after publication.
+Follow the [host installation guide](references/hosts.md) to register the prepared directory in Codex or load it in Claude Code. These are local installation instructions; a public marketplace installation link will be added after publication.
 
 | Host | Start with |
 | --- | --- |
@@ -102,7 +95,7 @@ Device access requires a compatible local connection and an explicit request for
 | [Tool reference](references/tools.md) | MCP tools, scan behavior, batching and transport support |
 | [Control Table support](references/control-table-runtime.md) | Model-aware operations, conditions and remaining gaps |
 | [Custom Control Tables](references/custom-control-tables.md) | Importing and reviewing actuator, controller and sensor tables |
-| [Runtime configuration](modules/dynamixel/README.md) | Local server and hardware runtime settings |
+| [Runtime configuration](references/device-runtime.md) | Local server and hardware runtime settings |
 | [Architecture](references/architecture.md) | How the plugin and runtime fit together |
 
 ## Contributing & license

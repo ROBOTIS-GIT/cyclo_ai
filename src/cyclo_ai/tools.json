@@ -1,0 +1,829 @@
+{
+  "tools": [
+    {
+      "name": "robotis_code",
+      "description": "Inspect pinned official implementation sources by package and exact profile/revision. Index finds paths/symbols/caller locators; read returns bounded Git-blob-verified source. No device, ROS, local-file or code execution.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "index",
+              "read"
+            ]
+          },
+          "package": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "startLine": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "lineCount": {
+            "default": 100,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 160
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "dynamixel_models",
+      "description": "Search all indexed official current/legacy DYNAMIXEL product documents equally, including generation distinctions and mechanical DYD classification. Local metadata only; feature applicability requires exact-source evidence.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "query": {
+            "default": "",
+            "type": "string",
+            "maxLength": 100
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dynamixel_manual",
+      "description": "Read bounded, blob-verified official English MDX source for any indexed model or guide, retaining caller props and conditional component evidence. Public documentation only; does not render JSX or access hardware.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "guide": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "sourcePath": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "startLine": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "lineCount": {
+            "default": 100,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 160
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "robotis_sources",
+      "description": "Find curated official product/source routes. Local metadata only, not full-text retrieval or proof that every product is reviewed.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dynamixel_registry",
+      "description": "Report bundled and reviewed custom model/capability contracts and unresolved operations without device I/O.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "catalogId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dynamixel_ports",
+      "description": "Discover OS serial ports only with operator-enabled discovery; never opens them or selects a target automatically.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "confirmed": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "dynamixel_ping",
+      "description": "Bounded read-only unicast Ping for an explicitly selected port/bus/target, including unindexed controllers/sensors. Protocol1 proves presence only. Never selects or writes a device.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "bus": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "port": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "baud": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              }
+            ]
+          },
+          "dryRun": {
+            "default": true,
+            "type": "boolean"
+          },
+          "confirmed": {
+            "default": false,
+            "type": "boolean"
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "dynamixel_read_raw",
+      "description": "Explicit bounded raw bytes from selected unicast IDs on a selected port/bus, or one configured target. Optional native Protocol2 Sync Read. No signed/unit guesses or write permission; prefer source-resolved named reads when available.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "bus": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "port": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "baud": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              }
+            ]
+          },
+          "dryRun": {
+            "default": true,
+            "type": "boolean"
+          },
+          "confirmed": {
+            "default": false,
+            "type": "boolean"
+          },
+          "ids": {
+            "minItems": 1,
+            "maxItems": 254,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 253
+            }
+          },
+          "address": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024
+          },
+          "synchronized": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "address",
+          "length"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "dynamixel_targets",
+      "description": "Inspect session-selected targets and their confirmed/blocked state without device access.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dynamixel_select",
+      "description": "Select one observed device from a completed bounded scan after explicit user confirmation and verified unique bus addressing. No device writes or added operator permissions.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "scanId": {
+            "type": "string"
+          },
+          "candidateId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "isolatedBus": {
+            "default": false,
+            "type": "boolean"
+          },
+          "addressingVerified": {
+            "default": false,
+            "type": "boolean"
+          },
+          "catalogId": {
+            "type": "string"
+          },
+          "peerIds": {
+            "default": [],
+            "maxItems": 1,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 253
+            }
+          }
+        },
+        "required": [
+          "scanId",
+          "candidateId",
+          "name",
+          "confirmed"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "dynamixel_select_many",
+      "description": "Select several candidates from one completed scan. Read-only permissions are preserved; writes independently require verified addressing.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "scanId": {
+            "type": "string"
+          },
+          "candidates": {
+            "minItems": 1,
+            "maxItems": 254,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "candidateId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "catalogId": {
+                  "type": "string"
+                },
+                "peerIds": {
+                  "default": [],
+                  "maxItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 253
+                  }
+                }
+              },
+              "required": [
+                "candidateId",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "isolatedBus": {
+            "default": false,
+            "type": "boolean"
+          },
+          "addressingVerified": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "scanId",
+          "candidates",
+          "confirmed"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "dynamixel_scan",
+      "description": "Bounded Protocol 1/2 discovery on an explicitly selected port, configured bus or existing target. Execution reads devices and invalidates earlier scan candidates on that port. Dry runs only preview the scan. Unknown ID/model needs no preconfigured device identity. Always choose one candidate explicitly.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "bus": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "port": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "catalogId": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "bauds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "protocols": {
+            "default": [
+              1,
+              2
+            ],
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 1
+                },
+                {
+                  "type": "number",
+                  "const": 2
+                }
+              ]
+            }
+          },
+          "timeoutMs": {
+            "default": 30,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "budgetMs": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "dryRun": {
+            "default": true,
+            "type": "boolean"
+          },
+          "confirmed": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ids",
+          "bauds"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "dynamixel_swap_ids",
+      "description": "Swap actual persistent IDs of two selected, uniquely addressed devices on one bus. Uses a free temporary ID, verifies every transition, and stops on uncertainty. No torque/mode/baud changes.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "targetA": {
+            "type": "string"
+          },
+          "targetB": {
+            "type": "string"
+          },
+          "temporaryId": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 253
+          },
+          "dryRun": {
+            "default": true,
+            "type": "boolean"
+          },
+          "confirmed": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "targetA",
+          "targetB",
+          "temporaryId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "dynamixel_table",
+      "description": "Inspect bundled or reviewed custom Control Table rows and their read/write resolution, enums, encoding, source and unresolved conditions. No hardware I/O. Documentation coverage is separate from executable metadata.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "catalogId": {
+            "type": "string"
+          },
+          "query": {
+            "default": "",
+            "type": "string",
+            "maxLength": 100
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "default": 30,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "catalogId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dynamixel_read",
+      "description": "Read one exact catalog/custom model-specific named Control Table item after explicit target confirmation. No writes, mode changes or torque commands. Unresolved encodings return raw bytes without guessed units.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          },
+          "dryRun": {
+            "default": true,
+            "type": "boolean"
+          },
+          "confirmed": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target",
+          "item"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "dynamixel_read_many",
+      "description": "Read one common named item from selected devices using native Sync Read or supported Bulk Read in bounded batches. Read-only; exact per-device bytes and signed/unit metadata; no physical simultaneity claim.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "targets": {
+            "minItems": 1,
+            "maxItems": 253,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "item": {
+            "type": "string"
+          },
+          "dryRun": {
+            "default": true,
+            "type": "boolean"
+          },
+          "confirmed": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "targets",
+          "item"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "dynamixel_write",
+      "description": "Write one source-resolved Control Table item, including documented motor-control items where semantics are resolved. No arbitrary address input. Explicit customer command supplies confirmed:true once; preview defaults true. Never changes other items implicitly.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          },
+          "value": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "dryRun": {
+            "default": true,
+            "type": "boolean"
+          },
+          "confirmed": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target",
+          "item",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "dynamixel_write_many",
+      "description": "Write one common source-resolved direct RAM item to several selected devices with per-target raw integer values. One native Sync/Bulk Write packet; no splitting, implicit setup or retries. Register verification does not prove simultaneous motion.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "targets": {
+            "minItems": 2,
+            "maxItems": 253,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "target",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "item": {
+            "type": "string"
+          },
+          "dryRun": {
+            "default": true,
+            "type": "boolean"
+          },
+          "confirmed": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "targets",
+          "item"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    }
+  ]
+}

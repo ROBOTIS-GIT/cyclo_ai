@@ -8,7 +8,7 @@ inventory and exclude customer files, local environments and credentials.
 
 From a clean checkout, install dependencies, run the CI commands, review `release-files.json`, build the ZIP and test its extracted contents. Record the commit, archive SHA256 and validation results. Publish supported OS/runtime versions and the physical hardware combinations actually exercised. A passing packet fixture is not a physical-device test.
 
-Bump `plugin.json`, `.claude-plugin/plugin.json`, `package.json`, `package-lock.json`, the MCP server version and generated catalog version fields together. Update the changelog and rerun manifest/version checks. Release publication and shared-history changes are separate maintainer actions from pushing a feature branch.
+Bump `plugin.json`, `.claude-plugin/plugin.json`, `pyproject.toml`, `uv.lock`, the MCP server version and generated catalog version fields together. Update the changelog and rerun manifest/version checks. Release publication and shared-history changes are separate maintainer actions from pushing a feature branch.
 
 ## GitHub Release from main to release
 
@@ -52,54 +52,34 @@ The Offline plugin checks workflow runs tests and source validation on pushes,
 pull requests and manual dispatch. After the Release workflow creates the
 GitHub Release, macOS and Windows build and verify packages from the exact
 merge commit. Once both checks pass, Ubuntu builds and verifies the same
-version and attaches the source ZIP, install ZIP, `SHA256SUMS` and
+version and attaches the source ZIP, portable ZIP, three platform ZIPs, `SHA256SUMS` and
 `SOURCE_COMMIT` to that release. The Discord notification follows asset upload.
 PR validation and unmerged closure skip packaging.
 
 Download the ZIP from the release's Assets section. Run
 `sha256sum --ignore-missing -c SHA256SUMS` alongside it to check the downloaded
-file. OpenAI submission uses the verified install ZIP. Claude repository
+file. Use the portable ZIP for review where uv is available. Claude repository
 submission uses the generated distribution branch described below.
 
 ## Install ZIP
 
-From a clean checkout, run `npm ci --ignore-scripts` and `npm run setup -- --dev`.
-Run the offline tests, then build and verify the install archive:
+Run `uv sync --locked` and the [contributor checks](../CONTRIBUTING.md#before-submitting). The portable package uses a locked uv environment. The offline package uses wheels for the build machine's OS, CPU and Python ABI.
 
 ```sh
-npm run package:runtime
-npm run verify:runtime -- artifacts/cyclo-ai-0.2.3-install.zip
+uv run --locked python validation/package_runtime.py
+uv run --locked python validation/verify_runtime.py artifacts/cyclo-ai-0.2.3-install.zip
+uv run --locked python validation/package_runtime.py --offline-bundle
+uv run --offline --locked python validation/verify_runtime.py artifacts/cyclo-ai-0.2.3-install-linux-x86_64-cpython-312.zip
 ```
 
-Packaging downloads only the pinned pyserial and PyYAML source archives from
-PyPI, verifies their SHA256 hashes before reading them, and never executes their
-setup scripts. It bundles the production JavaScript dependency facade with the
-lockfile-pinned esbuild. The install ZIP requires Node >=22 and Python >=3.9 but
-needs no npm/pip installation after extraction. No interpreter, virtual environment,
-node_modules, native build executable or development-only library is bundled.
+Replace the example Linux filename with the archive produced on your runner. Build on each target platform with the intended interpreter. The release jobs use CPython 3.12. The builder exports production pins and hashes from `uv.lock` and installs binary wheels into a temporary staging tree. Missing wheels fail the build. The verifier runs each host declaration from a different working directory and checks the 18 tools, registry, source search, hardware opt-out and file hashes. The offline check limits PATH to the interpreter directory and disables site packages.
 
-The verifier extracts to a temporary path containing spaces, checks every file
-against runtime-files.json, imports Python libraries and the official SDK with
-site packages disabled, runs dependency diagnostics and exercises both host MCP
-configurations from an unrelated working directory. It does not access devices or
-register a plugin in a user's host. The external test harness needs development
-Node dependencies; the installed server does not.
-
-Publish the ZIP with the SHA256 from artifacts/runtime-package-result.json and
-retain artifacts/runtime-test-results.json as validation evidence. Repeat the
-build with identical inputs to confirm reproducibility. CI runs the same checks
-on Linux, macOS and Windows; only platforms with passing results are validated.
-
-The install ZIP enforces fewer than 513 files, individual files below 5 MiB and
-unpacked bytes below 256 MiB. Several source catalogs and the JavaScript bundle
-exceed Claude's 256 KiB automatic-review threshold and can require reviewer
-inspection; these checks do not establish marketplace approval.
+Use the portable package for hosts with tight file limits. Unpacked native wheels exceed the previous 512-file and 5 MiB per-file limits. The extractor bounds archives to 8,192 entries and 256 MiB total, with a 32 MiB ceiling for individual vendor files and 5 MiB elsewhere. A local smoke test cannot establish marketplace acceptance.
 
 ## Catalog storage
 
 control-items.json references one SHA256-verified JSON shard per model;
-dhi-sources.json references one per package. The JavaScript and Python catalog
-loaders reconstruct their logical values. Offline index generators use
+dhi-sources.json references one per package. The Python catalog loader reconstructs their logical values. Offline index generators use
 write_catalog to keep that layout. Include each referenced shard in
 release-files.json, and preserve hashes and original source provenance.
 
@@ -107,8 +87,7 @@ release-files.json, and preserve hashes and original source provenance.
 
 Claude's directory reads the selected GitHub branch, rather than downloading an
 Actions artifact. Submit the generated `claude-dist` branch, not the source-only
-`main` branch: the distribution includes the bundled MCP facade, Python libraries
-and their licenses. In the directory portal use repository
+`main` branch: the distribution uses the portable uv launcher and its lockfile. In the directory portal use repository
 `ROBOTIS-GIT/cyclo_ai`, branch `claude-dist`, and the repository root as the plugin
 path. The branch also contains `.claude-plugin/marketplace.json` for repository
 marketplace clients. Do not edit that branch by hand.
@@ -117,8 +96,7 @@ The manual **Publish Claude distribution** workflow creates or updates this
 branch using an existing release package. Supply the published version. The
 workflow downloads the release assets, checks their SHA-256 hashes and verifies
 `SOURCE_COMMIT` against the published tag. It verifies the downloaded
-install ZIP and prepared repository directory without npm/pip installs inside
-the package, removes CI workflows from the generated branch, records the released
+install ZIP and prepared repository directory using an isolated environment outside the package, removes CI workflows from the generated branch, records the released
 source commit in distribution.json, and updates the full file-integrity inventory.
 An existing distribution branch must have matching provenance; changed source
 requires a version bump.
@@ -166,5 +144,5 @@ and select the category supported by the submission portal.
 Record a reviewer-accessible installation and usage walkthrough, and add its
 real URL as `review.demo_recording_url` or through the submission portal before
 MCP review. No placeholder recording URL is included. Review cases assume
-Node >=22 and Python >=3.9 are available; all positive cases use catalogs or
+uv and Python >=3.10 are available; all positive cases use catalogs or
 source indexes and must not scan ports or perform device I/O.

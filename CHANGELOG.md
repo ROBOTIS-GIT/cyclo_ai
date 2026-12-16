@@ -1,3 +1,9 @@
+Unreleased
+----------
+* Moved the 18 MCP tools to a Python server that calls the ROBOTIS SDK directly.
+* Added a locked uv installation and platform-specific offline packages.
+* Kept bus reservations active while interrupted device operations finish.
+
 0.2.3 (2026-12-11)
 ------------------
 * Added reviewed support cases for DYNAMIXEL and OMY troubleshooting, with

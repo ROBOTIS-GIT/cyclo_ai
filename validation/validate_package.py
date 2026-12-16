@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel"))
-from catalog_json import load_json
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from cyclo_ai.dynamixel.catalog_json import load_json
 import re
 import yaml
 import jsonschema
@@ -26,9 +26,10 @@ def check(root):
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
     assert manifest["name"] == "cyclo-ai"
     assert (
-        json.loads((root / "package.json").read_text(encoding="utf-8"))["version"]
-        == manifest["version"]
+        f'version = "{manifest["version"]}"'
+        in (root / "pyproject.toml").read_text(encoding="utf-8").split("[project.scripts]")[0]
     )
+    assert (root / "uv.lock").is_file()
     assert manifest["extensions"]["com.openai"]["onboardingSkill"] == "./skills/cyclo/SKILL.md"
     assert (root / "skills/cyclo/SKILL.md").is_file()
     assert not any((root / p).exists() for p in [".app.json", "hooks", ".mcp.json"])
@@ -43,10 +44,18 @@ def check(root):
     ).validate(mcp)
     server = mcp["mcpServers"]["cyclo-mcp"]
     assert server["env"] == {}
-    assert (root / "modules/dynamixel/server.mjs").is_file()
-    assert not (root / "modules/firmware").exists()
-    assert "workspaces" not in json.loads((root / "package.json").read_text(encoding="utf-8"))
-    assert mcp["mcpServers"]["cyclo-mcp"]["env"] == {}
+    assert (root / "src/cyclo_ai/server.py").is_file()
+    assert (root / "scripts/run.py").is_file()
+    other = claude["mcpServers"]["cyclo-mcp"]
+    assert server["command"] == other["command"] and server["command"] in (
+        "uv",
+        "python",
+        "python3",
+    )
+    assert server["args"] == [
+        x.replace("${CLAUDE_PLUGIN_ROOT}", "${PLUGIN_ROOT}") for x in other["args"]
+    ]
+    assert len(json.loads((root / "src/cyclo_ai/tools.json").read_bytes())["tools"]) == 18
     items = load_json((root / "references/control-items.json"))
     tables = json.loads((root / "references/control-tables.json").read_text(encoding="utf-8"))
     assert items["version"] == manifest["version"] and items["revision"] == tables["revision"]
@@ -84,6 +93,7 @@ def check(root):
         assert isinstance(metadata["description"], str) and metadata["description"].strip()
         assert entry.stat().st_size < 1024 * 1024
         names.append(metadata["name"])
+    assert len(names) == 28
     import hashlib
 
     source_index = load_json((root / "references/dhi-sources.json"))
@@ -107,11 +117,13 @@ def check(root):
             a["path"] in profile["files"] and a["conditionsEvaluated"] is False
             for a in product["artifacts"]
         )
-    sdk = json.loads((root / "modules/dynamixel/SDK-UPSTREAM.json").read_text(encoding="utf-8"))
+    sdk = json.loads(
+        (root / "src/cyclo_ai/dynamixel/SDK-UPSTREAM.json").read_text(encoding="utf-8")
+    )
     for path, digest in sdk["files_sha256"].items():
         assert (
             hashlib.sha256(
-                (root / "modules/dynamixel/sdk-upstream" / path).read_bytes()
+                (root / "src/cyclo_ai/dynamixel/upstream" / path).read_bytes()
             ).hexdigest()
             == digest
         )

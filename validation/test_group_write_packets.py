@@ -1,7 +1,7 @@
 """Group transactions through the real SDK using an in-memory multi-device bus."""
 
 import unittest
-from test_sdk_packets import bridge, api
+from test_sdk_packets import PacketFixture, api
 from table_packet_fixture import fixture
 
 
@@ -91,7 +91,7 @@ class GroupPackets(unittest.TestCase):
         old = api.PortHandler
         api.PortHandler = Bus
         self.addCleanup(setattr, api, "PortHandler", old)
-        b = bridge.Bridge(api)
+        b = PacketFixture(api)
         b.command(dict(op="open", port="/MOCK-GROUP", baud=57600, timeoutMs=30, protocol=protocol))
         self.addCleanup(b.close)
         return b, devices, frames, state
