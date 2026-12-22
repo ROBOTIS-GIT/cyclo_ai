@@ -22,7 +22,15 @@ ALIAS = "udp://test-bus.invalid:4321"
 
 
 def ping(port=PORT):
-    return {"port": port, "id": 1, "baud": 57600, "protocol": 2, "confirmed": True, "dryRun": False}
+    return {
+        "action": "ping",
+        "port": port,
+        "id": 1,
+        "baud": 57600,
+        "protocol": 2,
+        "confirmed": True,
+        "dryRun": False,
+    }
 
 
 def mock_bus():
@@ -42,7 +50,7 @@ def hold_until_killed(directory, port, failed_close, ready, done):
     if failed_close:
         tools, device = mock_bus()
         device.fail_close = True
-        result = tools.call("dynamixel_ping", ping(port))
+        result = tools.call("dynamixel_device", ping(port))
         assert not result["closureConfirmed"] and not result["busReservationReleased"]
         gc.collect()
     else:
@@ -92,16 +100,16 @@ def test_busy_response_and_cancellation_do_not_open_port(monkeypatch):
     try:
         monkeypatch.setattr(bus, "BUS_WAIT_SECONDS", 0.15)
         start = monotonic()
-        response = asyncio.run(invoke(tools.call, "dynamixel_ping", ping(ALIAS)))
+        response = asyncio.run(invoke(tools.call, "dynamixel_device", ping(ALIAS)))
         assert response.is_error and response.structured_content["errorCode"] == "BUS_BUSY"
         assert monotonic() - start >= 0.12
         monkeypatch.setattr(bus, "BUS_WAIT_SECONDS", 2)
-        expired = asyncio.run(invoke(tools.call, "dynamixel_ping", ping(), timeout=0.05))
+        expired = asyncio.run(invoke(tools.call, "dynamixel_device", ping(), timeout=0.05))
         assert expired.structured_content["errorCode"] == "TIMEOUT"
         assert device.opens == 0
     finally:
         assert lease.release()
-    assert tools.call("dynamixel_ping", ping())["outcome"] == "read"
+    assert tools.call("dynamixel_device", ping())["outcome"] == "read"
     assert device.opens == device.closes == 1
 
 
@@ -117,9 +125,9 @@ def test_waiter_allows_another_bus_and_proceeds_after_release():
     owner = bus.Lease(PORT)
     with ThreadPoolExecutor(max_workers=2) as pool:
         try:
-            first = pool.submit(tools.call, "dynamixel_ping", ping())
+            first = pool.submit(tools.call, "dynamixel_device", ping())
             assert waiting.wait(3)
-            other = pool.submit(tools.call, "dynamixel_ping", ping("tcp://other.invalid:22"))
+            other = pool.submit(tools.call, "dynamixel_device", ping("tcp://other.invalid:22"))
             assert other.result(timeout=1)["outcome"] == "read"
             assert device.opens == 1 and not first.done()
         finally:

@@ -17,9 +17,9 @@ Paths start at `src/cyclo_ai/`. Device modules live in `dynamixel/` and have no 
 
 | Files | Responsibility |
 | --- | --- |
-| `server.py`, `tools.json` | Register the 14 tools, validate arguments, supply defaults and return MCP content and errors |
+| `server.py`, `tools.json` | Register the eight tools, validate arguments, supply defaults and return MCP content and errors |
 | `config.py`, `tools.py` | Load operator policy, check permission and confirmation, route previews and live requests |
-| `session.py` | Track scan expiry, selection, inherited permissions, revisions and reconciliation |
+| `session.py` | Register observed devices and track inherited permissions, revisions and reconciliation |
 | `bus.py`, `cancellation.py` | Reserve the physical bus, check cancellation and confirm closure |
 | `discovery.py`, `control.py`, `group.py`, `workflow.py` | Inspect devices, plan and verify reads, writes and address transitions |
 | `registry.py`, `catalog_json.py`, `custom_tables.py` | Resolve models and item metadata from checked catalog shards and operator profiles |
@@ -40,11 +40,11 @@ Each worker holds a bus lease across transport changes. A competing request wait
 
 The OS locks a persistent `.lease` file for each bus key. Windows locks one byte, and Linux and macOS use `flock`. Closing the descriptor releases the lock. The OS also releases it when the owning process exits. Keep these files in place so workers always lock the same file.
 
-Cancelling an asyncio task cannot interrupt a running driver call. The worker checks the cancellation flag and deadline between operations and before transmission. It closes its connection before releasing the lease. If closure fails, the worker leaves the bus locked until the process exits. A timed-out write can have reached the device. Wait for closure, inspect the bus and select the target again before another write.
+Cancelling an asyncio task cannot interrupt a running driver call. The worker checks the cancellation flag and deadline between operations and before transmission. It closes its connection before releasing the lease. If closure fails, the worker leaves the bus locked until the process exits. A timed-out write can have reached the device. Wait for closure, inspect the bus and scan again before another write.
 
 ## Device contracts
 
-Selection inherits the bus permissions. A scan observation expires after five minutes. Multi-selection restores the prior session if any candidate fails. Address changes require verified addressing and destination checks. The SDK connection rechecks identity, item layout, live conditions and encoded bytes immediately before transmission. A verified register value does not establish physical motion.
+A completed scan registers unambiguous targets with the permissions of the scanned bus. An incomplete scan leaves that bus’s existing registrations intact. Address changes require verified addressing and destination checks. The SDK connection rechecks identity, item layout, live conditions and encoded bytes immediately before transmission. A verified register value does not establish physical motion.
 
 Large reads use batches of at most 16 IDs and 4096 returned bytes. The entire operation spans multiple observations. Integer reads up to six bytes fit in exact JSON numbers. Seven- and eight-byte integers use decimal strings. Wider blocks retain raw bytes.
 

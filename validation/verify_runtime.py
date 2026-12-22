@@ -43,12 +43,14 @@ async def smoke(root, cwd, env):
                     actual.model_dump(by_alias=True, exclude_none=True, exclude_unset=True)
                     == expected
                 )
-                result = await client.call_tool("dynamixel_registry", {})
-                assert (
-                    len(result.structured_content["models"]) == 89
-                    and not result.structured_content["hardwareEnabled"]
+                targets = await client.call_tool("dynamixel_device", {"action": "targets"})
+                assert targets.structured_content["targets"] == []
+                ports = await client.call_tool(
+                    "dynamixel_device", {"action": "ports", "confirmed": True}
                 )
-                assert (await client.call_tool("dynamixel_ports", {"confirmed": True})).is_error
+                assert ports.is_error
+                preview = await client.call_tool("dynamixel_device", {"action": "scan"})
+                assert preview.structured_content["executed"] is False
                 sources = await client.call_tool(
                     "robotis_source", {"query": "XM430", "live": False}
                 )

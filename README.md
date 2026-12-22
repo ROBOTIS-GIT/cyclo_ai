@@ -17,7 +17,7 @@ A natural-language prompt reads connected DYNAMIXEL actuators and presents their
 ## What you can do
 
 - **Choose actuators:** compare models, specifications and compatibility using official manuals and implementation references.
-- **Inspect and configure devices:** discover connected motors, read model-specific Control Tables, and change supported settings on explicitly selected targets.
+- **Inspect and configure devices:** use `dynamixel_device` to scan for connected motors and register their target names. Use those names to read or change supported settings.
 - **Develop robot software:** prepare ROS 2 integration, teleoperation, demonstration collection, and learning workflows for DYNAMIXEL-powered robots.
 
 ## Quickstart
@@ -92,7 +92,7 @@ Device access requires a compatible local connection and an explicit request for
 | Guide | Use it for |
 | --- | --- |
 | [Host installation](references/hosts.md) | Codex and Claude Code setup, invocation and environment configuration |
-| [First connection](references/first-run.md) | Initial device discovery, selection and configuration |
+| [First connection](references/first-run.md) | Device discovery, automatic registration and configuration |
 | [Skill catalog](references/skills.md) | All product and task skills |
 | [Tool reference](references/tools.md) | MCP tools, scan behavior, batching and transport support |
 | [Control Table support](references/control-table-runtime.md) | Model-aware operations, conditions and remaining gaps |

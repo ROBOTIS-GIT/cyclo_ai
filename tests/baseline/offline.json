@@ -23,18 +23,21 @@
   },
   "cases": [
     [
-      "dynamixel_registry",
-      {},
-      false,
-      "24e4b803a158c016c88ba4b65dd4d30d0528b1fa092495b5b403c3b29c758f87"
-    ],
-    [
-      "dynamixel_registry",
+      "dynamixel_device",
       {
-        "catalogId": "x_series/xl_series/xl330-m288"
+        "action": "targets"
       },
       false,
-      "3a763a45443d899831e942eab33221dee43f2309314a7498537202d426f82b28"
+      "17053a0c2ad3495965d1f35bdc1f67284f412dee6e1d201f3211723ec2642566"
+    ],
+    [
+      "dynamixel_device",
+      {
+        "action": "scan",
+        "mode": "full"
+      },
+      false,
+      "aae17e96844f9550f13ccd40f1e9c2053139eecb91fbd37e59b0f1e58a8295ec"
     ],
     [
       "robotis_source",
@@ -132,8 +135,9 @@
       "52e11e521f8e4a838f66a2d5efc6d0dbc2f3a48204dd0bcaf9ef69203ae1274d"
     ],
     [
-      "dynamixel_scan",
+      "dynamixel_device",
       {
+        "action": "scan",
         "target": "m1",
         "ids": [
           1
@@ -146,11 +150,12 @@
         ]
       },
       false,
-      "c1a617b2a9a8f26d572279dedad7b7aacbd55a1f2119fc2529a528c5803301a4"
+      "48ec774e0eb92b9e994d3936e7636e6a2246b9421c2ecfe44241a33b3b4f3b9e"
     ],
     [
-      "dynamixel_scan",
+      "dynamixel_device",
       {
+        "action": "scan",
         "port": "MOCK",
         "ids": [
           1
@@ -163,19 +168,13 @@
       "17c3b99dbd7f3510c69c46b621123b99cc9fbfa157b17449ea4ffc826eeb67a4"
     ],
     [
-      "dynamixel_select_many",
+      "dynamixel_device",
       {
-        "scanId": "fake",
-        "candidates": [
-          {
-            "candidateId": "1",
-            "name": "m"
-          }
-        ],
-        "confirmed": true
+        "action": "scan",
+        "isolatedBus": true
       },
       true,
-      "d1e214555a72f1529cd246fa368ef2d9109c2e13f0e9dca408b8ef6895ce267e"
+      "45fc327b4416ec8c29e4003d786b859a5263cf1fa992b128bdaa81a398a4a465"
     ],
     [
       "dynamixel_read_many",
@@ -218,8 +217,9 @@
       "c03abe17422b839da7341d51c2ace175f43bbdc3c36f5647b4b0d4a3eb9edebe"
     ],
     [
-      "dynamixel_ping",
+      "dynamixel_device",
       {
+        "action": "ping",
         "target": "m1"
       },
       false,
@@ -317,8 +317,9 @@
       "d1f4f18b69e0225b151bc41fa9e44d0c381d074915f791c8adec22ff1fdecf70"
     ],
     [
-      "dynamixel_scan",
+      "dynamixel_device",
       {
+        "action": "scan",
         "target": "m1",
         "ids": [
           1
@@ -331,7 +332,7 @@
         ]
       },
       true,
-      "5e74ae14efbb514ed2ddcbd3c019561a6b5e20767b30e1155fe7d4446cc25850"
+      "abce8d868fc82c92360134749e6583119268f575c8d121e5e0adfef1de19ded1"
     ],
     [
       "dynamixel_read_raw",
@@ -383,14 +384,13 @@
       "7f713e001d664418f0c3d11516a03bab40e58c3df78c9c5c4690ca402134d050"
     ],
     [
-      "dynamixel_select_many",
+      "dynamixel_device",
       {
-        "scanId": "fake",
-        "candidates": [],
-        "confirmed": true
+        "action": "scan",
+        "ids": []
       },
       true,
-      "9ec1878aae7d8afdb2e106d96dc7206d2a463b8746e972cbf580cd6c203ac594"
+      "e6083a36ecc844bd0dd6adb9cd2e646e66e388fa527e187b780aea015c9acc83"
     ],
     [
       "dynamixel_write_many",
@@ -407,13 +407,14 @@
       "77ce5df72db96eb665c88c49ee52679a6d94c663bf58fea970a3fddddf3df2fb"
     ],
     [
-      "dynamixel_targets",
+      "dynamixel_device",
       {
+        "action": "targets",
         "bad": 1,
         "other": 2
       },
       true,
-      "634ab23de278743461af6b5e7590197ddf3ea91b79495bf51e946f8d3486e779"
+      "61f459bab908b87a1bd0b5ae0eec245bd923d183d9749436b214f994d777d9cf"
     ],
     [
       "dynamixel_write",
@@ -443,8 +444,9 @@
       "e7cbf6089ee685935c3c47c3bc400a810d3b2b015bb424f2f86a92acbc0d2554"
     ],
     [
-      "dynamixel_scan",
+      "dynamixel_device",
       {
+        "action": "scan",
         "ids": [
           1
         ],
@@ -454,7 +456,7 @@
         "port": ""
       },
       true,
-      "0d3db75e468f1d881e50e4c4fa06bff4c3a4886ef6fa04a3230217a0ef589d1b"
+      "843302fad91c3dc0e1db83d2565adb776788740a9f31d3bfb3c90c9bf9d9ebd0"
     ],
     [
       "dynamixel_write",

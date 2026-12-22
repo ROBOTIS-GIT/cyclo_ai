@@ -1,7 +1,9 @@
 [
   [
-    "dynamixel_ports",
-    {},
+    "dynamixel_device",
+    {
+      "action": "ports"
+    },
     {
       "content": [
         {
@@ -19,8 +21,9 @@
     }
   ],
   [
-    "dynamixel_ports",
+    "dynamixel_device",
     {
+      "action": "ports",
       "confirmed": true
     },
     {
@@ -40,8 +43,10 @@
     }
   ],
   [
-    "dynamixel_targets",
-    {},
+    "dynamixel_device",
+    {
+      "action": "targets"
+    },
     {
       "content": [
         {
@@ -52,7 +57,8 @@
       "structuredContent": {
         "targets": [],
         "persistence": "session only; explicit operator config remains unchanged"
-      }
+      },
+      "isError": false
     }
   ],
   [
@@ -169,41 +175,54 @@
     }
   ],
   [
-    "dynamixel_registry",
+    "dynamixel_device",
     {
-      "catalogId": "nonexistent"
+      "action": "scan"
     },
     {
       "content": [
         {
           "type": "text",
-          "text": "{\"models\":[],\"catalogSummary\":{\"actuatorDocuments\":89,\"mechanicalDocuments\":3},\"hardwareEnabled\":false,\"targets\":[],\"targetDetails\":[],\"buses\":[],\"runtimeTested\":\"mocks only; no installed-host or physical-device verification\",\"unsupported\":[\"unreviewed writes\",\"reset\",\"reboot\",\"flashing\",\"unresolved per-item semantics\"]}"
+          "text": "{\"executed\":false,\"plan\":{\"mode\":\"quick\",\"ids\":null,\"bauds\":[57600,1000000],\"protocols\":[2,1],\"protocol1Ids\":[1,2,3,4,5],\"broadcastPing\":true,\"skippedBauds\":[],\"timeoutMs\":30,\"budgetMs\":7271,\"probes\":12,\"estimatedMs\":7271,\"maxIdentityPackets\":3},\"automatic\":true}"
         }
       ],
       "structuredContent": {
-        "models": [],
-        "catalogSummary": {
-          "actuatorDocuments": 89,
-          "mechanicalDocuments": 3
+        "executed": false,
+        "plan": {
+          "mode": "quick",
+          "ids": null,
+          "bauds": [
+            57600,
+            1000000
+          ],
+          "protocols": [
+            2,
+            1
+          ],
+          "protocol1Ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "broadcastPing": true,
+          "skippedBauds": [],
+          "timeoutMs": 30,
+          "budgetMs": 7271,
+          "probes": 12,
+          "estimatedMs": 7271,
+          "maxIdentityPackets": 3
         },
-        "hardwareEnabled": false,
-        "targets": [],
-        "targetDetails": [],
-        "buses": [],
-        "runtimeTested": "mocks only; no installed-host or physical-device verification",
-        "unsupported": [
-          "unreviewed writes",
-          "reset",
-          "reboot",
-          "flashing",
-          "unresolved per-item semantics"
-        ]
-      }
+        "automatic": true
+      },
+      "isError": false
     }
   ],
   [
-    "dynamixel_scan",
+    "dynamixel_device",
     {
+      "action": "scan",
       "port": "MOCK",
       "ids": [
         1
@@ -216,12 +235,13 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"executed\":false,\"plan\":{\"ids\":[1],\"bauds\":[57600],\"protocols\":[1,2],\"timeoutMs\":30,\"budgetMs\":5000,\"probes\":2,\"estimatedMs\":2180,\"maxIdentityPackets\":3}}"
+          "text": "{\"executed\":false,\"plan\":{\"mode\":\"quick\",\"ids\":[1],\"bauds\":[57600],\"protocols\":[2,1],\"protocol1Ids\":[1],\"broadcastPing\":false,\"skippedBauds\":[],\"timeoutMs\":30,\"budgetMs\":5000,\"probes\":2,\"estimatedMs\":2180,\"maxIdentityPackets\":3}}"
         }
       ],
       "structuredContent": {
         "executed": false,
         "plan": {
+          "mode": "quick",
           "ids": [
             1
           ],
@@ -229,16 +249,22 @@
             57600
           ],
           "protocols": [
-            1,
-            2
+            2,
+            1
           ],
+          "protocol1Ids": [
+            1
+          ],
+          "broadcastPing": false,
+          "skippedBauds": [],
           "timeoutMs": 30,
           "budgetMs": 5000,
           "probes": 2,
           "estimatedMs": 2180,
           "maxIdentityPackets": 3
         }
-      }
+      },
+      "isError": false
     }
   ],
   [
@@ -251,12 +277,12 @@
       "content": [
         {
           "type": "text",
-          "text": "Select one target from a completed scan or operator config"
+          "text": "Use a target returned by a completed scan or operator config"
         }
       ],
       "structuredContent": {
         "outcome": "failed",
-        "error": "Select one target from a completed scan or operator config",
+        "error": "Use a target returned by a completed scan or operator config",
         "errorCode": "OPERATION_FAILED",
         "requiresReidentification": false
       },
@@ -264,36 +290,43 @@
     }
   ],
   [
-    "dynamixel_scan",
-    {},
+    "dynamixel_device",
+    {
+      "action": "scan",
+      "protocols": [
+        9
+      ]
+    },
     {
       "content": [
         {
           "type": "text",
-          "text": "Input validation error: Invalid arguments for tool dynamixel_scan: ids: Invalid input: expected array, received undefined, bauds: Invalid input: expected array, received undefined"
+          "text": "Input validation error: Invalid arguments for tool dynamixel_device: protocols.0: Invalid input"
         }
       ],
       "isError": true
     }
   ],
   [
-    "dynamixel_ports",
+    "dynamixel_device",
     {
+      "action": "ports",
       "confirmed": "true"
     },
     {
       "content": [
         {
           "type": "text",
-          "text": "Input validation error: Invalid arguments for tool dynamixel_ports: confirmed: Invalid input: expected boolean, received string"
+          "text": "Input validation error: Invalid arguments for tool dynamixel_device: confirmed: Invalid input: expected boolean, received string"
         }
       ],
       "isError": true
     }
   ],
   [
-    "dynamixel_scan",
+    "dynamixel_device",
     {
+      "action": "scan",
       "port": "/MOCK-ONLY",
       "ids": [
         1,
@@ -306,13 +339,14 @@
         2
       ],
       "dryRun": false,
-      "confirmed": true
+      "confirmed": true,
+      "addressingVerified": true
     },
     {
       "content": [
         {
           "type": "text",
-          "text": "{\"devices\":[{\"id\":1,\"modelNumber\":1200,\"firmwareVersion\":52,\"protocol\":2,\"present\":true,\"identityComplete\":true,\"catalogCandidates\":[\"x_series/xl_series/xl330-m288\"],\"baud\":57600,\"configurationSupported\":true,\"capabilityCheckRequired\":true}],\"completed\":2,\"planned\":2,\"complete\":true,\"errors\":[],\"closureConfirmed\":true,\"selectionRequired\":true,\"warning\":\"A scan cannot prove uniqueness, exclude duplicate IDs or discover every unscanned protocol/rate. Identity-read failures preserve observed presence; no Status Return Level changes.\",\"busReservationReleased\":true,\"scanId\":\"3542820c-9b0a-416b-9e05-b3ce0f3f2ef8\",\"candidates\":[{\"id\":1,\"modelNumber\":1200,\"firmwareVersion\":52,\"protocol\":2,\"present\":true,\"identityComplete\":true,\"catalogCandidates\":[\"x_series/xl_series/xl330-m288\"],\"baud\":57600,\"configurationSupported\":true,\"capabilityCheckRequired\":true,\"candidateId\":\"d74dc356-e248-4bd5-a087-76fc8f8e75c1\"}],\"expiresAt\":\"2026-12-15T08:44:54.298Z\",\"next\":\"Select the requested observed candidate when the current task already identifies it and verifies addressing; ask only if target/addressing is unresolved.\"}"
+          "text": "{\"devices\":[{\"id\":1,\"modelNumber\":1200,\"firmwareVersion\":52,\"protocol\":2,\"present\":true,\"identityComplete\":true,\"catalogCandidates\":[\"x_series/xl_series/xl330-m288\"],\"baud\":57600,\"configurationSupported\":true,\"capabilityCheckRequired\":true,\"port\":\"/MOCK-ONLY\",\"target\":\"motor1\",\"model\":\"XL330-M288-T\",\"catalogId\":\"x_series/xl_series/xl330-m288\",\"status\":\"ready\",\"peerIds\":[],\"isolatedBus\":false,\"addressingVerified\":true}],\"completed\":2,\"planned\":2,\"complete\":true,\"errors\":[],\"closureConfirmed\":true,\"scope\":{\"ids\":[1,2],\"bauds\":[57600],\"protocols\":[2],\"protocol1Ids\":[],\"broadcastPing\":false,\"skippedBauds\":[]},\"warning\":\"A scan cannot rule out duplicate IDs or devices outside the scanned rates, protocols and addresses. No Status Return Level changes.\",\"busReservationReleased\":true,\"registeredTargets\":[\"motor1\"],\"inactiveTargets\":[]}"
         }
       ],
       "structuredContent": {
@@ -329,7 +363,15 @@
             ],
             "baud": 57600,
             "configurationSupported": true,
-            "capabilityCheckRequired": true
+            "capabilityCheckRequired": true,
+            "port": "/MOCK-ONLY",
+            "target": "motor1",
+            "model": "XL330-M288-T",
+            "catalogId": "x_series/xl_series/xl330-m288",
+            "status": "ready",
+            "peerIds": [],
+            "isolatedBus": false,
+            "addressingVerified": true
           }
         ],
         "completed": 2,
@@ -337,75 +379,75 @@
         "complete": true,
         "errors": [],
         "closureConfirmed": true,
-        "selectionRequired": true,
-        "warning": "A scan cannot prove uniqueness, exclude duplicate IDs or discover every unscanned protocol/rate. Identity-read failures preserve observed presence; no Status Return Level changes.",
+        "scope": {
+          "ids": [
+            1,
+            2
+          ],
+          "bauds": [
+            57600
+          ],
+          "protocols": [
+            2
+          ],
+          "protocol1Ids": [],
+          "broadcastPing": false,
+          "skippedBauds": []
+        },
+        "warning": "A scan cannot rule out duplicate IDs or devices outside the scanned rates, protocols and addresses. No Status Return Level changes.",
         "busReservationReleased": true,
-        "scanId": "3542820c-9b0a-416b-9e05-b3ce0f3f2ef8",
-        "candidates": [
-          {
-            "id": 1,
-            "modelNumber": 1200,
-            "firmwareVersion": 52,
-            "protocol": 2,
-            "present": true,
-            "identityComplete": true,
-            "catalogCandidates": [
-              "x_series/xl_series/xl330-m288"
-            ],
-            "baud": 57600,
-            "configurationSupported": true,
-            "capabilityCheckRequired": true,
-            "candidateId": "d74dc356-e248-4bd5-a087-76fc8f8e75c1"
-          }
+        "registeredTargets": [
+          "motor1"
         ],
-        "expiresAt": "2026-12-15T08:44:54.298Z",
-        "next": "Select the requested observed candidate when the current task already identifies it and verifies addressing; ask only if target/addressing is unresolved."
-      }
+        "inactiveTargets": []
+      },
+      "isError": false
     }
   ],
   [
-    "dynamixel_select",
+    "dynamixel_device",
     {
-      "scanId": "3542820c-9b0a-416b-9e05-b3ce0f3f2ef8",
-      "candidateId": "d74dc356-e248-4bd5-a087-76fc8f8e75c1",
-      "name": "left",
-      "confirmed": true,
-      "isolatedBus": true
+      "action": "targets"
     },
     {
       "content": [
         {
           "type": "text",
-          "text": "{\"target\":{\"name\":\"left\",\"port\":\"/MOCK-ONLY\",\"model\":1200,\"firmware\":52,\"id\":1,\"baud\":57600,\"protocol\":2,\"catalogId\":\"x_series/xl_series/xl330-m288\",\"peerIds\":[],\"isolatedBus\":true,\"addressingVerified\":true,\"allowScan\":true,\"allowConfigure\":true,\"status\":\"ready\",\"revision\":0,\"knownSecondaryListeners\":[],\"persistence\":\"session only; operator config file is unchanged\"}}"
+          "text": "{\"targets\":[{\"name\":\"motor1\",\"port\":\"/MOCK-ONLY\",\"canonicalPort\":\"/MOCK-ONLY\",\"model\":1200,\"firmware\":52,\"protocol\":2,\"id\":1,\"baud\":57600,\"catalogId\":\"x_series/xl_series/xl330-m288\",\"status\":\"ready\",\"peerIds\":[],\"revision\":0,\"isolatedBus\":false,\"addressingVerified\":true,\"allowScan\":true,\"allowConfigure\":true,\"knownSecondaryListeners\":[],\"persistence\":\"session only; operator config file is unchanged\"}],\"persistence\":\"session only; explicit operator config remains unchanged\"}"
         }
       ],
       "structuredContent": {
-        "target": {
-          "name": "left",
-          "port": "/MOCK-ONLY",
-          "model": 1200,
-          "firmware": 52,
-          "id": 1,
-          "baud": 57600,
-          "protocol": 2,
-          "catalogId": "x_series/xl_series/xl330-m288",
-          "peerIds": [],
-          "isolatedBus": true,
-          "addressingVerified": true,
-          "allowScan": true,
-          "allowConfigure": true,
-          "status": "ready",
-          "revision": 0,
-          "knownSecondaryListeners": [],
-          "persistence": "session only; operator config file is unchanged"
-        }
-      }
+        "targets": [
+          {
+            "name": "motor1",
+            "port": "/MOCK-ONLY",
+            "canonicalPort": "/MOCK-ONLY",
+            "model": 1200,
+            "firmware": 52,
+            "protocol": 2,
+            "id": 1,
+            "baud": 57600,
+            "catalogId": "x_series/xl_series/xl330-m288",
+            "status": "ready",
+            "peerIds": [],
+            "revision": 0,
+            "isolatedBus": false,
+            "addressingVerified": true,
+            "allowScan": true,
+            "allowConfigure": true,
+            "knownSecondaryListeners": [],
+            "persistence": "session only; operator config file is unchanged"
+          }
+        ],
+        "persistence": "session only; explicit operator config remains unchanged"
+      },
+      "isError": false
     }
   ],
   [
     "dynamixel_read",
     {
-      "target": "left",
+      "target": "motor1",
       "item": "LED",
       "dryRun": true,
       "confirmed": true
@@ -432,13 +474,14 @@
             }
           }
         ]
-      }
+      },
+      "isError": false
     }
   ],
   [
     "dynamixel_read",
     {
-      "target": "left",
+      "target": "motor1",
       "item": "LED",
       "dryRun": false,
       "confirmed": true
@@ -447,7 +490,7 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"outcome\":\"read\",\"items\":[{\"item\":\"LED@65\",\"bytes\":[0],\"rawUnsigned\":0,\"value\":0,\"encoding\":\"unsigned\",\"unit\":\"-\",\"scale\":null,\"interpretation\":\"documented raw value\",\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137}}],\"closureConfirmed\":true,\"busReservationReleased\":true}"
+          "text": "{\"outcome\":\"read\",\"items\":[{\"item\":\"LED@65\",\"bytes\":[0],\"rawUnsigned\":0,\"value\":0,\"encoding\":\"unsigned\",\"unit\":\"-\",\"scale\":null,\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137},\"interpretation\":\"documented raw value\"}],\"closureConfirmed\":true,\"busReservationReleased\":true}"
         }
       ],
       "structuredContent": {
@@ -463,23 +506,24 @@
             "encoding": "unsigned",
             "unit": "-",
             "scale": null,
-            "interpretation": "documented raw value",
             "source": {
               "path": "docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx",
               "blobSha": "651310e00f09478bd51d67751d45ebe826b3ed90",
               "line": 137
-            }
+            },
+            "interpretation": "documented raw value"
           }
         ],
         "closureConfirmed": true,
         "busReservationReleased": true
-      }
+      },
+      "isError": false
     }
   ],
   [
     "dynamixel_write",
     {
-      "target": "left",
+      "target": "motor1",
       "item": "LED",
       "dryRun": true,
       "confirmed": true,
@@ -571,13 +615,14 @@
           "readback"
         ],
         "warning": "Preview performs no device I/O and is not an observed state or permission to change other items"
-      }
+      },
+      "isError": false
     }
   ],
   [
     "dynamixel_write",
     {
-      "target": "left",
+      "target": "motor1",
       "item": "LED",
       "dryRun": false,
       "confirmed": true,
@@ -587,7 +632,7 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"outcome\":\"verified\",\"item\":\"LED@65\",\"requested\":1,\"location\":{\"id\":1,\"baud\":57600,\"protocol\":2},\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137},\"warnings\":[],\"identityVerifiedBefore\":true,\"effectItem\":\"LED\",\"before\":0,\"preconditions\":{},\"observed\":1,\"meaning\":\"Register state/equivalent documented representation verified; not physical behavior or trajectory completion\",\"closureConfirmed\":true,\"busReservationReleased\":true,\"sessionTarget\":{\"name\":\"left\",\"port\":\"/MOCK-ONLY\",\"model\":1200,\"firmware\":52,\"id\":1,\"baud\":57600,\"protocol\":2,\"catalogId\":\"x_series/xl_series/xl330-m288\",\"peerIds\":[],\"isolatedBus\":true,\"addressingVerified\":true,\"allowScan\":true,\"allowConfigure\":true,\"status\":\"ready\",\"revision\":1,\"canonicalPort\":\"/MOCK-ONLY\",\"knownSecondaryListeners\":[],\"persistence\":\"session only; operator config file is unchanged\"}}"
+          "text": "{\"outcome\":\"verified\",\"item\":\"LED@65\",\"requested\":1,\"location\":{\"id\":1,\"baud\":57600,\"protocol\":2},\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137},\"warnings\":[],\"identityVerifiedBefore\":true,\"effectItem\":\"LED\",\"before\":0,\"preconditions\":{},\"observed\":1,\"meaning\":\"Register state/equivalent documented representation verified; not physical behavior or trajectory completion\",\"closureConfirmed\":true,\"busReservationReleased\":true,\"sessionTarget\":{\"name\":\"motor1\",\"port\":\"/MOCK-ONLY\",\"canonicalPort\":\"/MOCK-ONLY\",\"model\":1200,\"firmware\":52,\"protocol\":2,\"id\":1,\"baud\":57600,\"catalogId\":\"x_series/xl_series/xl330-m288\",\"status\":\"ready\",\"peerIds\":[],\"revision\":1,\"isolatedBus\":false,\"addressingVerified\":true,\"allowScan\":true,\"allowConfigure\":true,\"knownSecondaryListeners\":[],\"persistence\":\"session only; operator config file is unchanged\"}}"
         }
       ],
       "structuredContent": {
@@ -614,32 +659,34 @@
         "closureConfirmed": true,
         "busReservationReleased": true,
         "sessionTarget": {
-          "name": "left",
+          "name": "motor1",
           "port": "/MOCK-ONLY",
+          "canonicalPort": "/MOCK-ONLY",
           "model": 1200,
           "firmware": 52,
+          "protocol": 2,
           "id": 1,
           "baud": 57600,
-          "protocol": 2,
           "catalogId": "x_series/xl_series/xl330-m288",
+          "status": "ready",
           "peerIds": [],
-          "isolatedBus": true,
+          "revision": 1,
+          "isolatedBus": false,
           "addressingVerified": true,
           "allowScan": true,
           "allowConfigure": true,
-          "status": "ready",
-          "revision": 1,
-          "canonicalPort": "/MOCK-ONLY",
           "knownSecondaryListeners": [],
           "persistence": "session only; operator config file is unchanged"
         }
-      }
+      },
+      "isError": false
     }
   ],
   [
-    "dynamixel_ping",
+    "dynamixel_device",
     {
-      "target": "left",
+      "action": "ping",
+      "target": "motor1",
       "confirmed": true,
       "dryRun": false
     },
@@ -663,13 +710,14 @@
         "interpretation": "Raw bytes only; no catalog, signed encoding, physical units or write permission is inferred",
         "closureConfirmed": true,
         "busReservationReleased": true
-      }
+      },
+      "isError": false
     }
   ],
   [
     "dynamixel_read_raw",
     {
-      "target": "left",
+      "target": "motor1",
       "address": 65,
       "length": 1,
       "confirmed": true,
@@ -702,44 +750,48 @@
         "interpretation": "Raw bytes only; no catalog, signed encoding, physical units or write permission is inferred",
         "closureConfirmed": true,
         "busReservationReleased": true
-      }
+      },
+      "isError": false
     }
   ],
   [
-    "dynamixel_targets",
-    {},
+    "dynamixel_device",
+    {
+      "action": "targets"
+    },
     {
       "content": [
         {
           "type": "text",
-          "text": "{\"targets\":[{\"name\":\"left\",\"port\":\"/MOCK-ONLY\",\"model\":1200,\"firmware\":52,\"id\":1,\"baud\":57600,\"protocol\":2,\"catalogId\":\"x_series/xl_series/xl330-m288\",\"peerIds\":[],\"isolatedBus\":true,\"addressingVerified\":true,\"allowScan\":true,\"allowConfigure\":true,\"status\":\"ready\",\"revision\":1,\"canonicalPort\":\"/MOCK-ONLY\",\"knownSecondaryListeners\":[],\"persistence\":\"session only; operator config file is unchanged\"}],\"persistence\":\"session only; explicit operator config remains unchanged\"}"
+          "text": "{\"targets\":[{\"name\":\"motor1\",\"port\":\"/MOCK-ONLY\",\"canonicalPort\":\"/MOCK-ONLY\",\"model\":1200,\"firmware\":52,\"protocol\":2,\"id\":1,\"baud\":57600,\"catalogId\":\"x_series/xl_series/xl330-m288\",\"status\":\"ready\",\"peerIds\":[],\"revision\":1,\"isolatedBus\":false,\"addressingVerified\":true,\"allowScan\":true,\"allowConfigure\":true,\"knownSecondaryListeners\":[],\"persistence\":\"session only; operator config file is unchanged\"}],\"persistence\":\"session only; explicit operator config remains unchanged\"}"
         }
       ],
       "structuredContent": {
         "targets": [
           {
-            "name": "left",
+            "name": "motor1",
             "port": "/MOCK-ONLY",
+            "canonicalPort": "/MOCK-ONLY",
             "model": 1200,
             "firmware": 52,
+            "protocol": 2,
             "id": 1,
             "baud": 57600,
-            "protocol": 2,
             "catalogId": "x_series/xl_series/xl330-m288",
+            "status": "ready",
             "peerIds": [],
-            "isolatedBus": true,
+            "revision": 1,
+            "isolatedBus": false,
             "addressingVerified": true,
             "allowScan": true,
             "allowConfigure": true,
-            "status": "ready",
-            "revision": 1,
-            "canonicalPort": "/MOCK-ONLY",
             "knownSecondaryListeners": [],
             "persistence": "session only; operator config file is unchanged"
           }
         ],
         "persistence": "session only; explicit operator config remains unchanged"
-      }
+      },
+      "isError": false
     }
   ]
 ]

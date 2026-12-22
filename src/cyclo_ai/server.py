@@ -89,10 +89,19 @@ def validate(name, args):
     if name not in SCHEMAS:
         raise ValueError(f"Unknown tool: {name}")
     validator = SCHEMAS[name]
-    if name == "robotis_source":
+    if name in {"robotis_source", "dynamixel_device"}:
         error = next(validator.iter_errors(args), None)
         if not error:
-            return args
+            if name == "robotis_source":
+                return args
+            # Apply only defaults that belong to this action.
+            action = args["action"]
+            fields = next(
+                branch["properties"]
+                for branch in validator.schema["oneOf"]
+                if branch["properties"]["action"]["const"] == action
+            )
+            return {k: v for k, v in normalize(validator.schema, args).items() if k in fields}
         errors = [
             "Check required fields and options for the selected action"
             if error.validator == "oneOf"
@@ -125,7 +134,9 @@ async def invoke(dispatch, name, args, timeout=None):
         )
     stop = Event()
     if timeout is None:
-        timeout = {"dynamixel_scan": 3605, "robotis_source": 30}.get(name, 120)
+        timeout = 30 if name == "robotis_source" else 120
+        if name == "dynamixel_device" and args["action"] == "scan":
+            timeout = 3605
     try:
         value = await asyncio.wait_for(
             asyncio.to_thread(worker, dispatch, name, args, stop, monotonic() + timeout), timeout

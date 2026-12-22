@@ -14,7 +14,11 @@ from cyclo_ai.tools import Tools
 
 
 def call(tools, op, **kwargs):
-    return tools.call("dynamixel_" + op, validate("dynamixel_" + op, kwargs))
+    if op in ("ports", "targets", "ping", "scan"):
+        kwargs["action"] = op
+        op = "device"
+    name = "dynamixel_" + op
+    return tools.call(name, validate(name, kwargs))
 
 
 LIVE = dict(confirmed=True, dryRun=False)
@@ -28,19 +32,9 @@ def setup(ids=(1, 2), env=None):
     return tools, d
 
 
-def select(tools, **kwargs):
-    scan = call(tools, "scan", **{**QUERY, **kwargs})
-    candidates = [
-        dict(name=f"m{c['id']}", candidateId=c["candidateId"]) for c in scan["candidates"]
-    ]
-    return call(
-        tools,
-        "select_many",
-        confirmed=True,
-        addressingVerified=True,
-        scanId=scan["scanId"],
-        candidates=candidates,
-    )["targets"]
+def register(tools, **kwargs):
+    scan = call(tools, "scan", **{**QUERY, "addressingVerified": True, **kwargs})
+    return scan["registeredTargets"]
 
 
 @pytest.mark.parametrize("env", [{"CYCLO_OFFLINE": "1"}, {"CYCLO_PRODUCTS_ENABLE_HARDWARE": "0"}])
@@ -68,47 +62,34 @@ def test_read_only(tmp_path):
     with pytest.raises(ValueError):
         call(tools, "scan", **QUERY)
     scan = call(tools, "scan", bus="test", ids=[1], bauds=[57600], **LIVE)
-    a = dict(
-        name="one",
-        candidateId=scan["candidates"][0]["candidateId"],
-        scanId=scan["scanId"],
-        confirmed=True,
-        addressingVerified=True,
-    )
-    assert not call(tools, "select", **a)["target"]["allowConfigure"]
+    assert scan["registeredTargets"] == ["motor1"]
+    assert not call(tools, "targets")["targets"][0]["allowConfigure"]
     with pytest.raises(PermissionError):
-        call(tools, "write", target="one", item="LED", value=1, **LIVE)
+        call(tools, "write", target="motor1", item="LED", value=1, **LIVE)
     with pytest.raises(ValueError):
-        call(tools, "read_raw", target="one", ids=[2], address=1, length=2, **LIVE)
-    assert call(tools, "read", target="one", item="LED", **LIVE)["outcome"] == "read"
+        call(tools, "read_raw", target="motor1", ids=[2], address=1, length=2, **LIVE)
+    assert call(tools, "read", target="motor1", item="LED", **LIVE)["outcome"] == "read"
     assert not d.writes
 
 
-def test_atomic_selection_expiry_and_replacement():
+def test_automatic_registration_preserves_names_and_recovers_targets():
     tools, d = setup()
-    tools.session.clock = lambda: 10
-    r = call(tools, "scan", **QUERY)
-    args = dict(scanId=r["scanId"], confirmed=True)
-    a = dict(name="one", candidateId=r["candidates"][0]["candidateId"])
-    with pytest.raises(ValueError):
-        call(tools, "select_many", **args, candidates=[a, dict(a, name="two")])
-    assert not tools.session.targets
-    tools.session.clock = lambda: 310
-    with pytest.raises(ValueError, match="expired"):
-        call(tools, "select", **args, **a)
-    select(tools)
-    with pytest.raises(ValueError):
-        call(tools, "select", **args, **a)
+    assert register(tools) == ["motor1", "motor2"]
+    assert register(tools) == ["motor1", "motor2"]
     tools.session.retire(d.target["port"], "reconcile")
-    assert len(select(tools)) == 2
+    assert register(tools) == ["motor1", "motor2"]
+    assert tools.session.target("motor1")["status"] == "ready"
+    assert len(tools.session.targets) == 2
 
 
 def test_session_and_group():
     tools, d = setup()
-    select(tools)
-    r = call(tools, "read_many", targets=["m1", "m2"], item="LED", **LIVE)
+    register(tools)
+    r = call(tools, "read_many", targets=["motor1", "motor2"], item="LED", **LIVE)
     assert r["outcome"] == "read" and r["instruction"] == "syncRead"
-    args = dict(targets=[dict(target="m1", value=1), dict(target="m2", value=0)], item="LED")
+    args = dict(
+        targets=[dict(target="motor1", value=1), dict(target="motor2", value=0)], item="LED"
+    )
     assert call(tools, "write_many", **args)["instruction"] == "syncWrite"
     d.write_group = lambda request: dict(outcome="uncertain", transmission=dict(attempted=True))
     assert call(tools, "write_many", **args, **LIVE)["outcome"] == "uncertain"
@@ -117,11 +98,11 @@ def test_session_and_group():
 
 def test_swap_and_occupied():
     tools, d = setup()
-    select(tools)
-    args = dict(targetA="m1", targetB="m2", temporaryId=4)
+    register(tools)
+    args = dict(targetA="motor1", targetB="motor2", temporaryId=4)
     assert call(tools, "swap_ids", **args)["stages"] == [[1, 4], [2, 1], [4, 2]]
     assert call(tools, "swap_ids", **args, **LIVE)["outcome"] == "verified"
-    assert tools.session.target("m1")["id"] == 2 and len(d.writes) == 3
+    assert tools.session.target("motor1")["id"] == 2 and len(d.writes) == 3
     d.memory[4] = d.memory[1].copy()
     assert call(tools, "swap_ids", **args, **LIVE)["outcome"] == "not_written"
     assert len(d.writes) == 3
@@ -130,11 +111,11 @@ def test_swap_and_occupied():
 @pytest.mark.parametrize("scenario", ["ack_lost", "disconnect", "fail_close", "occupied", "shadow"])
 def test_write_failure(scenario):
     tools, d = setup()
-    select(tools)
+    register(tools)
     setattr(d, scenario, True)
-    args = dict(item="LED", target="m1", value=1, **LIVE)
+    args = dict(item="LED", target="motor1", value=1, **LIVE)
     if scenario == "shadow":
-        tools.session.targets["m2"]["secondaryId"] = 1
+        tools.session.targets["motor2"]["secondaryId"] = 1
         with pytest.raises(ValueError, match="secondary"):
             call(tools, "write", **args)
         assert not d.writes
@@ -204,11 +185,11 @@ def test_worker_retains_lease_until_closure(cancel):
     d.ping = blocked
     d.close = closed.set
     tools.connect = lambda *args: d
-    args = dict(port=port, id=1, baud=57600, protocol=2, **LIVE)
+    args = dict(action="ping", port=port, id=1, baud=57600, protocol=2, **LIVE)
 
     async def run():
         task = asyncio.create_task(
-            invoke(tools.call, "dynamixel_ping", args, timeout=2 if cancel else 0.15)
+            invoke(tools.call, "dynamixel_device", args, timeout=2 if cancel else 0.15)
         )
         try:
             assert await asyncio.to_thread(started.wait, 1)
@@ -225,7 +206,7 @@ def test_worker_retains_lease_until_closure(cancel):
             assert (
                 await invoke(
                     tools.call,
-                    "dynamixel_ping",
+                    "dynamixel_device",
                     dict(args, port="udp://" + uuid4().hex + ".invalid:9"),
                 )
             ).structured_content["outcome"] == "read"
@@ -246,7 +227,7 @@ def test_unconfirmed_open():
 
     tools.connect = fail
     r = call(tools, "scan", **QUERY)
-    assert not r["busReservationReleased"] and "scanId" not in r
+    assert not r["busReservationReleased"] and not tools.session.targets
 
 
 @pytest.mark.parametrize("cancel", [True, False])
@@ -254,7 +235,7 @@ def test_interruption_after_transmission_blocks_next_write(cancel):
     tools, d = setup()
     tools.lease = Lease
     port = f"tcp://{uuid4().hex}.invalid:1234"
-    select(tools, port=port)
+    register(tools, port=port)
     started, finish = threading.Event(), threading.Event()
     write = d.write
 
@@ -264,7 +245,7 @@ def test_interruption_after_transmission_blocks_next_write(cancel):
         assert finish.wait(4)
 
     d.write = hold_after_send
-    args = dict(item="LED", target="m1", value=1, **LIVE)
+    args = dict(item="LED", target="motor1", value=1, **LIVE)
 
     async def run():
         task = asyncio.create_task(
@@ -301,82 +282,68 @@ def test_tool_to_sdk_packets(monkeypatch, cid, protocol):
     f = fixture(cid, protocol=protocol)
     monkeypatch.setattr(api, "PortHandler", f["Port"])
     tools = Tools({}, lease=MockLease)
-    select(tools, ids=[1], protocols=[protocol])
+    register(tools, ids=[1], protocols=[protocol])
     response = asyncio.run(
-        invoke(tools.call, "dynamixel_write", dict(item="LED", target="m1", value=1, **LIVE))
+        invoke(tools.call, "dynamixel_write", dict(item="LED", target="motor1", value=1, **LIVE))
     )
     assert response.structured_content["outcome"] == "verified", response
     assert f["get"]("LED") == 1
-    assert call(tools, "read", target="m1", item="LED", **LIVE)["outcome"] == "read"
+    assert call(tools, "read", target="motor1", item="LED", **LIVE)["outcome"] == "read"
 
 
-def test_selected_grant_cannot_change_endpoint():
+@pytest.mark.parametrize("conflict", [{"ids": [2]}, {"protocols": [1]}, {"bauds": [1000000]}])
+def test_target_grant_cannot_change_endpoint(conflict):
     tools, d = setup()
-    select(tools, ids=[1])
-    scan = call(tools, "scan", target="m1", ids=[2], bauds=[57600], protocols=[2], **LIVE)
+    register(tools, ids=[1])
+    opens = d.opens
     with pytest.raises(ValueError, match="target-specific grant"):
-        call(
-            tools,
-            "select",
-            name="other",
-            scanId=scan["scanId"],
-            candidateId=scan["candidates"][0]["candidateId"],
-            confirmed=True,
-        )
-    assert not d.writes
+        call(tools, "scan", target="motor1", **conflict, **LIVE)
+    assert d.opens == opens and not d.writes
+    result = call(tools, "scan", target="motor1", **LIVE)
+    assert [row["id"] for row in result["devices"]] == [1]
 
 
-@pytest.mark.parametrize("issue", ["incomplete", "duplicate", "changed", "unreleased", "expired"])
-def test_selection_requires_unambiguous_current_observation(issue):
+@pytest.mark.parametrize("issue", ["incomplete", "duplicate", "changed", "unreleased", "partial"])
+def test_registration_requires_unambiguous_current_observation(issue):
     tools, d = setup()
     r = call(tools, "scan", **QUERY)
-    s = tools.session
-    record = s.scans[r["scanId"]]
-    candidate = record["candidates"][0]
+    s = Tools({}).session
     if issue == "incomplete":
-        candidate["identityComplete"] = False
+        for row in r["devices"]:
+            row["identityComplete"] = False
     elif issue == "duplicate":
-        record["candidates"].append(candidate.copy())
-    elif issue == "changed":
+        r["devices"] += [row.copy() for row in r["devices"]]
+    elif issue == "unreleased":
+        r["busReservationReleased"] = False
+    elif issue == "partial":
+        r["complete"] = False
 
-        def changed():
+    def verify():
+        if issue == "changed":
             raise ValueError("binding changed")
 
-        record["verify"] = changed
-    elif issue == "unreleased":
-        assert not s.record(record["bus"], dict(r, busReservationReleased=False), record["verify"])
-        return
+    if issue == "changed":
+        with pytest.raises(ValueError, match="binding changed"):
+            s.register(d.target.copy(), r, verify, QUERY)
     else:
-        record["verify"] = lambda: s.clear(d.target["port"])
-    with pytest.raises(ValueError):
-        call(
-            tools,
-            "select",
-            name="one",
-            scanId=r["scanId"],
-            candidateId=candidate["candidateId"],
-            confirmed=True,
+        s.register(
+            dict(port=d.target["port"], allowScan=True, allowConfigure=True), r, verify, QUERY
         )
     assert not s.targets
 
 
-def test_dual_axis_selection_requires_matching_observed_peer():
+def test_dual_axis_registration_requires_matching_observed_peer():
     tools = Tools({}, lease=MockLease)
     m = next(m for m in tools.reg.models if m["dualAxis"])
     d = Device(tools.reg, m)
     tools.connect = d.connect
-    for ids in ([1], [1, 2]):
-        r = call(tools, "scan", **dict(QUERY, ids=ids))
-        args = dict(
-            name="one",
-            scanId=r["scanId"],
-            candidateId=r["candidates"][0]["candidateId"],
-            catalogId=m["catalogId"],
-            confirmed=True,
-        )
-        with pytest.raises(ValueError, match="peer"):
-            call(tools, "select", **args, peerIds=[2] if len(ids) == 1 else [])
-    assert call(tools, "select", **args, peerIds=[2])["target"]["peerIds"] == [2]
+    args = dict(QUERY, catalogId=m["catalogId"])
+    for overrides in ({"ids": [1], "peerIds": [1, 2]}, {}):
+        r = call(tools, "scan", **{**args, **overrides})
+        assert not r["registeredTargets"]
+    call(tools, "scan", **args, peerIds=[1, 2])
+    assert tools.session.target("motor1")["peerIds"] == [2]
+    assert tools.session.target("motor2")["peerIds"] == [1]
 
 
 @pytest.mark.parametrize("item,value", [("LED", 0), ("LED", 1), ("ID", 3)])
@@ -388,7 +355,7 @@ def test_no_write_after_final_validation_timeout(monkeypatch, item, value):
     f = fixture("x_series/xm_series/xm430-w350")
     monkeypatch.setattr(api, "PortHandler", f["Port"])
     tools = Tools({}, lease=MockLease)
-    select(tools, ids=[1])
+    register(tools, ids=[1])
     validate = sdk.validate_write
 
     def fail_read(connection, request):
@@ -400,7 +367,7 @@ def test_no_write_after_final_validation_timeout(monkeypatch, item, value):
             validate(connection, request)
 
     monkeypatch.setattr(sdk, "validate_write", fail_read)
-    r = call(tools, "write", target="m1", item=item, value=value, **LIVE)
+    r = call(tools, "write", target="motor1", item=item, value=value, **LIVE)
     assert not any(frame[7] == 3 for frame in f["state"]["frames"])
     assert r["outcome"] == "not_written" and "pre-send" in r["error"]
     assert "ackError" not in r and r["location"]["id"] == 1
@@ -409,27 +376,27 @@ def test_no_write_after_final_validation_timeout(monkeypatch, item, value):
 @pytest.mark.parametrize("op", ["read", "read_many"])
 def test_observed_secondary_listener_blocks_ram_write(op):
     tools, d = setup()
-    select(tools)
+    register(tools)
     key = "Secondary(Shadow) ID"
     d.set(key, 1, 2)
-    args = {"target": "m2"} if op == "read" else {"targets": ["m1", "m2"]}
+    args = {"target": "motor2"} if op == "read" else {"targets": ["motor1", "motor2"]}
     assert call(tools, op, item=key, **args, **LIVE)["outcome"] == "read"
-    assert tools.session.describe("m1")["knownSecondaryListeners"] == ["m2"]
+    assert tools.session.describe("motor1")["knownSecondaryListeners"] == ["motor2"]
     with pytest.raises(ValueError, match="secondary"):
-        call(tools, "write", item="LED", target="m1", value=1, **LIVE)
+        call(tools, "write", item="LED", target="motor1", value=1, **LIVE)
     assert not d.writes
     d.set(key, 255, 2)
     call(tools, op, item=key, **args, **LIVE)
-    assert tools.session.describe("m1")["knownSecondaryListeners"] == []
+    assert tools.session.describe("motor1")["knownSecondaryListeners"] == []
 
 
 def test_secondary_changed_between_read_and_write():
     tools, d = setup()
-    select(tools)
+    register(tools)
     key = "Secondary(Shadow) ID"
-    call(tools, "read", target="m2", item=key, **LIVE)
+    call(tools, "read", target="motor2", item=key, **LIVE)
     d.set(key, 1, 2)
-    r = call(tools, "write", item="LED", target="m1", value=1, **LIVE)
+    r = call(tools, "write", item="LED", target="motor1", value=1, **LIVE)
     assert r["outcome"] == "not_written" and "secondary" in r["error"]
     assert not d.writes
 
@@ -441,23 +408,16 @@ def test_alias_selection_and_reconciliation(tmp_path):
     a, b = tmp_path / "a", tmp_path / "b"
     for alias in (a, b):
         alias.symlink_to("/dev/null")
-    select(tools, port=str(a), ids=[1])
+    register(tools, port=str(a), ids=[1])
     scan = call(tools, "scan", **dict(QUERY, port=str(b)))
-    args = {"scanId": scan["scanId"], "confirmed": True, "addressingVerified": True}
-    with pytest.raises(ValueError, match="already selected"):
-        call(
-            tools,
-            "select",
-            name="duplicate",
-            candidateId=scan["candidates"][0]["candidateId"],
-            **args,
-        )
-    call(tools, "select", name="m2", candidateId=scan["candidates"][1]["candidateId"], **args)
+    assert [row["target"] for row in scan["devices"]] == ["motor1", "motor2"]
+    assert len(tools.session.targets) == 2
     d.disconnect = True
-    assert call(tools, "write", target="m1", item="LED", value=1, **LIVE)["outcome"] == "uncertain"
-    assert scan["scanId"] not in tools.session.scans
+    assert (
+        call(tools, "write", target="motor1", item="LED", value=1, **LIVE)["outcome"] == "uncertain"
+    )
     with pytest.raises(ValueError, match="reconciliation"):
-        call(tools, "write", target="m2", item="LED", value=1, **LIVE)
+        call(tools, "write", target="motor2", item="LED", value=1, **LIVE)
     assert len(d.writes) == 1
 
 
@@ -465,13 +425,17 @@ def test_implicit_protocol_preserves_other_targets(tmp_path):
     _, d = setup()
     t = {k: v for k, v in d.target.items() if k != "protocol"}
     path = tmp_path / "policy.json"
-    path.write_text(json.dumps({"targets": {"m1": t, "m2": dict(t, id=2)}}))
+    path.write_text(json.dumps({"targets": {"motor1": t, "motor2": dict(t, id=2)}}))
     tools = Tools({"CYCLO_PRODUCTS_CONFIG": str(path)}, connect=d.connect, lease=MockLease)
-    assert call(tools, "write", target="m1", item="LED", value=1, **LIVE)["outcome"] == "verified"
-    assert tools.session.target("m2")["status"] == "ready"
-    assert call(tools, "write", target="m1", item="ID", value=3, **LIVE)["outcome"] == "verified"
+    assert (
+        call(tools, "write", target="motor1", item="LED", value=1, **LIVE)["outcome"] == "verified"
+    )
+    assert tools.session.target("motor2")["status"] == "ready"
+    assert (
+        call(tools, "write", target="motor1", item="ID", value=3, **LIVE)["outcome"] == "verified"
+    )
     with pytest.raises(ValueError, match="reconciliation"):
-        tools.session.target("m2")
+        tools.session.target("motor2")
 
 
 def test_real_sdk_recovers_lost_ack_only_after_write(monkeypatch):
@@ -488,18 +452,18 @@ def test_real_sdk_recovers_lost_ack_only_after_write(monkeypatch):
 
     monkeypatch.setattr(api, "PortHandler", LostAck)
     tools = Tools({}, lease=MockLease)
-    select(tools, ids=[1])
-    r = call(tools, "write", target="m1", item="LED", value=1, **LIVE)
+    register(tools, ids=[1])
+    r = call(tools, "write", target="motor1", item="LED", value=1, **LIVE)
     assert r["outcome"] == "verified" and r["ackError"] and r["observed"] == 1
     assert sum(frame[7] == 3 for frame in f["state"]["frames"]) == 1
 
 
 def test_group_write_detects_existing_secondary_listener():
     tools, d = setup(ids=[1, 2, 3])
-    select(tools, ids=[1, 2, 3])
+    register(tools, ids=[1, 2, 3])
     d.set("Secondary(Shadow) ID", 2, 3)
     d.write_group = lambda _: pytest.fail("unexpected group packet")
-    targets = [{"target": name, "value": 1} for name in ("m1", "m2")]
+    targets = [{"target": name, "value": 1} for name in ("motor1", "motor2")]
     r = call(tools, "write_many", targets=targets, item="LED", **LIVE)
     assert r["outcome"] == "not_written" and "secondary" in r["error"]
-    assert tools.session.describe("m2")["knownSecondaryListeners"] == ["m3"]
+    assert tools.session.describe("motor2")["knownSecondaryListeners"] == ["motor3"]

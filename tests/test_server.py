@@ -23,7 +23,7 @@ def test_stdio():
         ),
         ("notifications/initialized", {}),
         ("tools/list", {}),
-        ("tools/call", dict(name="dynamixel_targets", arguments={})),
+        ("tools/call", dict(name="dynamixel_device", arguments={"action": "targets"})),
     ]
     lines = "".join(
         json.dumps(dict(jsonrpc="2.0", method=name, params=params, **({} if i == 1 else {"id": i})))
@@ -58,8 +58,7 @@ def test_schema_errors():
         assert result.content[0].text == expected["content"][0]["text"]
 
 
-def test_node_baseline(tmp_path):
-    scan = {}
+def test_device_journey(tmp_path):
     from device import Device, MockLease
 
     from cyclo_ai.tools import Tools
@@ -69,20 +68,9 @@ def test_node_baseline(tmp_path):
         if n == 11:
             d = Device(tools.reg, tools.reg.candidates(1200)[0])
             tools = Tools({}, connect=d.connect, lease=MockLease)
-        if n == 12:
-            args = dict(
-                args, scanId=scan["scanId"], candidateId=scan["candidates"][0]["candidateId"]
-            )
         response = asyncio.run(invoke(tools.call, name, args))
         assert response.is_error == expected.get("isError", False), (n, response)
         actual = response.structured_content
-        if n == 11:
-            scan = actual
-            for k in ("expiresAt", "scanId"):
-                expected["structuredContent"][k] = actual[k]
-            expected["structuredContent"]["candidates"][0]["candidateId"] = actual["candidates"][0][
-                "candidateId"
-            ]
         assert actual == expected.get("structuredContent"), n
         if response.is_error:
             assert response.content[0].text == expected["content"][0]["text"]
@@ -139,7 +127,7 @@ def test_mcp_cancel_notification():
     }
 
     def dispatch(name, args):
-        if name == "dynamixel_targets":
+        if name == "dynamixel_device":
             started.set()
             if current.get()[0].wait(3):
                 stopped.set()
@@ -152,7 +140,9 @@ def test_mcp_cancel_notification():
             try:
                 async with ClientSession(*client, read_timeout_seconds=5) as session:
                     await session.initialize()
-                    pending = asyncio.create_task(session.call_tool("dynamixel_targets", {}))
+                    pending = asyncio.create_task(
+                        session.call_tool("dynamixel_device", {"action": "targets"})
+                    )
                     assert await asyncio.to_thread(started.wait, 2)
                     pending.cancel()
                     with suppress(asyncio.CancelledError):

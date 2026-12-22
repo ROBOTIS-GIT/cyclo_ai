@@ -1,6 +1,7 @@
 """One direct, synchronous connection to the pinned ROBOTIS packet handlers."""
 
 import os
+from time import monotonic, sleep
 
 from .cancellation import checkpoint
 from .registry import Registry
@@ -103,6 +104,37 @@ class Connection:
 
         class BoundedPort(port_class(api, port)):
             write_attempted = False
+            broadcast_deadline = None
+
+            def getBaudRate(self):
+                return baud
+
+            def setPacketTimeoutMillis(self, ms):
+                if self.broadcast_deadline is not None:
+                    self.window_end = monotonic() + ms / 1000
+                return super().setPacketTimeoutMillis(ms)
+
+            def isPacketTimeout(self):
+                if self.broadcast_deadline is not None:
+                    checkpoint()
+                    if monotonic() >= self.broadcast_deadline:
+                        raise TimeoutError("Broadcast Ping exceeded the scan budget")
+                    if monotonic() >= self.window_end:
+                        return True
+                return super().isPacketTimeout()
+
+            def readPort(self, length):
+                data = super().readPort(length)
+                if self.broadcast_deadline is not None:
+                    self.broadcast_data.extend(data)
+                    # The SDK stops reading at 252 frames, even though ID 0 is valid.
+                    if len(self.broadcast_data) >= 252 * 14:
+                        raise RuntimeError(
+                            "Broadcast Ping response buffer full. Scan explicit IDs."
+                        )
+                    if not data:
+                        sleep(0.001)
+                return data
 
             def writePort(self, packet):
                 # A validation read also calls writePort. Only count the WRITE itself.
@@ -147,6 +179,36 @@ class Connection:
     def ping(self, device_id):
         checkpoint()
         return raw_ping(self.handler, self.port, device_id, self.protocol)
+
+    def broadcast_ping(self, deadline):
+        """Use the SDK to transmit and validate CRCs, then check discarded status fields."""
+        checkpoint()
+        if self.protocol != 2:
+            raise ValueError("Broadcast Ping requires Protocol 2")
+        if monotonic() >= deadline:
+            raise TimeoutError("Scan budget exhausted before Broadcast Ping")
+        port = self.port
+        data = port.broadcast_data = bytearray()
+        port.broadcast_deadline = deadline
+        try:
+            replies, result = self.handler.broadcastPing(port)
+        finally:
+            port.broadcast_deadline = None
+            port.is_using = False
+        checkpoint()
+        if result == -3001 and not data:
+            return {}
+        self.check(result, 0)
+        # The SDK returns a dict keyed by ID. Duplicate replies and damaged
+        # frames can disappear from that dict even when it reports success.
+        if len(data) != 14 * len(replies):
+            raise RuntimeError("Duplicate or malformed Broadcast Ping replies")
+        for offset in range(0, len(data), 14):
+            frame = data[offset : offset + 14]
+            if frame[:4] != b"\xff\xff\xfd\x00" or frame[4] > 252 or frame[5:8] != b"\x07\x00\x55":
+                raise RuntimeError("Invalid Broadcast Ping status packet")
+            self.check(0, frame[8])
+        return replies
 
     def sync_read(self, ids, address, size):
         checkpoint()

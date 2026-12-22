@@ -3,17 +3,17 @@
 | Task | Tools |
 | --- | --- |
 | Find models, official manuals and implementation evidence | [`robotis_source`](#search-robotis-sources-and-shops) |
-| Inspect supported models, capabilities, unresolved operations and session permissions | `dynamixel_registry` |
-| List adapters and scan a selected bus | `dynamixel_ports`, `dynamixel_scan` |
-| Select one or several devices from one scan | `dynamixel_select`, `dynamixel_select_many`, `dynamixel_targets` |
+| List adapters or ping one ID | `dynamixel_device` with `ports` or `ping` |
+| Discover devices and register targets | `dynamixel_device` with `scan` |
+| Inspect cached names, permissions and status | `dynamixel_device` with `targets` |
 | Inspect tables and read named fields | `robotis_source` with `action:"manual"`, `dynamixel_read` |
 | Read a common field across a robot, with automatic batching | `dynamixel_read_many` |
-| Inspect unknown controllers or raw byte ranges | `dynamixel_ping`, `dynamixel_read_raw` |
+| Inspect unknown controllers or raw byte ranges | `dynamixel_device` with `ping`, `dynamixel_read_raw` |
 | Write documented settings, goals, modes or torque | `dynamixel_write` |
 | Write one common RAM item across selected motors in one packet | `dynamixel_write_many` |
 | Swap persistent device IDs with verified intermediate steps | `dynamixel_swap_ids` |
 
-Read-only targets preserve read-only permissions. Scans remain usable for multiple selections until they expire or a bus operation invalidates them. Scan budgets adapt to the requested matrix; an optional explicit budget returns an incomplete result when time runs out. Large native group read requests are split into bounded SDK batches; they do not require the user to split a robot into groups of 16.
+Read-only targets preserve read-only permissions. Scan budgets adapt to the requested matrix; an optional explicit budget returns an incomplete result when time runs out. Large native group read requests are split into bounded SDK batches; they do not require the user to split a robot into groups of 16.
 
 The bundled catalog covers 89 actuator documents through a shared contract engine. Firmware, encoding and item-specific conditions determine executable support. Custom tables use an [offline importer and reviewed contracts](custom-control-tables.md). Controllers and sensors can omit torque and baud registers; unknown encodings remain available as raw reads. See [item coverage](control-table-runtime.md) for remaining gaps, including original MX Current(68).
 
@@ -22,6 +22,44 @@ Serial, explicit TCP and UDP bridges are supported. The adapter passes rates inc
 Verified register readback does not establish physical motion completion. Reset, reboot, flashing and unsupported encodings are separate capabilities, not generic register writes.
 
 See [runtime configuration](device-runtime.md), [first connection](first-run.md), and the [skill catalog](skills.md).
+
+## Discover and register devices
+
+Use `dynamixel_device` for these four actions. Refresh `tools/list` after upgrading. The former port, ping, scan, selection, target and registry tools have been removed. The runtime still uses its local registry for device operations.
+
+| Action | Example arguments | Result |
+| --- | --- | --- |
+| `ports` | `{"action":"ports","confirmed":true}` | Lists serial ports with `dynamixelCandidate` and `dynamixelCandidateReason` without opening them. |
+| `ping` | `{"action":"ping","target":"motor1","dryRun":false,"confirmed":true}` | Response from one target. Alternatively specify `port` or `bus` with `id`, `baud` and `protocol`. |
+| `scan` | `{"action":"scan"}` | Preview the discovery plan, including rates, IDs, time budget and broadcast use. |
+| `targets` | `{"action":"targets"}` | Session targets and their last known status. This does not poll devices. |
+
+Ping and scan default to previews. For an authorized live scan, send these MCP `tools/call` parameters.
+
+```json
+{
+  "name": "dynamixel_device",
+  "arguments": {"action": "scan", "dryRun": false, "confirmed": true}
+}
+```
+
+To narrow a search, supply one of `port`, `bus` or `target`. A target confines discovery to its own ID, baud rate and protocol. With an operator configuration, automatic scans use only named buses that allow scanning.
+
+If you omit the location and have no operator configuration, the runtime chooses ports in this order.
+
+1. It scans all ports whose description or product name contains U2D2, USB2DYNAMIXEL or DYNAMIXEL (`product-name`).
+2. If none match, it looks for USB ID `0403:6014` with a generic serial name such as `USB <-> Serial Converter` or `USB Serial Port (COM3)` (`ftdi-0403-6014`). It scans a single matching port. If several match, it lists the paths and opens none. Specify `port` to choose one.
+
+Other ports have a `null` reason. A candidate flag describes the adapter only. Other devices can share an FTDI USB ID, so check the scan results for motor identities.
+
+- `mode:"quick"` starts with known rates on the port, then tries 57,600 and 1,000,000 baud. It checks Protocol 2 first and limits Protocol 1 to IDs 1 through 5.
+- `mode:"full"` checks every catalog rate the host adapter supports. Inspect `skippedBauds` for rates outside that set. It covers Protocol 1 IDs 0 through 253.
+- Explicit `bauds`, `protocols` and `ids` override the defaults. Without `ids`, Protocol 2 uses SDK Broadcast Ping once per baud. Explicit IDs always use unicast. Use `protocols:[1]` for ID 253.
+- `timeoutMs` bounds individual unicast requests. `budgetMs` limits the scan. Check `complete`, `errors` and the returned scope. A multi-port scan reports each bus in `scans`.
+
+A completed scan registers verified devices and returns their names in `registeredTargets`. Pass each `devices[].target` directly to the read and write tools. Use `catalogId` to resolve a model ambiguity and `peerIds:[1,2]` to identify an observed dual-axis pair on a specific bus. For writes, only set `addressingVerified:true` or `isolatedBus:true` when the corresponding condition has been established for the explicit port or bus. A broadcast reply cannot establish address uniqueness.
+
+A repeat scan reuses matching names. Missing dynamic targets become inactive only within a completed scan's scope. A partial scan preserves earlier registrations on that bus. Session targets expire when the MCP server exits. Port ownership ends separately when the transport closes.
 
 ## Search ROBOTIS sources and shops
 
@@ -57,7 +95,7 @@ Refresh `tools/list`. Replace the former `table` action with `manual`. The five 
 | `robotis_code` | `{"action":"code","repository":"DynamixelSDK","query":"GroupSyncWrite"}` | `sources` includes matching paths and available line excerpts. Use `path` for a specific file. |
 | New shop action | `{"action":"shop","region":"korea","query":"XM430","detail":"full"}` | Regional product links, prices and sale information where published. |
 
-Use a model name or the `catalogId` returned by `models`. The ID is a path in the official Docs sitemap. For custom devices, inspect the operator profile and `dynamixel_registry`. Public lookups never load operator tables, generated register rules or bundled search indexes.
+Use a model name or the `catalogId` returned by `models`. The ID is a path in the official Docs sitemap. For custom devices, inspect the operator profile and the device scan result. Public lookups never load operator tables, generated register rules or bundled search indexes.
 
 For [source files](../skills/robotis-integrate/references/dhi-source-workbench.md), use `repository` and `ref` in place of `package` and `profile`. To inspect a specific manual revision, replace `pinned` and `sourcePath` with `action:"code"`, `repository:"docs"`, the Git `ref` and the repository-relative `path`.
 

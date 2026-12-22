@@ -1,6 +1,6 @@
 import pytest
 from device import Device, MockLease
-from test_policy import LIVE, call, select, setup
+from test_policy import LIVE, call, register, setup
 
 from cyclo_ai.dynamixel.bus import Link
 from cyclo_ai.dynamixel.control import Write
@@ -83,21 +83,23 @@ def test_custom(tmp_path):
     for i in (1, 2):
         d.set("Firmware Version", 6, i)
     tools.connect = d.connect
-    assert len(select(tools, bauds=[6000000])) == 2
+    assert len(register(tools, bauds=[6000000])) == 2
     assert len(tools.reg.items["custom/synthetic"]) == 8
-    args = dict(target="m1", item="Homing Offset", value=-433, **LIVE)
+    args = dict(target="motor1", item="Homing Offset", value=-433, **LIVE)
     assert call(tools, "write", **args)["observed"] == -433
     assert (
-        call(tools, "read_many", targets=["m1", "m2"], item="Homing Offset", **LIVE)["items"][0][
-            "value"
-        ]
+        call(tools, "read_many", targets=["motor1", "motor2"], item="Homing Offset", **LIVE)[
+            "items"
+        ][0]["value"]
         == -433
     )
     d.set("Torque Enable", 1)
     assert call(tools, "write", **args)["outcome"] == "not_written"
     d.set("Torque Enable", 0)
     assert (
-        call(tools, "swap_ids", targetA="m1", targetB="m2", temporaryId=3, **LIVE)["outcome"]
+        call(tools, "swap_ids", targetA="motor1", targetB="motor2", temporaryId=3, **LIVE)[
+            "outcome"
+        ]
         == "verified"
     )
 

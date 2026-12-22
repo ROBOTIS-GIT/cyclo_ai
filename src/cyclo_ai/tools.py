@@ -1,13 +1,23 @@
 """Tool routing and operator policy. Packet work runs outside the session lock."""
 
 import os
+import re
+from math import ceil
 from threading import Lock
 from time import monotonic
 
 from . import source
 from .config import confirm, hardware_enabled, read_config
 from .dynamixel import group, sdk
-from .dynamixel.bus import BUS_WAIT_SECONDS, Lease, Link, port_binding, wait_for_bus
+from .dynamixel.bus import (
+    BUS_WAIT_SECONDS,
+    BusBusy,
+    Lease,
+    Link,
+    port_binding,
+    wait_for_bus,
+    windows_port,
+)
 from .dynamixel.cancellation import checkpoint
 from .dynamixel.control import Write, read_items, read_secondary
 from .dynamixel.discovery import inspect_bytes, inspect_plan, scan, scan_plan
@@ -15,6 +25,66 @@ from .dynamixel.registry import Registry, item_for, write_request
 from .dynamixel.session import Session
 from .dynamixel.workflow import swap_ids, swap_plan
 from .source_cache import SourceCache
+
+ADAPTER_NAME = re.compile(r"\b(?:U2D2|USB2DYNAMIXEL|DYNAMIXEL)\b", re.IGNORECASE)
+GENERIC_SERIAL = re.compile(
+    r"(?:ftdi )?(?:ft232h(?: usb uart)?|(?:ft232h )?usb (?:(?:<->|to) )?serial (?:converter|port))"
+    r"(?: \(com[1-9][0-9]*\))?",
+    re.IGNORECASE,
+)
+
+
+def serial_labels(port, *fields):
+    # Linux can join the USB product and interface into one description.
+    labels = []
+    for field in fields:
+        value = " ".join(str(port.get(field) or "").split())
+        if value and value.casefold() != "n/a":
+            labels.extend(value.split(" - "))
+    return labels
+
+
+def candidate_reason(port):
+    path = port.get("path")
+    if not isinstance(path, str) or path.strip().casefold() in ("", "n/a") or "://" in path:
+        return None
+    names = serial_labels(port, "product", "description")
+    if any(ADAPTER_NAME.search(name) for name in names):
+        return "product-name"
+    if not names or (port.get("vid"), port.get("pid")) != (0x0403, 0x6014):
+        return None
+    # FT232H also powers dedicated instruments. A generic Windows description
+    # must not override a more specific product or interface name.
+    if all(GENERIC_SERIAL.fullmatch(name) for name in names + serial_labels(port, "interface")):
+        return "ftdi-0403-6014"
+    return None
+
+
+def candidate_paths(ports):
+    named, generic = {}, {}
+    for port in ports:
+        path = port.get("path")
+        if not isinstance(path, str):
+            continue
+        try:
+            key = windows_port(path)
+        except ValueError:
+            key = path
+        if port["dynamixelCandidateReason"] == "product-name":
+            named.setdefault(key, path)
+        elif port["dynamixelCandidate"]:
+            generic.setdefault(key, path)
+        else:
+            # Conflicting records for a single path rule out automatic FTDI selection.
+            generic[key] = None
+    if named:
+        return list(named.values())
+    paths = [path for path in generic.values() if path]
+    if len(paths) > 1:
+        raise ValueError(
+            f"Multiple FTDI adapters found ({', '.join(paths)}). Specify the intended port."
+        )
+    return paths
 
 
 class Tools:
@@ -62,77 +132,124 @@ class Tools:
                 "Hardware and OS serial discovery are disabled. No port or device access occurred."
             )
 
-    def registry(self, cid):
-        models = []
-        for m in self.reg.models:
-            if cid and cid != m["catalogId"]:
-                continue
-            row = {
-                k: m[k]
-                for k in (
-                    "catalogId",
-                    "name",
-                    "modelNumbers",
-                    "protocols",
-                    "dualAxis",
-                    "capabilities",
+    def list_ports(self, args):
+        confirm(args)
+        if not self.config["allowPortDiscovery"]:
+            raise PermissionError("Port discovery is not authorized in operator config")
+        self.authorize()
+        result = []
+        for port in self.ports():
+            reason = candidate_reason(port)
+            result.append(
+                dict(port, dynamixelCandidate=bool(reason), dynamixelCandidateReason=reason)
+            )
+        return result
+
+    def scan_locations(self, args):
+        if not self._dynamic:
+            return [{"bus": name} for name, bus in self.session.buses.items() if bus["allowScan"]]
+        paths = candidate_paths(self.list_ports(args))
+        return [{"port": path} for path in paths]
+
+    def auto_scan(self, args):
+        # Planning must not enumerate OS ports, even when discovery is enabled.
+        plan = scan_plan(self.reg, args)
+        if args.get("isolatedBus") or args.get("addressingVerified") or args.get("peerIds"):
+            raise ValueError("Address and peer assertions require a specific port or bus")
+        if args["dryRun"]:
+            return dict(executed=False, plan=plan, automatic=True)
+        confirm(args)
+        self.authorize()
+        locations = self.scan_locations(args)
+        if not locations:
+            raise ValueError(
+                "No recognized DYNAMIXEL adapter. List ports and specify the correct port."
+                if self._dynamic
+                else "No configured bus allows scanning. Specify an authorized target."
+            )
+        if len(locations) == 1:
+            return self.operation("scan", dict(args, **locations[0]))
+        return self.scan_multiple(locations, args)
+
+    def scan_multiple(self, locations, args):
+        deadline = monotonic() + args.get("budgetMs", 3600000) / 1000
+        summary = {"devices": [], "registeredTargets": [], "inactiveTargets": []}
+        scans, errors = [], []
+        for location in locations:
+            checkpoint()
+            remaining = ceil((deadline - monotonic()) * 1000)
+            if remaining < 100:
+                errors.append(
+                    {**location, "error": "Scan budget exhausted", "errorCode": "TIMEOUT"}
                 )
-            }
-            if cid:
-                row.update({k: m[k] for k in ("registers", "bauds", "source")})
-            else:
-                row["capabilities"] = {
-                    k: {field: v[field] for field in ("status", "reason") if field in v}
-                    for k, v in m["capabilities"].items()
-                }
-            models.append(row)
+                break
+            request = {**args, **location}
+            if "budgetMs" in args:
+                request["budgetMs"] = min(remaining, args["budgetMs"])
+            try:
+                result = self.operation("scan", request)
+            except TimeoutError:
+                raise
+            except (ValueError, RuntimeError, OSError) as exc:
+                code = "BUS_BUSY" if isinstance(exc, BusBusy) else "OPERATION_FAILED"
+                errors.append({**location, "error": str(exc), "errorCode": code})
+                continue
+            for field in ("devices", "registeredTargets", "inactiveTargets"):
+                summary[field].extend(result.pop(field))
+            errors.extend({**location, **error} for error in result.pop("errors"))
+            scans.append({**location, **result})
+            if not result["closureConfirmed"] or not result["busReservationReleased"]:
+                break
+
+        if not scans:
+            codes = {error["errorCode"] for error in errors}
+            code = codes.pop() if len(codes) == 1 else "OPERATION_FAILED"
+            summary.update(outcome="failed", errorCode=code, error=errors[0]["error"])
         return dict(
-            models=models,
-            catalogSummary=self.reg.catalog["summary"],
-            hardwareEnabled=self.enabled,
-            targets=list(self.session.targets),
-            targetDetails=self.session.details(),
-            buses=list(self.session.buses),
-            runtimeTested="mocks only; no installed-host or physical-device verification",
-            unsupported=[
-                "unreviewed writes",
-                "reset",
-                "reboot",
-                "flashing",
-                "unresolved per-item semantics",
-            ],
+            **summary,
+            errors=errors,
+            scans=scans,
+            complete=not errors
+            and len(scans) == len(locations)
+            and all(r["complete"] for r in scans),
+            closureConfirmed=all(r["closureConfirmed"] for r in scans),
+            busReservationReleased=all(r["busReservationReleased"] for r in scans),
         )
 
     def call(self, name, a):
         if name == "robotis_source":
             return source.call(self.cache, self.fetch, a)
-        if not name.startswith("dynamixel_"):
+        if name == "dynamixel_device":
+            op = a["action"]
+            if op == "ports":
+                return dict(ports=self.list_ports(a))
+            if op == "targets":
+                with self.session.lock:
+                    return dict(
+                        targets=self.session.details(),
+                        persistence="session only; explicit operator config remains unchanged",
+                    )
+            if op == "scan" and not any(k in a for k in ("port", "bus", "target")):
+                return self.auto_scan(a)
+            if op not in ("scan", "ping"):
+                raise ValueError("Unknown device action")
+        elif name in {
+            "dynamixel_read",
+            "dynamixel_read_many",
+            "dynamixel_read_raw",
+            "dynamixel_write",
+            "dynamixel_write_many",
+            "dynamixel_swap_ids",
+        }:
+            op = name.removeprefix("dynamixel_")
+        else:
             raise ValueError(f"Unknown tool {name}")
-        op = name.removeprefix("dynamixel_")
-        if op == "ports":
-            confirm(a)
-            if not self.config["allowPortDiscovery"]:
-                raise PermissionError("Port discovery is not authorized in operator config")
-            self.authorize()
-            return dict(
-                ports=self.ports(),
-                selectionRequired=True,
-                warning="Adapter identity is not actuator identity. Choose a port and bounded scan explicitly.",
-            )
+        return self.operation(op, a)
+
+    def operation(self, op, a):
         s = self.session
         with s.lock:
             checkpoint()
-            if op == "registry":
-                return self.registry(a.get("catalogId"))
-            if op == "targets":
-                return dict(
-                    targets=s.details(),
-                    persistence="session only; explicit operator config remains unchanged",
-                )
-            if op == "select":
-                return dict(target=s.select(a))
-            if op == "select_many":
-                return dict(targets=s.select_many(a))
             targets, preview, work, ram = self.plan(op, a)
             if a["dryRun"]:
                 return dict(executed=False, **preview)
@@ -229,11 +346,9 @@ class Tools:
                     if "verify" in t:
                         t["verify"]()
                     if t.get("_busKey", key) != key:
-                        raise RuntimeError("Bus binding changed; scan and select again")
+                        raise RuntimeError("Bus binding changed. Scan again.")
                     t["_busKey"] = key
                     t["canonicalPort"] = lease.port
-                if write or op == "scan":
-                    s.clear(bus)
                 bound = True
                 if ram:
                     peers = {}
@@ -283,14 +398,7 @@ class Tools:
                     s.retire(bus, "Interrupted write requires read-only reconciliation")
                 raise
             if op == "scan":
-                selection = s.record(targets[0], result, lease.verify)
-                result.update(
-                    selection,
-                    selectionRequired=True,
-                    next="Select the requested observed candidate when the current task already identifies it and verifies addressing; ask only if target/addressing is unresolved."
-                    if selection
-                    else "No selectable observation: inspect completeness/errors and do not guess a device.",
-                )
+                result.update(s.register(bus, result, lease.verify, a))
             elif op in ("read", "read_many"):
                 s.observe_read(targets, result)
             elif op == "write":
@@ -321,6 +429,21 @@ class Tools:
                     else "Read inspection is not authorized on this bus"
                 )
             if op == "scan":
+                if "target" in a:
+                    protocol = t["protocol"] if "protocol" in t else reg.model(t)["protocol"]
+                    scope = {"ids": [t["id"]], "bauds": [t["baud"]], "protocols": [protocol]}
+                    if any(k in a and a[k] != v for k, v in scope.items()):
+                        raise ValueError(
+                            "A target-specific grant cannot scan another ID, rate or protocol"
+                        )
+                    a = {**a, **scope}
+                elif "bauds" not in a:
+                    known = [
+                        v["baud"]
+                        for v in s.targets.values()
+                        if v["port"] == t["port"] and v["status"] == "ready"
+                    ]
+                    a = dict(a, _preferredBauds=known)
                 p = scan_plan(reg, a)
                 return [t], dict(plan=p), lambda link: scan(reg, link, p), False
             expected = s.target(a["target"]) if a.get("target") else None

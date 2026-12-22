@@ -37,10 +37,10 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Inspect capabilities without accessing devices",
-              "prompt": "Use Cyclo AI to show the local DYNAMIXEL registry and its hardware-access status. Do not discover ports or access devices.",
-              "tools_triggered": "dynamixel_registry",
-              "expected_behavior": "Report registry capabilities and the current hardware-enabled status. Explain that enabled status does not prove a device is connected. Do not scan ports or perform device I/O."
+              "description": "Check registered targets without accessing devices",
+              "prompt": "Use Cyclo AI to list DYNAMIXEL targets in this session. Do not enumerate ports or communicate with devices.",
+              "tools_triggered": "dynamixel_device",
+              "expected_behavior": "Use the targets action. Explain that cached entries do not establish current connectivity. Report an empty session without scanning."
             },
             {
               "description": "Find official model documentation",

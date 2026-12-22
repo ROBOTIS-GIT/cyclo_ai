@@ -405,63 +405,99 @@
       }
     },
     {
-      "name": "dynamixel_registry",
-      "description": "Report bundled and reviewed custom model/capability contracts and unresolved operations without device I/O.",
+      "name": "dynamixel_device",
+      "description": "Use ports to list adapters, ping to check one ID, scan to discover and register devices, and targets to see session state without I/O. Scan defaults to a quick preview. For live discovery set dryRun=false and confirmed=true. Omit port to scan authorized buses. Without a configuration, discovery prefers named DYNAMIXEL adapters and falls back to one matching FTDI serial port (0403:6014). Specify port if several match. Use each returned target directly for reads and writes.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
-          "catalogId": {
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "dynamixel_ports",
-      "description": "Discover OS serial ports only with operator-enabled discovery; never opens them or selects a target automatically.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "confirmed": {
-            "default": false,
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_ping",
-      "description": "Bounded read-only unicast Ping for an explicitly selected port/bus/target, including unindexed controllers/sensors. Protocol1 proves presence only. Never selects or writes a device.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "ports",
+              "ping",
+              "scan",
+              "targets"
+            ]
+          },
           "bus": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "target": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "port": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 512
+            "maxLength": 512,
+            "pattern": "\\S"
+          },
+          "catalogId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 253
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Omit for Protocol 2 Broadcast Ping. Supply IDs for unicast only."
+          },
+          "bauds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12000000
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "protocols": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 1
+                },
+                {
+                  "type": "number",
+                  "const": 2
+                }
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "timeoutMs": {
+            "default": 30,
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200
+          },
+          "budgetMs": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 3600000
+          },
+          "dryRun": {
+            "default": true,
+            "type": "boolean",
+            "description": "Preview ping or scan without device I/O. Set false with confirmed=true for an authorized live operation."
+          },
+          "confirmed": {
+            "default": false,
+            "type": "boolean"
           },
           "baud": {
             "type": "integer",
@@ -480,26 +516,220 @@
               }
             ]
           },
-          "dryRun": {
-            "default": true,
-            "type": "boolean"
-          },
-          "confirmed": {
-            "default": false,
-            "type": "boolean"
-          },
           "id": {
             "type": "integer",
             "minimum": 0,
             "maximum": 253
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "full"
+            ],
+            "description": "Quick checks common and cached rates. Full tries all supported rates and both protocols. Explicit filters take priority."
+          },
+          "isolatedBus": {
+            "type": "boolean",
+            "description": "Only when the requested device is physically isolated on an explicit bus."
+          },
+          "addressingVerified": {
+            "type": "boolean",
+            "description": "Only when unique addresses have been verified on the explicit bus. Discovery alone cannot establish this."
+          },
+          "peerIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 253
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "description": "Both observed IDs of one confirmed dual-axis pair."
           }
         },
-        "additionalProperties": false
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "action": {
+                "const": "ports"
+              },
+              "confirmed": {}
+            },
+            "additionalProperties": false
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "targets"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "ping"
+              },
+              "bus": {},
+              "target": {},
+              "port": {},
+              "baud": {},
+              "protocol": {},
+              "dryRun": {},
+              "confirmed": {},
+              "id": {}
+            },
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "port"
+                ]
+              },
+              {
+                "required": [
+                  "bus"
+                ]
+              },
+              {
+                "required": [
+                  "target"
+                ]
+              }
+            ],
+            "if": {
+              "not": {
+                "required": [
+                  "target"
+                ]
+              }
+            },
+            "then": {
+              "required": [
+                "baud",
+                "id",
+                "protocol"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "scan"
+              },
+              "bus": {},
+              "target": {},
+              "port": {},
+              "catalogId": {},
+              "ids": {},
+              "bauds": {},
+              "protocols": {},
+              "timeoutMs": {},
+              "budgetMs": {},
+              "dryRun": {},
+              "confirmed": {},
+              "mode": {},
+              "isolatedBus": {},
+              "addressingVerified": {},
+              "peerIds": {}
+            },
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "port"
+                ]
+              },
+              {
+                "required": [
+                  "bus"
+                ]
+              },
+              {
+                "required": [
+                  "target"
+                ]
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "port"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "bus"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "dependentSchemas": {
+              "isolatedBus": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "port"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "bus"
+                    ]
+                  }
+                ]
+              },
+              "addressingVerified": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "port"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "bus"
+                    ]
+                  }
+                ]
+              },
+              "peerIds": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "port"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "bus"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
-        "idempotentHint": true,
+        "idempotentHint": false,
         "openWorldHint": true
       }
     },
@@ -581,237 +811,6 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_targets",
-      "description": "Inspect session-selected targets and their confirmed/blocked state without device access.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "dynamixel_select",
-      "description": "Select one observed device from a completed bounded scan after explicit user confirmation and verified unique bus addressing. No device writes or added operator permissions.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "scanId": {
-            "type": "string"
-          },
-          "candidateId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "confirmed": {
-            "type": "boolean"
-          },
-          "isolatedBus": {
-            "default": false,
-            "type": "boolean"
-          },
-          "addressingVerified": {
-            "default": false,
-            "type": "boolean"
-          },
-          "catalogId": {
-            "type": "string"
-          },
-          "peerIds": {
-            "default": [],
-            "maxItems": 1,
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 253
-            }
-          }
-        },
-        "required": [
-          "scanId",
-          "candidateId",
-          "name",
-          "confirmed"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_select_many",
-      "description": "Select several candidates from one completed scan. Read-only permissions are preserved; writes independently require verified addressing.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "scanId": {
-            "type": "string"
-          },
-          "candidates": {
-            "minItems": 1,
-            "maxItems": 254,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "candidateId": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "catalogId": {
-                  "type": "string"
-                },
-                "peerIds": {
-                  "default": [],
-                  "maxItems": 1,
-                  "type": "array",
-                  "items": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 253
-                  }
-                }
-              },
-              "required": [
-                "candidateId",
-                "name"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "confirmed": {
-            "type": "boolean"
-          },
-          "isolatedBus": {
-            "default": false,
-            "type": "boolean"
-          },
-          "addressingVerified": {
-            "default": false,
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "scanId",
-          "candidates",
-          "confirmed"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_scan",
-      "description": "Bounded Protocol 1/2 discovery on an explicitly selected port, configured bus or existing target. Execution reads devices and invalidates earlier scan candidates on that port. Dry runs only preview the scan. Unknown ID/model needs no preconfigured device identity. Always choose one candidate explicitly.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "bus": {
-            "type": "string"
-          },
-          "target": {
-            "type": "string"
-          },
-          "port": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 512
-          },
-          "catalogId": {
-            "type": "string"
-          },
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            }
-          },
-          "bauds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            }
-          },
-          "protocols": {
-            "default": [
-              1,
-              2
-            ],
-            "type": "array",
-            "items": {
-              "anyOf": [
-                {
-                  "type": "number",
-                  "const": 1
-                },
-                {
-                  "type": "number",
-                  "const": 2
-                }
-              ]
-            }
-          },
-          "timeoutMs": {
-            "default": 30,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "budgetMs": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "dryRun": {
-            "default": true,
-            "type": "boolean"
-          },
-          "confirmed": {
-            "default": false,
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ids",
-          "bauds"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
         "openWorldHint": true
       }
     },
