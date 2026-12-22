@@ -1,7 +1,7 @@
 """Named Control Table operations, independent of the MCP host."""
 
 from .cancellation import checkpoint
-from .discovery import identity, observation
+from .discovery import identity
 from .group import binding
 from .registry import item_for, write_request
 from .sdk import CommunicationError
@@ -50,40 +50,6 @@ def read_secondary(reg, connection, peer):
     if len(data) != row["width"]:
         raise ValueError("Invalid secondary ID width")
     return int.from_bytes(data, "little")
-
-
-def read_items(reg, link, t, keys):
-    m = reg.model(t)
-    items = [item_for(m, k) for k in keys]
-    if (
-        not items
-        or len({i["key"] for i in items}) != len(items)
-        or any(i["readStatus"] != "resolved-raw" for i in items)
-    ):
-        raise ValueError("Choose unique source-resolved items from this device table")
-    if any(
-        t["firmware"] < i.get("minimumFirmware", 0)
-        or m["protocol"] not in i.get("protocols", [m["protocol"]])
-        for i in items
-    ):
-        raise ValueError("Item is unavailable for the observed firmware/protocol")
-    r = dict(outcome="read", items=[])
-    try:
-        c = link.open(t["baud"], m["protocol"])
-        identity(reg, c, t, m)
-        for item in items:
-            checkpoint()
-            value = observation(item, c.read(t["id"], item["address"], item["width"]))
-            value["interpretation"] = (
-                "raw bytes only; signed/unit semantics unresolved"
-                if item["encoding"] == "unresolved"
-                else "documented raw value"
-            )
-            r["items"].append(value)
-        identity(reg, c, t, m)
-    except Exception as exc:
-        r.update(outcome="failed", error=str(exc))
-    return link.finish(r, read=True)
 
 
 def alias_plan(c, t, m, origin, value):

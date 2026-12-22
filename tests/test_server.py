@@ -158,3 +158,67 @@ def test_mcp_cancel_notification():
                     await task
 
     asyncio.run(run())
+
+
+def test_read_schema_in_stdio_contract():
+    from cyclo_ai.server import SCHEMAS, validate
+
+    schema = SCHEMAS["dynamixel_read"]
+    schema.check_schema(schema.schema)
+    for args in (
+        {"items": ["Present Position", "Present Velocity"]},
+        {"targets": ["motor1"], "items": ["LED"]},
+        {"ids": [1, 2], "items": ["Present Current"]},
+        {"bus": "arm", "address": 132, "length": 4},
+        {"port": "COM7", "baud": 57600, "protocol": 2, "ids": [1], "address": 0, "length": 2},
+        {"targets": ["motor1", "motor2"], "address": 0, "length": 1, "synchronized": True},
+    ):
+        normalized = validate("dynamixel_read", args)
+        assert normalized == {**args, "dryRun": True, "confirmed": False}
+        assert validate("dynamixel_read", normalized) == normalized
+
+
+def test_invalid_read_requests_never_dispatch():
+    def forbidden(*_):
+        raise AssertionError("Invalid request reached the device layer")
+
+    named = {"items": ["LED"]}
+    for args in (
+        {},
+        {"target": "a", "item": "LED"},
+        {"items": "LED"},
+        {"items": []},
+        {"items": ["LED", "LED"]},
+        {"items": [" "]},
+        {"items": [f"x{i}" for i in range(129)]},
+        {**named, "targets": []},
+        {**named, "targets": ["a", "a"]},
+        {**named, "ids": [1, 1]},
+        {**named, "ids": [True]},
+        {**named, "ids": [254]},
+        {**named, "port": "COM7", "bus": "arm"},
+        {**named, "address": 65},
+        {**named, "address": 65, "length": 1},
+        {**named, "synchronized": True},
+        {"address": 65},
+        {"length": 1},
+        {"address": 0, "length": 1025},
+        {"address": 0, "length": 0},
+        {"address": -1, "length": 1},
+        *(
+            {**named, "targets": ["motor1"], field: value}
+            for field, value in (
+                ("port", "COM4"),
+                ("ids", [1]),
+                ("bus", "arm"),
+                ("baud", 57600),
+                ("protocol", 2),
+            )
+        ),
+    ):
+        response = asyncio.run(invoke(forbidden, "dynamixel_read", args))
+        assert response.is_error and response.structured_content is None, args
+        assert "Input validation error" in response.content[0].text
+    for name in ("dynamixel_read_raw", "dynamixel_read_many"):
+        response = asyncio.run(invoke(forbidden, name, {}))
+        assert response.is_error and "Unknown tool" in response.content[0].text

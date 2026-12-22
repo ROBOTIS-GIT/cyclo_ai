@@ -8,7 +8,7 @@ from time import monotonic
 
 from . import source
 from .config import confirm, hardware_enabled, read_config
-from .dynamixel import group, sdk
+from .dynamixel import group, read_selection, reading, sdk
 from .dynamixel.bus import (
     BUS_WAIT_SECONDS,
     BusBusy,
@@ -19,12 +19,13 @@ from .dynamixel.bus import (
     windows_port,
 )
 from .dynamixel.cancellation import checkpoint
-from .dynamixel.control import Write, read_items, read_secondary
+from .dynamixel.control import Write, read_secondary
 from .dynamixel.discovery import inspect_bytes, inspect_plan, scan, scan_plan
 from .dynamixel.registry import Registry, item_for, write_request
 from .dynamixel.session import Session
 from .dynamixel.workflow import swap_ids, swap_plan
 from .source_cache import SourceCache
+from .tool_schema import validate
 
 ADAPTER_NAME = re.compile(r"\b(?:U2D2|USB2DYNAMIXEL|DYNAMIXEL)\b", re.IGNORECASE)
 GENERIC_SERIAL = re.compile(
@@ -219,6 +220,9 @@ class Tools:
     def call(self, name, a):
         if name == "robotis_source":
             return source.call(self.cache, self.fetch, a)
+        if name == "dynamixel_read":
+            # A typo in a selector must never trigger automatic port discovery.
+            return read_selection.read(self, validate(name, a))
         if name == "dynamixel_device":
             op = a["action"]
             if op == "ports":
@@ -234,9 +238,6 @@ class Tools:
             if op not in ("scan", "ping"):
                 raise ValueError("Unknown device action")
         elif name in {
-            "dynamixel_read",
-            "dynamixel_read_many",
-            "dynamixel_read_raw",
             "dynamixel_write",
             "dynamixel_write_many",
             "dynamixel_swap_ids",
@@ -350,6 +351,8 @@ class Tools:
                     t["_busKey"] = key
                     t["canonicalPort"] = lease.port
                 bound = True
+                if op == "read":
+                    reading.check_bound(s, a["_requests"])
                 if ram:
                     peers = {}
                     for t in targets:
@@ -399,8 +402,8 @@ class Tools:
                 raise
             if op == "scan":
                 result.update(s.register(bus, result, lease.verify, a))
-            elif op in ("read", "read_many"):
-                s.observe_read(targets, result)
+            elif op == "read":
+                reading.settle(s, a["_requests"], result, lease.verify)
             elif op == "write":
                 s.settle(a["target"], result)
             elif op == "write_many" and (not released or result["outcome"] == "uncertain"):
@@ -420,7 +423,9 @@ class Tools:
 
     def plan(self, op, a):
         reg, s = self.reg, self.session
-        if op in ("ping", "read_raw", "scan"):
+        if op == "read":
+            return reading.plan(s, a)
+        if op in ("ping", "scan"):
             t = s.resolve(a)
             if not t["allowScan"]:
                 raise PermissionError(
@@ -475,20 +480,15 @@ class Tools:
                 lambda link: swap_ids(reg, link, stages),
                 False,
             )
-        if op in ("read_many", "write_many"):
-            write = op == "write_many"
-            names = [x["target"] if write else x for x in a["targets"]]
+        if op == "write_many":
+            names = [x["target"] for x in a["targets"]]
             if len(set(names)) != len(names):
                 raise ValueError("Choose unique target names")
             targets = [s.target(n) for n in names]
-            if write and not all(t["allowConfigure"] for t in targets):
+            if not all(t["allowConfigure"] for t in targets):
                 raise PermissionError("Every group target must permit configuration")
-            if not write and not all(t["allowScan"] for t in targets):
-                raise PermissionError("Every selected target must permit reads")
-            values = [x["value"] for x in a["targets"]] if write else None
+            values = [x["value"] for x in a["targets"]]
             preview, entries = group.plan(reg, targets, a["item"], values)
-            if not write:
-                return targets, preview, lambda link: group.read_many(reg, link, entries), False
             m = reg.model(targets[0])
             return (
                 targets,
@@ -503,12 +503,6 @@ class Tools:
         t = s.target(a["target"])
         m = reg.model(t)
         item = item_for(m, a["item"])
-        if op == "read":
-            row = dict(
-                item=item["key"],
-                **{k: item[k] for k in ("address", "width", "readStatus", "source")},
-            )
-            return [t], dict(items=[row]), lambda link: read_items(reg, link, t, [a["item"]]), False
         if op != "write":
             raise ValueError("Unknown tool")
         write_request(m, item, a["value"])

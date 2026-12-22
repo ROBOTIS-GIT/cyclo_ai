@@ -1,6 +1,9 @@
 Unreleased
 ----------
-* Moved the 18 MCP tools to a Python server that calls the ROBOTIS SDK directly.
+* Moved the MCP tools to a Python server that calls the ROBOTIS SDK directly.
+* Combined single, group and raw reads in `dynamixel_read`. Use arrays for
+  `targets` and `items`, or supply `address` and `length` for raw bytes.
+  Refresh the tool list and update callers of the two retired read tools.
 * Added a locked uv installation and platform-specific offline packages.
 * Kept bus reservations active while interrupted device operations finish.
 

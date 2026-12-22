@@ -72,7 +72,7 @@ uv run --locked python validation/package_runtime.py --offline-bundle
 uv run --offline --locked python validation/verify_runtime.py artifacts/cyclo-ai-0.2.3-install-linux-x86_64-cpython-312.zip
 ```
 
-Replace the example Linux filename with the archive produced on your runner. Build on each target platform with the intended interpreter. The release jobs use CPython 3.12. The builder exports production pins and hashes from `uv.lock` and installs binary wheels into a temporary staging tree. Missing wheels fail the build. The verifier runs each host declaration from a different working directory and checks the eight tools, cached targets, scan preview, source search, hardware opt-out and file hashes. The offline check limits PATH to the interpreter directory and disables site packages.
+Replace the example Linux filename with the archive produced on your runner. Build on each target platform with the intended interpreter. The release jobs use CPython 3.12. The builder exports production pins and hashes from `uv.lock` and installs binary wheels into a temporary staging tree. Missing wheels fail the build. The verifier runs each host declaration from a different working directory and checks the six tools, cached targets, scan and read previews, source search, hardware opt-out and file hashes. The offline check limits PATH to the interpreter directory and disables site packages.
 
 Use the portable package for hosts with tight file limits. Unpacked native wheels exceed the previous 512-file and 5 MiB per-file limits. The extractor bounds archives to 8,192 entries and 256 MiB total, with a 32 MiB ceiling for individual vendor files and 5 MiB elsewhere. A local smoke test cannot establish marketplace acceptance.
 

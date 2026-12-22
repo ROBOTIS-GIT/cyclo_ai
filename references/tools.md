@@ -6,9 +6,8 @@
 | List adapters or ping one ID | `dynamixel_device` with `ports` or `ping` |
 | Discover devices and register targets | `dynamixel_device` with `scan` |
 | Inspect cached names, permissions and status | `dynamixel_device` with `targets` |
-| Inspect tables and read named fields | `robotis_source` with `action:"manual"`, `dynamixel_read` |
-| Read a common field across a robot, with automatic batching | `dynamixel_read_many` |
-| Inspect unknown controllers or raw byte ranges | `dynamixel_device` with `ping`, `dynamixel_read_raw` |
+| Read Control Table items on one or more motors | [`dynamixel_read` with `items`](#read-devices) |
+| Inspect unknown controllers or raw byte ranges | [`dynamixel_read` with `address` and `length`](#read-devices) |
 | Write documented settings, goals, modes or torque | `dynamixel_write` |
 | Write one common RAM item across selected motors in one packet | `dynamixel_write_many` |
 | Swap persistent device IDs with verified intermediate steps | `dynamixel_swap_ids` |
@@ -60,6 +59,54 @@ Other ports have a `null` reason. A candidate flag describes the adapter only. O
 A completed scan registers verified devices and returns their names in `registeredTargets`. Pass each `devices[].target` directly to the read and write tools. Use `catalogId` to resolve a model ambiguity and `peerIds:[1,2]` to identify an observed dual-axis pair on a specific bus. For writes, only set `addressingVerified:true` or `isolatedBus:true` when the corresponding condition has been established for the explicit port or bus. A broadcast reply cannot establish address uniqueness.
 
 A repeat scan reuses matching names. Missing dynamic targets become inactive only within a completed scan's scope. A partial scan preserves earlier registrations on that bus. Session targets expire when the MCP server exits. Port ownership ends separately when the transport closes.
+
+## Read devices
+
+`dynamixel_read` accepts a list of Control Table items or one raw byte range. Use arrays even for one item or one motor. This example previews a read without enumerating ports or sending packets.
+
+```json
+{
+  "name": "dynamixel_read",
+  "arguments": {
+    "targets": ["motor1", "motor2", "motor3"],
+    "items": ["Present Current", "Present Velocity", "Present Position"]
+  }
+}
+```
+
+For an authorized live read add `"dryRun": false, "confirmed": true`. The runtime reuses device identities and reads fresh values on every call. A preview may describe discovery steps when the session lacks a matching device.
+
+| Selector | What the server reads |
+| --- | --- |
+| `"targets":["motor1"]` | Only the named session targets. Omit connection details and IDs. |
+| `"ids":[1,2]` | Matching devices, with discovery for missing IDs. Use a target name or specify a port or bus to disambiguate IDs. |
+| `"port":"COM3","baud":57600,"protocol":2,"ids":[1]` | One address at the specified rate and protocol. A directed Ping avoids a bus-wide scan. |
+| `"bus":"arm"` | Devices on the named operator bus, within its grants. |
+| No selector | All ready session targets. With an empty session, the server uses [automatic discovery](#discover-and-register-devices). |
+
+Use `items` for up to 128 distinct names or `Name@address` keys. The server resolves each item's address and width separately for each model. When the three fields above occupy addresses 126 through 135, the server can read them as one 10-byte range. It splits the bytes back into the requested fields. Group reads share a bus, baud rate and protocol. A single MCP call can issue several packets.
+
+To inspect raw bytes, replace `items` with `address` and `length` (1 to 1024 bytes). For example, this request reads four bytes from ID 1 on a known port.
+
+```json
+{
+  "name": "dynamixel_read",
+  "arguments": {
+    "port": "COM3", "baud": 57600, "protocol": 2, "ids": [1],
+    "address": 132, "length": 4, "dryRun": false, "confirmed": true
+  }
+}
+```
+
+For a controller without a known table, supply the port or bus, IDs, baud and protocol explicitly. Raw reads preserve the bytes without assuming a unit or sign. Only raw requests accept `synchronized`. Omit it for automatic selection or use `true` for Protocol 2 Sync Read.
+
+A direct raw read can register a newly identified Protocol 2 motor after the firmware check. A Protocol 1 Ping carries no model or firmware data, so a direct raw read of an unregistered Protocol 1 device leaves it unregistered. Use a named read or `dynamixel_device` scan to identify it.
+
+Check `complete` and `errors` before using the results. Each entry in `devices` identifies the responding motor. Its `items` object maps requested names to observations, or uses `raw` for an address range. A partial result can contain valid observations alongside missing values. Never substitute zero for a missing value. Check `closureConfirmed` and `busReservationReleased` before further device access.
+
+### Update read clients
+
+Refresh `tools/list` and route all reads to `dynamixel_read`. Replace `target` and `item` with `targets` and `items` arrays. Previous `dynamixel_read_many` callers can keep their target list. Previous `dynamixel_read_raw` callers can keep the address and length. Write arguments are unchanged.
 
 ## Search ROBOTIS sources and shops
 

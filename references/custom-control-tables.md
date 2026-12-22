@@ -36,7 +36,7 @@ Use the actual model number, each applicable `--firmware`, and documented baud e
 
 Set `CYCLO_PRODUCTS_CUSTOM_TABLES` to the profile's absolute path in the MCP server environment and reload it. The file uses schemaVersion 1 and a `models` array; each model has catalogId, name, modelNumber, firmwares, protocol, bauds, source (`path`/`sha256`) and items. The importer produces this format. Model IDs must start with `custom/` and cannot replace bundled catalog entries. Python validates the profile at startup and checks it again when opening the SDK connection. Reload and re-identify after any change.
 
-For a controller/sensor with no actuator torque/baud table, import a controller/sensor profile for source-resolved named reads and writes, or use `dynamixel_device` with `action:"ping"` and `dynamixel_read_raw` for raw-byte inspection on the authorized port/bus. Optional `synchronized:true` uses native Protocol 2 Sync Read with automatic bounded batches. These tools do not grant writes or infer an actuator contract; reviewed native writes use the profile schema above.
+For a controller/sensor with no actuator torque/baud table, import a controller/sensor profile for source-resolved named reads and writes, or use `dynamixel_device` with `action:"ping"` and `dynamixel_read` with `address` and `length` for raw-byte inspection on the authorized port/bus. Optional `synchronized:true` uses native Protocol 2 Sync Read with automatic bounded batches. These tools do not grant writes or infer an actuator contract; reviewed native writes use the profile schema above.
 
 ## Execute through the native tools
 

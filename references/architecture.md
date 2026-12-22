@@ -17,10 +17,11 @@ Paths start at `src/cyclo_ai/`. Device modules live in `dynamixel/` and have no 
 
 | Files | Responsibility |
 | --- | --- |
-| `server.py`, `tools.json` | Register the eight tools, validate arguments, supply defaults and return MCP content and errors |
+| `server.py`, `tool_schema.py`, `tools.json` | Register the six tools, validate arguments, supply defaults and return MCP content and errors |
 | `config.py`, `tools.py` | Load operator policy, check permission and confirmation, route previews and live requests |
 | `session.py` | Register observed devices and track inherited permissions, revisions and reconciliation |
 | `bus.py`, `cancellation.py` | Reserve the physical bus, check cancellation and confirm closure |
+| `read_selection.py`, `reading.py` | Resolve read targets, combine adjacent ranges and report results for each device |
 | `discovery.py`, `control.py`, `group.py`, `workflow.py` | Inspect devices, plan and verify reads, writes and address transitions |
 | `registry.py`, `catalog_json.py`, `custom_tables.py` | Resolve models and item metadata from checked catalog shards and operator profiles |
 | `table_conditions.py`, `validation.py` | Apply scalar and live conditions, resolve indirect items and recheck outgoing bytes |

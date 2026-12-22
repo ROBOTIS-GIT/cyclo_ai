@@ -17,7 +17,8 @@ A natural-language prompt reads connected DYNAMIXEL actuators and presents their
 ## What you can do
 
 - **Choose actuators:** compare models, specifications and compatibility using official manuals and implementation references.
-- **Inspect and configure devices:** use `dynamixel_device` to scan for connected motors and register their target names. Use those names to read or change supported settings.
+- **Read motors:** use [`dynamixel_read`](references/tools.md#read-devices) to read several items across motors in one call. It can discover missing devices or reuse registered targets.
+- **Inspect and configure devices:** use `dynamixel_device` to inspect adapters and register targets for configuration.
 - **Develop robot software:** prepare ROS 2 integration, teleoperation, demonstration collection, and learning workflows for DYNAMIXEL-powered robots.
 
 ## Quickstart

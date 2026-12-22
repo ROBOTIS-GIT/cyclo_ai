@@ -67,8 +67,8 @@ def test_read_only(tmp_path):
     with pytest.raises(PermissionError):
         call(tools, "write", target="motor1", item="LED", value=1, **LIVE)
     with pytest.raises(ValueError):
-        call(tools, "read_raw", target="motor1", ids=[2], address=1, length=2, **LIVE)
-    assert call(tools, "read", target="motor1", item="LED", **LIVE)["outcome"] == "read"
+        call(tools, "read", targets=["motor1"], ids=[2], address=1, length=2, **LIVE)
+    assert call(tools, "read", targets=["motor1"], items=["LED"], **LIVE)["outcome"] == "read"
     assert not d.writes
 
 
@@ -85,7 +85,7 @@ def test_automatic_registration_preserves_names_and_recovers_targets():
 def test_session_and_group():
     tools, d = setup()
     register(tools)
-    r = call(tools, "read_many", targets=["motor1", "motor2"], item="LED", **LIVE)
+    r = call(tools, "read", targets=["motor1", "motor2"], items=["LED"], **LIVE)
     assert r["outcome"] == "read" and r["instruction"] == "syncRead"
     args = dict(
         targets=[dict(target="motor1", value=1), dict(target="motor2", value=0)], item="LED"
@@ -288,7 +288,7 @@ def test_tool_to_sdk_packets(monkeypatch, cid, protocol):
     )
     assert response.structured_content["outcome"] == "verified", response
     assert f["get"]("LED") == 1
-    assert call(tools, "read", target="motor1", item="LED", **LIVE)["outcome"] == "read"
+    assert call(tools, "read", targets=["motor1"], items=["LED"], **LIVE)["outcome"] == "read"
 
 
 @pytest.mark.parametrize("conflict", [{"ids": [2]}, {"protocols": [1]}, {"bauds": [1000000]}])
@@ -373,20 +373,19 @@ def test_no_write_after_final_validation_timeout(monkeypatch, item, value):
     assert "ackError" not in r and r["location"]["id"] == 1
 
 
-@pytest.mark.parametrize("op", ["read", "read_many"])
-def test_observed_secondary_listener_blocks_ram_write(op):
+@pytest.mark.parametrize("targets", [["motor2"], ["motor1", "motor2"]])
+def test_observed_secondary_listener_blocks_ram_write(targets):
     tools, d = setup()
     register(tools)
     key = "Secondary(Shadow) ID"
     d.set(key, 1, 2)
-    args = {"target": "motor2"} if op == "read" else {"targets": ["motor1", "motor2"]}
-    assert call(tools, op, item=key, **args, **LIVE)["outcome"] == "read"
+    assert call(tools, "read", items=[key], targets=targets, **LIVE)["outcome"] == "read"
     assert tools.session.describe("motor1")["knownSecondaryListeners"] == ["motor2"]
     with pytest.raises(ValueError, match="secondary"):
         call(tools, "write", item="LED", target="motor1", value=1, **LIVE)
     assert not d.writes
     d.set(key, 255, 2)
-    call(tools, op, item=key, **args, **LIVE)
+    call(tools, "read", items=[key], targets=targets, **LIVE)
     assert tools.session.describe("motor1")["knownSecondaryListeners"] == []
 
 
@@ -394,7 +393,7 @@ def test_secondary_changed_between_read_and_write():
     tools, d = setup()
     register(tools)
     key = "Secondary(Shadow) ID"
-    call(tools, "read", target="motor2", item=key, **LIVE)
+    call(tools, "read", targets=["motor2"], items=[key], **LIVE)
     d.set(key, 1, 2)
     r = call(tools, "write", item="LED", target="motor1", value=1, **LIVE)
     assert r["outcome"] == "not_written" and "secondary" in r["error"]

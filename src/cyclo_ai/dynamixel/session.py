@@ -82,6 +82,7 @@ class Session:
             k: dict(t, status="ready", revision=0) for k, t in config["targets"].items()
         }
         self.buses = config["buses"]
+        self.unresolved_read_ids = set()
         self.lock = RLock()
 
     def resolve(self, args):
@@ -300,7 +301,7 @@ class Session:
         ]
 
     def observe_read(self, targets, result):
-        if result["outcome"] != "read" or not (
+        if result["outcome"] not in ("read", "partial") or not (
             result["closureConfirmed"] and result["busReservationReleased"]
         ):
             return

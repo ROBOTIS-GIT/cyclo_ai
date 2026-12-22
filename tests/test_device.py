@@ -31,10 +31,8 @@ def test_device_schema():
     assert {t.name for t in TOOLS.tools} == {
         NAME,
         "robotis_source",
-        "dynamixel_read_raw",
         "dynamixel_read",
         "dynamixel_write",
-        "dynamixel_read_many",
         "dynamixel_write_many",
         "dynamixel_swap_ids",
     }
@@ -111,7 +109,7 @@ def test_auto_scan_skips_generic_serial_then_reads_cached_target():
     assert d.opens == 4
     assert call(tools, "ping", target="motor1", **LIVE)["identities"][0]["id"] == 1
     assert (
-        tools.call("dynamixel_read", {"target": "motor1", "item": "LED", **LIVE})["outcome"]
+        tools.call("dynamixel_read", {"targets": ["motor1"], "items": ["LED"], **LIVE})["outcome"]
         == "read"
     )
     assert not d.writes

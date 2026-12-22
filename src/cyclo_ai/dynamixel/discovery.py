@@ -3,7 +3,6 @@ from time import monotonic
 
 from .cancellation import checkpoint
 from .registry import read_value
-from .sdk import RAW_CHUNK
 from .transports import HOST_BAUDS
 
 
@@ -332,37 +331,6 @@ def inspect_bytes(reg, link, plan, expected):
     try:
         c = link.open(plan["baud"], protocol)
         r["identities"] = check()
-        if "address" in plan:
-            address, length = plan["address"], plan["length"]
-            chunk_size = RAW_CHUNK[protocol]
-            data = {i: [] for i in ids}
-            count = 0
-            for offset in range(0, length, chunk_size):
-                checkpoint()
-                size = min(chunk_size, length - offset)
-                if plan.get("synchronized"):
-                    for batch in batches(ids, size):
-                        checkpoint()
-                        rows = c.sync_read(batch, address + offset, size)
-                        if len(rows) != len(batch) or {x["id"] for x in rows} != set(batch):
-                            raise ValueError("Read ID mismatch")
-                        for row in rows:
-                            if len(row["bytes"]) != size:
-                                raise ValueError("Read width mismatch")
-                            data[row["id"]].extend(row["bytes"])
-                        count += 1
-                else:
-                    for i in ids:
-                        checkpoint()
-                        part = c.read(i, address + offset, size)
-                        if len(part) != size:
-                            raise ValueError("Read width mismatch")
-                        data[i].extend(part)
-            if count:
-                r["batchCount"] = count
-            r["items"] = [{"id": i, "bytes": data[i]} for i in ids]
-            if check() != r["identities"]:
-                raise ValueError("Responder identity changed during read")
     except Exception as exc:
         r.update(outcome="failed", error=str(exc))
     return link.finish(r, read=True)

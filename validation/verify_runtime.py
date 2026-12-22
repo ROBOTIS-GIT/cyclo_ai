@@ -51,6 +51,14 @@ async def smoke(root, cwd, env):
                 assert ports.is_error
                 preview = await client.call_tool("dynamixel_device", {"action": "scan"})
                 assert preview.structured_content["executed"] is False
+                read = await client.call_tool(
+                    "dynamixel_read", {"items": ["Present Position", "Present Temperature"]}
+                )
+                assert not read.is_error and read.structured_content["executed"] is False
+                raw = await client.call_tool(
+                    "dynamixel_read", {"ids": [1], "address": 132, "length": 4}
+                )
+                assert not raw.is_error and raw.structured_content["executed"] is False
                 sources = await client.call_tool(
                     "robotis_source", {"query": "XM430", "live": False}
                 )

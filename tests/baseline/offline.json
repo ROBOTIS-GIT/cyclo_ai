@@ -177,16 +177,18 @@
       "45fc327b4416ec8c29e4003d786b859a5263cf1fa992b128bdaa81a398a4a465"
     ],
     [
-      "dynamixel_read_many",
+      "dynamixel_read",
       {
         "targets": [
           "m1",
           "m2"
         ],
-        "item": "LED"
+        "items": [
+          "LED"
+        ]
       },
       false,
-      "38819808182a4851cfe9cd0ca58af354e0524bce197a78635de6dfd8437a997c"
+      "485bb714dea379cd3ea78c73e0826982bd49f21001aead61598efceb7a623884"
     ],
     [
       "dynamixel_write_many",
@@ -226,20 +228,26 @@
       "fef399f8758f6fa26cff8c15a0e3d9d83bf369329bcbfe0d7c0bd6cceb8815d0"
     ],
     [
-      "dynamixel_read_raw",
+      "dynamixel_read",
       {
-        "target": "m1",
+        "targets": [
+          "m1"
+        ],
         "length": 4,
         "address": 0
       },
       false,
-      "8ff3c4e1670ca31693b8f398a98904dfc8a5eb1fe45ef7866a65db5152f04c30"
+      "405c9a1009a81f00e8baf1e7698d75487ad92ea1475d51efcb22f4d986024111"
     ],
     [
       "dynamixel_read",
       {
-        "target": "m1",
-        "item": "LED",
+        "targets": [
+          "m1"
+        ],
+        "items": [
+          "LED"
+        ],
         "dryRun": false
       },
       true,
@@ -300,17 +308,25 @@
     [
       "dynamixel_read",
       {
-        "target": "m1",
-        "item": "foo"
+        "targets": [
+          "m1"
+        ],
+        "items": [
+          "foo"
+        ]
       },
       true,
-      "a001a8cf16de87b02717bf175f05def143e16761dc8769dc72aaca587274777b"
+      "bacd36374f62e843c13c29ef0d71512367989b7267c1cdba1eacfbf13ecccf8f"
     ],
     [
       "dynamixel_read",
       {
-        "target": "m1",
-        "item": "LED",
+        "targets": [
+          "m1"
+        ],
+        "items": [
+          "LED"
+        ],
         "bad": 1
       },
       true,
@@ -335,14 +351,16 @@
       "abce8d868fc82c92360134749e6583119268f575c8d121e5e0adfef1de19ded1"
     ],
     [
-      "dynamixel_read_raw",
+      "dynamixel_read",
       {
-        "target": "m1",
+        "targets": [
+          "m1"
+        ],
         "length": -1,
         "address": 0
       },
       true,
-      "4ffee5d39d7f16be45ab4de1dba8301bd57a51c63b76757d58e640ff71583f43"
+      "6dc2c8bc641cdba7f352ccd3bba072d7408ddde830211122a4f28fec8feb0114"
     ],
     [
       "robotis_source",

@@ -270,8 +270,12 @@
   [
     "dynamixel_read",
     {
-      "target": "bad",
-      "item": "ID"
+      "targets": [
+        "bad"
+      ],
+      "items": [
+        "ID"
+      ]
     },
     {
       "content": [
@@ -447,8 +451,12 @@
   [
     "dynamixel_read",
     {
-      "target": "motor1",
-      "item": "LED",
+      "targets": [
+        "motor1"
+      ],
+      "items": [
+        "LED"
+      ],
       "dryRun": true,
       "confirmed": true
     },
@@ -456,13 +464,19 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"executed\":false,\"items\":[{\"item\":\"LED@65\",\"address\":65,\"width\":1,\"readStatus\":\"resolved-raw\",\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137}}]}"
+          "text": "{\"executed\":false,\"items\":[{\"target\":\"motor1\",\"id\":1,\"port\":\"/MOCK-ONLY\",\"baud\":57600,\"protocol\":2,\"model\":\"XL330-M288-T\",\"item\":\"LED@65\",\"address\":65,\"width\":1,\"readStatus\":\"resolved-raw\",\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137}}],\"errors\":[],\"packets\":[{\"instruction\":\"read\",\"ranges\":[{\"target\":\"motor1\",\"id\":1,\"port\":\"/MOCK-ONLY\",\"baud\":57600,\"protocol\":2,\"model\":\"XL330-M288-T\",\"address\":65,\"length\":1}]}],\"discoveryRequired\":false}"
         }
       ],
       "structuredContent": {
         "executed": false,
         "items": [
           {
+            "target": "motor1",
+            "id": 1,
+            "port": "/MOCK-ONLY",
+            "baud": 57600,
+            "protocol": 2,
+            "model": "XL330-M288-T",
             "item": "LED@65",
             "address": 65,
             "width": 1,
@@ -473,7 +487,26 @@
               "line": 137
             }
           }
-        ]
+        ],
+        "errors": [],
+        "packets": [
+          {
+            "instruction": "read",
+            "ranges": [
+              {
+                "target": "motor1",
+                "id": 1,
+                "port": "/MOCK-ONLY",
+                "baud": 57600,
+                "protocol": 2,
+                "model": "XL330-M288-T",
+                "address": 65,
+                "length": 1
+              }
+            ]
+          }
+        ],
+        "discoveryRequired": false
       },
       "isError": false
     }
@@ -481,8 +514,12 @@
   [
     "dynamixel_read",
     {
-      "target": "motor1",
-      "item": "LED",
+      "targets": [
+        "motor1"
+      ],
+      "items": [
+        "LED"
+      ],
       "dryRun": false,
       "confirmed": true
     },
@@ -490,30 +527,47 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"outcome\":\"read\",\"items\":[{\"item\":\"LED@65\",\"bytes\":[0],\"rawUnsigned\":0,\"value\":0,\"encoding\":\"unsigned\",\"unit\":\"-\",\"scale\":null,\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137},\"interpretation\":\"documented raw value\"}],\"closureConfirmed\":true,\"busReservationReleased\":true}"
+          "text": "{\"devices\":[{\"target\":\"motor1\",\"id\":1,\"port\":\"/MOCK-ONLY\",\"baud\":57600,\"protocol\":2,\"model\":\"XL330-M288-T\",\"items\":{\"LED\":{\"item\":\"LED@65\",\"bytes\":[0],\"rawUnsigned\":0,\"value\":0,\"encoding\":\"unsigned\",\"unit\":\"-\",\"scale\":null,\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137},\"interpretation\":\"documented raw value\",\"id\":1,\"address\":65,\"width\":1}}}],\"errors\":[],\"batchCount\":1,\"instruction\":\"read\",\"outcome\":\"read\",\"complete\":true,\"closureConfirmed\":true,\"busReservationReleased\":true}"
         }
       ],
       "structuredContent": {
-        "outcome": "read",
-        "items": [
+        "devices": [
           {
-            "item": "LED@65",
-            "bytes": [
-              0
-            ],
-            "rawUnsigned": 0,
-            "value": 0,
-            "encoding": "unsigned",
-            "unit": "-",
-            "scale": null,
-            "source": {
-              "path": "docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx",
-              "blobSha": "651310e00f09478bd51d67751d45ebe826b3ed90",
-              "line": 137
-            },
-            "interpretation": "documented raw value"
+            "target": "motor1",
+            "id": 1,
+            "port": "/MOCK-ONLY",
+            "baud": 57600,
+            "protocol": 2,
+            "model": "XL330-M288-T",
+            "items": {
+              "LED": {
+                "item": "LED@65",
+                "bytes": [
+                  0
+                ],
+                "rawUnsigned": 0,
+                "value": 0,
+                "encoding": "unsigned",
+                "unit": "-",
+                "scale": null,
+                "source": {
+                  "path": "docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx",
+                  "blobSha": "651310e00f09478bd51d67751d45ebe826b3ed90",
+                  "line": 137
+                },
+                "interpretation": "documented raw value",
+                "id": 1,
+                "address": 65,
+                "width": 1
+              }
+            }
           }
         ],
+        "errors": [],
+        "batchCount": 1,
+        "instruction": "read",
+        "outcome": "read",
+        "complete": true,
         "closureConfirmed": true,
         "busReservationReleased": true
       },
@@ -715,9 +769,11 @@
     }
   ],
   [
-    "dynamixel_read_raw",
+    "dynamixel_read",
     {
-      "target": "motor1",
+      "targets": [
+        "motor1"
+      ],
       "address": 65,
       "length": 1,
       "confirmed": true,
@@ -727,27 +783,49 @@
       "content": [
         {
           "type": "text",
-          "text": "{\"outcome\":\"read\",\"identities\":[{\"id\":1,\"modelNumber\":1200,\"firmwareVersion\":52}],\"items\":[{\"id\":1,\"bytes\":[1]}],\"interpretation\":\"Raw bytes only; no catalog, signed encoding, physical units or write permission is inferred\",\"closureConfirmed\":true,\"busReservationReleased\":true}"
+          "text": "{\"devices\":[{\"target\":\"motor1\",\"id\":1,\"port\":\"/MOCK-ONLY\",\"baud\":57600,\"protocol\":2,\"model\":\"XL330-M288-T\",\"items\":{\"raw\":{\"bytes\":[1],\"id\":1,\"address\":65,\"width\":1}}}],\"identities\":[{\"id\":1,\"modelNumber\":1200,\"firmwareVersion\":52,\"protocol\":2,\"present\":true,\"identityComplete\":true,\"catalogCandidates\":[\"x_series/xl_series/xl330-m288\"]}],\"errors\":[],\"batchCount\":1,\"instruction\":\"read\",\"interpretation\":\"Raw bytes only. No signed encoding or physical units inferred.\",\"outcome\":\"read\",\"complete\":true,\"closureConfirmed\":true,\"busReservationReleased\":true}"
         }
       ],
       "structuredContent": {
-        "outcome": "read",
+        "devices": [
+          {
+            "target": "motor1",
+            "id": 1,
+            "port": "/MOCK-ONLY",
+            "baud": 57600,
+            "protocol": 2,
+            "model": "XL330-M288-T",
+            "items": {
+              "raw": {
+                "bytes": [
+                  1
+                ],
+                "id": 1,
+                "address": 65,
+                "width": 1
+              }
+            }
+          }
+        ],
         "identities": [
           {
             "id": 1,
             "modelNumber": 1200,
-            "firmwareVersion": 52
-          }
-        ],
-        "items": [
-          {
-            "id": 1,
-            "bytes": [
-              1
+            "firmwareVersion": 52,
+            "protocol": 2,
+            "present": true,
+            "identityComplete": true,
+            "catalogCandidates": [
+              "x_series/xl_series/xl330-m288"
             ]
           }
         ],
-        "interpretation": "Raw bytes only; no catalog, signed encoding, physical units or write permission is inferred",
+        "errors": [],
+        "batchCount": 1,
+        "instruction": "read",
+        "interpretation": "Raw bytes only. No signed encoding or physical units inferred.",
+        "outcome": "read",
+        "complete": true,
         "closureConfirmed": true,
         "busReservationReleased": true
       },

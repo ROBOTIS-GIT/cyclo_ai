@@ -32,6 +32,8 @@ Live tools are available, but a concrete bus/operation must be authorized and it
 
 Replace the placeholder with the authorized adapter. Use [device discovery](tools.md#discover-and-register-devices) for examples of the four actions. A configuration file is optional.
 
+For a read-only request, you can go straight to [`dynamixel_read`](tools.md#read-devices). For example, `{"ids":[1],"items":["Present Position","Present Temperature"],"dryRun":false,"confirmed":true}` reads two items from ID 1 in one call. The server looks for that ID if the session has no matching target. Use a specific port or bus when multiple devices share the ID.
+
 1. For an authorized scan, call `dynamixel_device` with `{"action":"scan","dryRun":false,"confirmed":true}`. Omit the location for automatic discovery, or supply a specific `port`, named `bus` or existing `target`. Use `mode:"full"` to expand the default quick search.
 2. Check `complete`, errors, device identities and `registeredTargets`. If automatic discovery finds no adapter or lists several possible FTDI ports, use `{"action":"ports","confirmed":true}` to inspect the candidates and specify the correct `port`. A scan registers identified targets automatically. A scan-only grant stays read-only.
 3. Use the returned name in `dynamixel_read` or `dynamixel_write`. For writes, verify unique addressing on the explicit bus and the operation's prerequisites. The customer’s concrete command supplies authorization for that operation. Do not infer unique addressing from a ping.

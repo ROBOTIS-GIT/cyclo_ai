@@ -51,7 +51,7 @@ def docs(url):
 
 def test_input_and_removed_tools():
     names = {t.name for t in TOOLS.tools}
-    assert len(names) == 8 and "dynamixel_device" in names
+    assert len(names) == 6 and "dynamixel_device" in names
     assert names.isdisjoint(
         {
             "dynamixel_registry",
