@@ -14,6 +14,10 @@ Optional `CYCLO_PRODUCTS_CONFIG` binds named buses/targets with separate discove
 
 TCP/UDP adapters expose the SDK's byte-port interface with bounded connect/send/receive behavior. Their host baud is metadata for an already configured bridge; it does not configure a network channel. The cooperative lease owns serial canonical path/device identity or the whole explicit network host, so concurrent requests and baud reconnects cannot overlap participating operations. DNS aliases, separate hosts, and unrelated tools are outside that cooperative guarantee.
 
+Stop older MCP servers before upgrading. This version ignores legacy `.lock` files, so older and newer servers cannot coordinate access to the same bus. Leave the new `.lease` files in place. The operating system releases the lock when the owner exits, even after a forced shutdown.
+
+If a request returns `BUS_BUSY`, another operation held the bus for the two-second wait. The request sent no packets. Check for an active scan or an earlier operation that could not confirm closure. If closure failed, stop the owning process and verify the device state before issuing another write. See [ownership and cancellation](architecture.md#ownership-and-cancellation).
+
 ## Catalog and custom devices
 
 `dynamixel_ping` and `dynamixel_read_raw` permit explicit, bounded, read-only inspection of unindexed controllers/sensors that have no actuator torque/baud register contract. They return Ping evidence and raw bytes without inventing a model table, signed units or write permission. Target-specific grants cannot change the inspected ID/rate/protocol; explicit bus grants and all offline/confirmation/binding/lease checks remain in force. Use source-resolved named reads where available.

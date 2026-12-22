@@ -13,6 +13,7 @@ from mcp.server import Server
 from mcp.server.stdio import stdio_server
 
 from .config import PACKAGE
+from .dynamixel.bus import BusBusy
 from .dynamixel.cancellation import checkpoint, current
 
 TOOLS = types.ListToolsResult.model_validate_json((PACKAGE / "tools.json").read_bytes())
@@ -138,10 +139,11 @@ async def invoke(dispatch, name, args, timeout=None):
     except Exception as exc:
         expired = isinstance(exc, (asyncio.TimeoutError, TimeoutError))
         text = str(exc) or "Request timed out. Confirm closure and re-identify before retrying."
+        code = "BUS_BUSY" if isinstance(exc, BusBusy) else "OPERATION_FAILED"
         value = dict(
             outcome="failed",
             error=text,
-            errorCode="TIMEOUT" if expired else "OPERATION_FAILED",
+            errorCode="TIMEOUT" if expired else code,
             requiresReidentification=expired or getattr(exc, "requires_reidentification", False),
         )
         if (

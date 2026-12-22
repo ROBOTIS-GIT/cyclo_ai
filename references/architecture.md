@@ -36,9 +36,11 @@ The SDK connection accepts a registry and exposes synchronous packet operations.
 
 ## Ownership and cancellation
 
-The server runs synchronous work on worker threads. The session lock protects short state changes. Each operation holds its own lease across transport changes. A competing call on the same bus gets a reservation error. Other buses can proceed while a packet is in flight.
+Each worker holds a bus lease across transport changes. A competing request waits up to two seconds for the bus, subject to its own deadline. It waits outside the session lock so other buses can continue. The worker checks the selected targets again before opening the transport. If the bus stays busy, the request returns `BUS_BUSY` without sending a packet.
 
-Cancelling an asyncio task cannot interrupt a running driver call. The worker checks the cancellation flag and deadline between operations and before transmission. It closes its connection before releasing the lease. A timed-out write can have reached the device. Wait for closure, inspect the bus and select the target again before another write. A failed close retains the reservation. After a forced process exit, confirm the owner has stopped and the transport is closed before cleaning up stale locks. A driver that never returns can delay shutdown.
+The OS locks a persistent `.lease` file for each bus key. Windows locks one byte, and Linux and macOS use `flock`. Closing the descriptor releases the lock. The OS also releases it when the owning process exits. Keep these files in place so workers always lock the same file.
+
+Cancelling an asyncio task cannot interrupt a running driver call. The worker checks the cancellation flag and deadline between operations and before transmission. It closes its connection before releasing the lease. If closure fails, the worker leaves the bus locked until the process exits. A timed-out write can have reached the device. Wait for closure, inspect the bus and select the target again before another write.
 
 ## Device contracts
 

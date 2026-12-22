@@ -161,7 +161,7 @@ def test_leases(tmp_path):
     lease = Lease(f"tcp://{host}:1234")
     try:
         with pytest.raises(RuntimeError):
-            Lease(f"udp://{host}:22")
+            Lease(f"udp://{host}:22", timeout=0)
     finally:
         assert lease.release()
     for port in ["tcp://user:password@host:123", "udp://host:1/path", str(tmp_path)]:
@@ -180,7 +180,7 @@ def test_changed_alias(tmp_path):
     lease = Lease(str(alias))
     try:
         with pytest.raises(RuntimeError):
-            Lease("/dev/null")
+            Lease("/dev/null", timeout=0)
         alias.unlink()
         alias.symlink_to("/dev/zero")
         with pytest.raises(RuntimeError, match="binding changed"):
@@ -219,7 +219,7 @@ def test_worker_retains_lease_until_closure(cancel):
             else:
                 assert (await task).structured_content["errorCode"] == "TIMEOUT"
             with pytest.raises(RuntimeError):
-                Lease(port)
+                Lease(port, timeout=0)
             other = Device(tools.reg, tools.reg.candidates(1200)[0])
             tools.connect = other.connect
             assert (
@@ -281,7 +281,7 @@ def test_interruption_after_transmission_blocks_next_write(cancel):
                 assert result["outcome"] == "uncertain" and result["requiresReidentification"]
                 assert not result["busReservationReleased"]
             with pytest.raises(RuntimeError, match="reserved"):
-                Lease(port)
+                Lease(port, timeout=0)
         finally:
             finish.set()
 

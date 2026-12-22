@@ -2,11 +2,12 @@
 
 import os
 from threading import Lock
+from time import monotonic
 
 from . import source
 from .config import confirm, hardware_enabled, read_config
 from .dynamixel import group, sdk
-from .dynamixel.bus import Lease, Link, port_binding
+from .dynamixel.bus import BUS_WAIT_SECONDS, Lease, Link, port_binding, wait_for_bus
 from .dynamixel.cancellation import checkpoint
 from .dynamixel.control import Write, read_items, read_secondary
 from .dynamixel.discovery import inspect_bytes, inspect_plan, scan, scan_plan
@@ -143,19 +144,53 @@ class Tools:
                     "Unknown target or operation not authorized in operator config"
                 )
             self.authorize()
-            lease = self.lease(targets[0]["port"])
-            key = getattr(lease, "key", lease.port)
-            if key in self.busy:
-                lease.release()
-                raise RuntimeError(
-                    "Bus is reserved; confirm owner/transport closure before operator cleanup"
-                )
-            self.busy.add(key)
+            port = targets[0]["port"]
+            selected = {id(t) for t in targets}
+            identities = [
+                (name, t, t["revision"], t["status"])
+                for name, t in s.targets.items()
+                if id(t) in selected
+            ]
+        lease, key = self.claim(port, targets, identities, permission)
         try:
             return self.execute(op, a, targets, work, ram, write, lease, key)
         finally:
             with s.lock:
                 self.busy.remove(key)
+
+    def claim(self, port, targets, identities, permission):
+        """Wait outside the session lock, then validate the original plan before I/O."""
+        s = self.session
+        deadline = monotonic() + BUS_WAIT_SECONDS
+        lease = self.lease(port)
+        key = getattr(lease, "key", lease.port)
+        try:
+            # The previous owner may have closed its port but still need s.lock
+            # to record an ID change or retire targets after an uncertain write.
+            while True:
+                with s.lock:
+                    checkpoint()
+                    if key not in self.busy:
+                        self.check_plan(port, targets, identities, permission)
+                        self.busy.add(key)
+                        return lease, key
+                wait_for_bus(deadline)
+        except BaseException:
+            lease.release()
+            raise
+
+    def check_plan(self, port, targets, identities, permission):
+        s = self.session
+        for name, original, revision, status in identities:
+            if (
+                s.targets.get(name) is not original
+                or original["revision"] != revision
+                or original["status"] != status
+            ):
+                raise ValueError("Target changed while waiting for the bus. Check it again.")
+        self.authorize()
+        if not all(t[permission] and t["port"] == port for t in targets):
+            raise PermissionError("Bus or target authorization changed")
 
     def check_secondary(self, connection, peers, primary_ids):
         for peer in peers:
