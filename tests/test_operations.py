@@ -84,7 +84,7 @@ def test_custom(tmp_path):
         d.set("Firmware Version", 6, i)
     tools.connect = d.connect
     assert len(select(tools, bauds=[6000000])) == 2
-    assert call(tools, "table", catalogId="custom/synthetic")["totalMatched"] == 8
+    assert len(tools.reg.items["custom/synthetic"]) == 8
     args = dict(target="m1", item="Homing Offset", value=-433, **LIVE)
     assert call(tools, "write", **args)["observed"] == -433
     assert (

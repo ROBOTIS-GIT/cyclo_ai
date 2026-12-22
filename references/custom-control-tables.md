@@ -40,7 +40,7 @@ For a controller/sensor with no actuator torque/baud table, import a controller/
 
 ## Execute through the native tools
 
-Inspect `dynamixel_registry` and `dynamixel_table` for the custom identity. Scan the exact authorized port, IDs, baud and protocol (supply the known `catalogId` when custom numeric identities/firmware layouts overlap), then select the observed candidate with `catalogId: "custom/my-device"`. The physical identity and applicable firmware must match. Ambiguous numeric identities or suspected duplicate IDs require resolution before writes; scans alone do not establish uniqueness or exclude secondary listeners.
+Inspect the custom identity in `dynamixel_registry` and the operator profile. `robotis_source` only searches public sources. Scan the exact authorized port, IDs, baud and protocol (supply the known `catalogId` when custom numeric identities/firmware layouts overlap), then select the observed candidate with `catalogId: "custom/my-device"`. The physical identity and applicable firmware must match. Ambiguous numeric identities or suspected duplicate IDs require resolution before writes; scans alone do not establish uniqueness or exclude secondary listeners.
 
 Use `dynamixel_read` and `dynamixel_write` for the exact names or `Name@address` keys. Scalar writes currently support 1-, 2- and 4-byte integers. Reads accept wider blocks; 7/8-byte integer values use exact decimal-string fields. Writes take documented raw integers; reads retain bytes, signed/raw values where resolved, and scale/unit metadata. A customer command already naming the target, operation and value supplies authorization: do not ask again solely because the model is custom. A supplied table does not authorize unrelated writes, motion or firmware operations.
 

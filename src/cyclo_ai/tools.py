@@ -1,8 +1,9 @@
 """Tool routing and operator policy. Packet work runs outside the session lock."""
 
 import os
+from threading import Lock
 
-from . import knowledge
+from . import source
 from .config import confirm, hardware_enabled, read_config
 from .dynamixel import group, sdk
 from .dynamixel.bus import Lease, Link, port_binding
@@ -12,28 +13,39 @@ from .dynamixel.discovery import inspect_bytes, inspect_plan, scan, scan_plan
 from .dynamixel.registry import Registry, item_for, write_request
 from .dynamixel.session import Session
 from .dynamixel.workflow import swap_ids, swap_plan
-
-LOCAL = {
-    "robotis_sources": knowledge.robotis_sources,
-    "dynamixel_models": knowledge.dynamixel_models,
-}
-REMOTE = {"robotis_code": knowledge.robotis_code, "dynamixel_manual": knowledge.dynamixel_manual}
+from .source_cache import SourceCache
 
 
 class Tools:
-    def __init__(
-        self, env=None, *, connect=None, ports=sdk.ports, lease=Lease, fetch=knowledge.fetch
-    ):
+    def __init__(self, env=None, *, connect=None, ports=sdk.ports, lease=Lease, fetch=None):
         env = os.environ if env is None else env
         self.enabled = hardware_enabled(env)
         self.config = read_config(env)
-        self.reg = Registry(env.get("CYCLO_PRODUCTS_CUSTOM_TABLES"))
-        self.session = Session(self.reg, self.config, not env.get("CYCLO_PRODUCTS_CONFIG"))
+        self._dynamic = not env.get("CYCLO_PRODUCTS_CONFIG")
+        self._init_lock = Lock()
+        self._session = None
+        # Operator profiles must still be validated and bound at startup.
+        custom = env.get("CYCLO_PRODUCTS_CUSTOM_TABLES")
+        if custom:
+            self._session = Session(Registry(custom), self.config, self._dynamic)
         self.connect = connect or self.sdk_connect
         self.ports = ports
         self.lease = lease
         self.fetch = fetch
+        self.cache = SourceCache(env)
         self.busy = set()
+
+    @property
+    def session(self):
+        # Concurrent first device calls must share a single session and bus policy.
+        with self._init_lock:
+            if self._session is None:
+                self._session = Session(Registry(), self.config, self._dynamic)
+            return self._session
+
+    @property
+    def reg(self):
+        return self.session.registry
 
     def sdk_connect(self, port, baud, timeout, protocol):
         reg = self.reg
@@ -90,29 +102,12 @@ class Tools:
             ],
         )
 
-    def table(self, a):
-        cid = a["catalogId"]
-        if cid not in self.reg.items:
-            raise ValueError("Unknown actuator catalog identity")
-        items = [i for i in self.reg.items[cid] if a["query"].lower() in i["name"].lower()]
-        end = a["offset"] + a["limit"]
-        return dict(
-            catalogId=cid,
-            summary=self.reg.inventory["summary"],
-            totalMatched=len(items),
-            items=items[a["offset"] : end],
-            nextOffset=end if end < len(items) else None,
-            limits=self.reg.inventory["limits"],
-        )
-
     def call(self, name, a):
-        if name in LOCAL:
-            return LOCAL[name](a)
-        if name in REMOTE:
-            return REMOTE[name](a, self.fetch)
+        if name == "robotis_source":
+            return source.call(self.cache, self.fetch, a)
+        if not name.startswith("dynamixel_"):
+            raise ValueError(f"Unknown tool {name}")
         op = name.removeprefix("dynamixel_")
-        if op == "table":
-            return self.table(a)
         if op == "ports":
             confirm(a)
             if not self.config["allowPortDiscovery"]:

@@ -8,14 +8,14 @@ Start with evidence the user already supplied: ROS distribution, hardware plugin
 
 Collect the expanded `robot_description`, hardware parameters, GPIO definitions, joints/interfaces, matrix/calibration data, controller YAML and selected launch arguments/namespace. Preserve the difference between launch defaults, expressions, expanded configuration and observed running state. Read the user's selected files with the host's file tools; do not upload private robot configuration to public search or a source service. Inspect include paths and local changes when needed. Do not automatically evaluate Python launch files, xacro substitutions or shell expressions. Existing text logs and controller/interface listings are useful evidence; collecting new ROS graph data contacts a running system and needs that system's authorization.
 
-Use `robotis_code` if discovered in the active host:
+Use `robotis_source` with `action:"code"` if discovered in the active host:
 
 ```json
-{"action":"index","package":"dynamixel_hardware_interface","profile":"jazzy","query":"InitItem"}
-{"action":"read","package":"dynamixel_hardware_interface","profile":"jazzy","path":"src/dynamixel_hardware_interface.cpp","startLine":899,"lineCount":80}
+{"action":"code","repository":"dynamixel_hardware_interface","ref":"jazzy","query":"InitItem"}
+{"action":"code","repository":"dynamixel_hardware_interface","ref":"jazzy","path":"src/dynamixel_hardware_interface.cpp","startLine":899,"lineCount":80}
 ```
 
-`profile` can be an indexed branch snapshot or exact full commit. Index results contain paths, definitions and lexical reference locations, not an executed call graph. Read complete functions and their callers/callees; use pagination instead of treating the first match as all callers. Public-source reads are bounded and Git-blob-verified. `CYCLO_OFFLINE=1` disables device access, not public documentation retrieval. Missing tool/network/hash evidence is a precise limitation, never a reason to use a nearby version. A host web tool or explicitly supplied local checkout is a fallback; cite its exact revision and modified status. Unknown/custom revisions remain analyzable from their own files but are not certified by the snapshot.
+Choose a branch, tag or full commit for `ref`. Use the returned `revision` for follow-up calls. Search checks paths and a limited sample of files. Check `nextOffset`, `unreadable` and `nextLine`. Read the complete function and check its callers. The server contacts GitHub unless you set `live:false` to read previously cached responses. If the exact source is unavailable, report that gap and inspect a user-provided local checkout when available.
 
 The [source inventory](../../../references/dhi-sources.json) covers all selected DHI C++/headers/model files, metadata and interfaces, plus C++ SDK and message/service dependencies at main/Humble/Jazzy snapshots. Upstream `ros2_control` hardware/controller-manager and selected `ros2_controllers` implementations have separate Humble/Jazzy/master snapshots under ros-controls; master is not a distribution alias or a proven compatible dependency. It is indexed coverage, not a semantic review of every line. [Discovery evidence](../../../references/dhi-discovery.json) and the [product map](../../../references/dhi-products.json) distinguish consumers from candidates.
 
@@ -62,4 +62,4 @@ The helper does not import ROS, execute launch/xacro, contact a device or modify
 
 Upstream distribution references: [Humble hardware components](https://control.ros.org/humble/doc/ros2_control/hardware_interface/doc/hardware_components_userdoc.html), [Jazzy lifecycle](https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/lifecycle_of_a_hardware_component.html). Read the matching upstream version when inherited behavior or controller switching matters. The snapshot README names Rolling but no Rolling branch was observed; do not fabricate `git clone -b rolling`.
 
-For upstream framework/controller code, use `robotis_code` package `ros2_control` or `ros2_controllers` and an explicit Humble/Jazzy/master profile. `scripts/index_dhi_upstream.py` regenerates those metadata records from pinned local Git objects after the DHI and product indexes. A framework branch snapshot is evidence for comparison, not a compatibility lock for a product binary.
+For upstream framework/controller code, use `robotis_source` with `action:"code"`, `repository:"ros-controls/ros2_control"` or `repository:"ros-controls/ros2_controllers"` and an explicit `ref` such as `humble`, `jazzy` or `master`. `scripts/index_dhi_upstream.py` regenerates those metadata records from pinned local Git objects after the DHI and product indexes. A framework branch snapshot is evidence for comparison, not a compatibility lock for a product binary.

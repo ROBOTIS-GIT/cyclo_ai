@@ -4,7 +4,7 @@ Codex and Claude Code start one Python process for the MCP server. Only the MCP 
 
 ```text
 Host ──stdio──> cyclo_ai.server ──> Tools.call
-                                    ├── knowledge ──> local indexes and pinned public sources
+                                    ├── source ─────> official sites and HTTP response cache
                                     └── session and bus policy
                                          └── device operations
                                               └── SDK connection
@@ -17,7 +17,7 @@ Paths start at `src/cyclo_ai/`. Device modules live in `dynamixel/` and have no 
 
 | Files | Responsibility |
 | --- | --- |
-| `server.py`, `tools.json` | Register the 18 tools, validate arguments, supply defaults and return MCP content and errors |
+| `server.py`, `tools.json` | Register the 14 tools, validate arguments, supply defaults and return MCP content and errors |
 | `config.py`, `tools.py` | Load operator policy, check permission and confirmation, route previews and live requests |
 | `session.py` | Track scan expiry, selection, inherited permissions, revisions and reconciliation |
 | `bus.py`, `cancellation.py` | Reserve the physical bus, check cancellation and confirm closure |
@@ -25,7 +25,12 @@ Paths start at `src/cyclo_ai/`. Device modules live in `dynamixel/` and have no 
 | `registry.py`, `catalog_json.py`, `custom_tables.py` | Resolve models and item metadata from checked catalog shards and operator profiles |
 | `table_conditions.py`, `validation.py` | Apply scalar and live conditions, resolve indirect items and recheck outgoing bytes |
 | `sdk.py`, `transports.py`, `upstream/` | Use the pinned ROBOTIS packet handlers over serial, TCP and UDP |
-| `knowledge.py` | Search local documentation and code indexes, verify requested source files and return original lines with their provenance |
+| `source.py`, `source_cache.py` | Route source requests, rank results and cache public responses |
+| `knowledge.py` | Verify pinned files for offline maintenance and validation |
+| `source_docs.py`, `web_search.py`, `shop_details.py` | Parse official manuals, reference tables and regional shop listings |
+| `github_source.py` | Search public repositories and read a file at a specific commit |
+
+Public lookups access the HTTP cache without starting a device session. The first device request loads the bundled registry. When `CYCLO_PRODUCTS_CUSTOM_TABLES` is set, startup still validates the operator profile and loads the registry.
 
 The SDK connection accepts a registry and exposes synchronous packet operations. To test the full policy path, pass a connection factory and a lease factory to `Tools` as shown in [the policy tests](../tests/test_policy.py). To use a device operation directly in Python, supply a registry, an owned `Link` and a verified target as in [the operation tests](../tests/test_operations.py). Direct callers own authorization, bus reservation and session recovery.
 

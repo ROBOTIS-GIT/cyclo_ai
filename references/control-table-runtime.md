@@ -4,7 +4,7 @@ This page describes the bundled product MCP. The DYNAMIXEL skill also supports c
 
 The product MCP exposes a generic, model-specific interface alongside compatible named ID/baud/LED/profile workflows:
 
-- `dynamixel_table({catalogId, query, offset, limit})` lists retained source rows, address/width/access, enums, raw units, encoding, conditions, provenance and write resolution. It performs no device I/O.
+- `robotis_source({action:"manual", detail:"full", catalogId, query, offset, limit})` reads the official table and the related manual sections together. Pass an array of register names to inspect several items on the same model page. This lookup is read-only.
 - `dynamixel_read({target, item, dryRun, confirmed})` reads one exact item name or `Name@address` key within 1024 bytes. Unknown signed/unit semantics return bytes and an explicitly unsigned raw number, never a guessed physical interpretation.
 - `dynamixel_write({target, item, value, dryRun, confirmed})` writes one source-resolved item in raw integer units. It does not accept arbitrary addresses or executable metadata from a prompt/page. `dryRun` defaults true. An explicit customer command supplies `confirmed:true` once; do not repeatedly ask for already-granted authorization.
 

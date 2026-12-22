@@ -4,7 +4,7 @@
 
 ## Runtime and configuration
 
-Follow the [quickstart](../README.md#quickstart). Set `CYCLO_OFFLINE=1` or `CYCLO_PRODUCTS_ENABLE_HARDWARE=0` to disable device discovery and access. These switches govern hardware. Manual and implementation reads can still fetch public sources on request. Use the local index tools for disconnected work.
+Follow the [quickstart](../README.md#quickstart). Set `CYCLO_OFFLINE=1` or `CYCLO_PRODUCTS_ENABLE_HARDWARE=0` to disable device discovery and access. These switches govern hardware. Manual reads, source code reads and [live searches](tools.md#search-robotis-sources-and-shops) can still contact public sites. For offline searches, call `robotis_source` with `live: false`.
 
 Optional `CYCLO_PRODUCTS_CONFIG` binds named buses/targets with separate discovery, scan and configuration permissions. Without it, an explicitly selected port can be scanned and the observed endpoint selected. Explicit policies cannot be bypassed with dynamic aliases. Scans, reads and writes require the customer's authorization and `confirmed:true`; previews do no device I/O. Selected handles are session-local and become blocked after uncertain state, binding changes or unconfirmed closure. Operator files are never rewritten.
 

@@ -95,7 +95,9 @@ class Registry:
 def item_for(model, key):
     matches = [i for i in model["items"] if key in (i["key"], i["name"])]
     if len(matches) != 1:
-        raise ValueError("Unknown or ambiguous item name/key; inspect dynamixel_table first")
+        raise ValueError(
+            "Unknown or ambiguous item name/key; inspect robotis_source with action=table and live=false first"
+        )
     return matches[0]
 
 

@@ -58,13 +58,13 @@ def test_schema_errors():
         assert result.content[0].text == expected["content"][0]["text"]
 
 
-def test_node_baseline():
+def test_node_baseline(tmp_path):
     scan = {}
     from device import Device, MockLease
 
     from cyclo_ai.tools import Tools
 
-    tools = Tools({"CYCLO_OFFLINE": "1"})
+    tools = Tools({"CYCLO_OFFLINE": "1", "CYCLO_SOURCE_CACHE": str(tmp_path)})
     for n, (name, args, expected) in enumerate(JOURNEY):
         if n == 11:
             d = Device(tools.reg, tools.reg.candidates(1200)[0])
@@ -99,7 +99,13 @@ def test_offline_responses(tmp_path):
     baseline = json.loads((BASE / "offline.json").read_bytes())
     path = tmp_path / "policy.json"
     path.write_text(json.dumps(baseline["policy"]))
-    tools = Tools({"CYCLO_OFFLINE": "1", "CYCLO_PRODUCTS_CONFIG": str(path)})
+    tools = Tools(
+        {
+            "CYCLO_OFFLINE": "1",
+            "CYCLO_PRODUCTS_CONFIG": str(path),
+            "CYCLO_SOURCE_CACHE": str(tmp_path),
+        }
+    )
     for name, args, failed, digest in baseline["cases"]:
         response = asyncio.run(invoke(tools.call, name, args))
         assert response.is_error == failed
@@ -124,12 +130,20 @@ def test_mcp_cancel_notification():
 
     started, stopped = Event(), Event()
 
+    after_cancel = {
+        "action": "models",
+        "origin": "local",
+        "outcome": "completed",
+        "live": False,
+        "sources": [],
+    }
+
     def dispatch(name, args):
         if name == "dynamixel_targets":
             started.set()
             if current.get()[0].wait(3):
                 stopped.set()
-        return {"ok": True}
+        return after_cancel
 
     async def run():
         app = create_server(dispatch)
@@ -144,8 +158,10 @@ def test_mcp_cancel_notification():
                     with suppress(asyncio.CancelledError):
                         await pending
                     assert await asyncio.to_thread(stopped.wait, 2)
-                    result = await session.call_tool("dynamixel_models", {})
-                    assert result.structured_content == {"ok": True}
+                    result = await session.call_tool(
+                        "robotis_source", {"action": "models", "live": False}
+                    )
+                    assert result.structured_content == after_cancel
             finally:
                 task.cancel()
                 with suppress(asyncio.CancelledError):

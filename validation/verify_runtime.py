@@ -49,8 +49,10 @@ async def smoke(root, cwd, env):
                     and not result.structured_content["hardwareEnabled"]
                 )
                 assert (await client.call_tool("dynamixel_ports", {"confirmed": True})).is_error
-                sources = await client.call_tool("robotis_sources", {"query": "XM430"})
-                assert sources.structured_content["sources"]
+                sources = await client.call_tool(
+                    "robotis_source", {"query": "XM430", "live": False}
+                )
+                assert sources.is_error and sources.structured_content["errorCode"] == "CACHE_MISS"
                 print(f"{manifest} passed")
 
 
@@ -83,6 +85,7 @@ def verify(archive, result_dir=None):
         }
         env.update(
             CYCLO_OFFLINE="1",
+            CYCLO_SOURCE_CACHE=str(Path(tmp) / "empty-source-cache"),
             PYTHONDONTWRITEBYTECODE="1",
             UV_PROJECT_ENVIRONMENT=str(Path(tmp) / "isolated"),
             UV_PYTHON=sys.executable,

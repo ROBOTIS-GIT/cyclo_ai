@@ -7,7 +7,9 @@ description: Answer ROBOTIS product, software, compatibility and troubleshooting
 
 Cyclo is ROBOTIS's Physical AI brand. Start from the user's task and exact product, not from the list of example products in this package. For explanations, never discover ports or contact devices.
 
-Use [source and coverage inventory](../../references/robotis-sources.json) or the local-metadata `robotis_sources` MCP tool when available. Its results are routes, not retrieved document contents. Read [retrieval and evidence rules](references/retrieval.md) before answering unfamiliar or changing facts. Use the host's existing web/search tools to fetch the exact official page; this plugin does not install a remote documentation MCP. If tools or pages are unavailable, explain the missing evidence and limit the answer to reviewed local references.
+Use [`robotis_source`](../../references/tools.md#search-robotis-sources-and-shops) for public product information. It searches live sites by default. Send only public keywords. Use `live:false` to read cached HTTP responses offline. Report any missing sources. For current listings, use `action:"shop"` with a model number and `region` set to `korea`, `international`, `america`, `japan` or `all`. Request `detail:"full"` for prices and variant details. Check which sites responded and when.
+
+Read the [retrieval and evidence rules](references/retrieval.md) before answering unfamiliar or changing questions. Use the host's web tools to open the exact product page and check the variant, currency, price and availability before quoting them. If a page is unavailable, say which details you could not verify.
 
 For a support answer or draft, read [previous support answers](../../references/support-answers.md) to match the symptom and verify the applicable staff guidance against the current official source.
 

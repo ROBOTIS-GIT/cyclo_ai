@@ -1,6 +1,6 @@
 # Product configuration and TableSync traces
 
-Use the [machine-readable product map](../../../references/dhi-products.json) to locate exact artifact paths and source revisions. `robotis_code` supports those package names and profiles. Its index/read path is the same for products, DHI, message definitions and SDK sources. All records describe inspected source snapshots, not the user's loaded configuration. Do not infer a dependency commit from a consumer's mutable `main`/distribution `.repos` reference.
+Use the [machine-readable product map](../../../references/dhi-products.json) to locate exact artifact paths and source revisions. Pass the public repository name and revision to `robotis_source` with `action:"code"`, `repository` and `ref`. All records describe inspected source snapshots, not the user's loaded configuration. Do not infer a dependency commit from a consumer's mutable `main`/distribution `.repos` reference.
 
 ## Consumer coverage
 

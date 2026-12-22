@@ -10,7 +10,16 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWED = {"docs.robotis.com", "github.com", "zenoh.io", "control.ros.org"}
+ALLOWED = {
+    "docs.robotis.com",
+    "github.com",
+    "zenoh.io",
+    "control.ros.org",
+    "shop-kr.robotis.com",
+    "shop-global.robotis.com",
+    "robotis.us",
+    "e-shop.robotis.co.jp",
+}
 MAX_BYTES = 2 * 1024 * 1024
 
 

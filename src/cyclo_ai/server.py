@@ -88,7 +88,17 @@ def validate(name, args):
     if name not in SCHEMAS:
         raise ValueError(f"Unknown tool: {name}")
     validator = SCHEMAS[name]
-    errors = list(dict.fromkeys(validation_message(e) for e in validator.iter_errors(args)))
+    if name == "robotis_source":
+        error = next(validator.iter_errors(args), None)
+        if not error:
+            return args
+        errors = [
+            "Check required fields and options for the selected action"
+            if error.validator == "oneOf"
+            else validation_message(error)
+        ]
+    else:
+        errors = list(dict.fromkeys(validation_message(e) for e in validator.iter_errors(args)))
     if errors:
         raise ValueError(
             f"Input validation error: Invalid arguments for tool {name}: " + ", ".join(errors)
@@ -114,9 +124,7 @@ async def invoke(dispatch, name, args, timeout=None):
         )
     stop = Event()
     if timeout is None:
-        timeout = {"dynamixel_scan": 3605, "robotis_code": 15, "dynamixel_manual": 15}.get(
-            name, 120
-        )
+        timeout = {"dynamixel_scan": 3605, "robotis_source": 30}.get(name, 120)
     try:
         value = await asyncio.wait_for(
             asyncio.to_thread(worker, dispatch, name, args, stop, monotonic() + timeout), timeout
