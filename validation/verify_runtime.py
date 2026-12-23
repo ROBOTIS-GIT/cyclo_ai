@@ -59,6 +59,10 @@ async def smoke(root, cwd, env):
                     "dynamixel_read", {"ids": [1], "address": 132, "length": 4}
                 )
                 assert not raw.is_error and raw.structured_content["executed"] is False
+                write = await client.call_tool(
+                    "dynamixel_write", {"ids": [1, 2], "items": {"LED": [1, 0]}}
+                )
+                assert not write.is_error and write.structured_content["executed"] is False
                 sources = await client.call_tool(
                     "robotis_source", {"query": "XM430", "live": False}
                 )

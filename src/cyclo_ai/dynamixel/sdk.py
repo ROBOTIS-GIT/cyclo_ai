@@ -1,10 +1,11 @@
 """One direct, synchronous connection to the pinned ROBOTIS packet handlers."""
 
 import os
+from functools import lru_cache
 from time import monotonic, sleep
 
 from .cancellation import checkpoint
-from .registry import Registry
+from .registry import Registry, write_request
 from .transports import TransportClosureError, port_class
 from .validation import packet_layout, require_group_item, validate_write
 
@@ -83,7 +84,66 @@ def raw_ping(handler, port, device_id, protocol):
     return out
 
 
-class Connection:
+class _Binding:
+    def bind(self, r):
+        checkpoint()
+        self.bound = None
+        catalog = self.registry.catalog
+        m = next(
+            (
+                m
+                for m in catalog["models"]
+                if m["catalogId"] == r["catalogId"]
+                and m["kind"] in ["actuator", "controller", "sensor"]
+            ),
+            None,
+        )
+        if not m or self.protocol not in m["protocols"] or r["model"] not in m["modelNumbers"]:
+            raise ValueError("Invalid source-bound identity")
+        if m.get("customHash") and (
+            r.get("tableHash") != m["customHash"] or r["firmware"] not in m["customFirmwares"]
+        ):
+            raise ValueError("Custom contract hash/firmware changed")
+        if m["dualAxis"] and (len(r.get("peerIds", [])) != 1 or r["id"] in r.get("peerIds", [])):
+            raise ValueError("Distinct dual-axis peer cohort is required")
+        for device_id in [r["id"]] + r.get("peerIds", []):
+            proof = self.ping(device_id)
+            if not proof:
+                raise RuntimeError("Identity disappeared before binding")
+            if "statusError" in proof:
+                raise DeviceStatusError(proof["statusError"])
+            if self.protocol == 2 and (
+                proof.get("modelNumber") != r["model"]
+                or proof.get("firmwareVersion") != r["firmware"]
+            ):
+                raise ValueError("Protocol2 Ping model/firmware mismatch")
+            if r.get("identityMode") == "ping-payload":
+                if self.protocol != 2:
+                    raise ValueError("Read-unavailable identity requires Protocol2 Ping")
+                continue
+            model = int.from_bytes(bytes(self.read(device_id, 0, 2)), "little")
+            fw = m["registers"]["Firmware Version"]
+            firmware = int.from_bytes(
+                bytes(self.read(device_id, fw["address"], fw["width"])), "little"
+            )
+            if model != r["model"] or firmware != r["firmware"]:
+                raise ValueError("Binding identity mismatch")
+        self.bound = (m, r)
+        return {"bound": True}
+
+
+class Verification(_Binding):
+    """Read-only checks for one motor, within one validation pass."""
+
+    def __init__(self, connection):
+        self.registry = connection.registry
+        self.port = connection.port
+        self.protocol = connection.protocol
+        self.read = lru_cache(maxsize=32)(connection.read)
+        self.ping = lru_cache(maxsize=2)(connection.ping)
+
+
+class Connection(_Binding):
     def __init__(self, api=None, registry=None):
         self.api = api or sdk()
         self.registry = registry or Registry(os.environ.get("CYCLO_PRODUCTS_CUSTOM_TABLES"))
@@ -232,52 +292,6 @@ class Connection:
             responses.append({"id": device_id, "bytes": data})
         return responses
 
-    def bind(self, r):
-        checkpoint()
-        self.bound = None
-        catalog = self.registry.catalog
-        m = next(
-            (
-                m
-                for m in catalog["models"]
-                if m["catalogId"] == r["catalogId"]
-                and m["kind"] in ["actuator", "controller", "sensor"]
-            ),
-            None,
-        )
-        if not m or self.protocol not in m["protocols"] or r["model"] not in m["modelNumbers"]:
-            raise ValueError("Invalid source-bound identity")
-        if m.get("customHash") and (
-            r.get("tableHash") != m["customHash"] or r["firmware"] not in m["customFirmwares"]
-        ):
-            raise ValueError("Custom contract hash/firmware changed")
-        if m["dualAxis"] and (len(r.get("peerIds", [])) != 1 or r["id"] in r.get("peerIds", [])):
-            raise ValueError("Distinct dual-axis peer cohort is required")
-        for device_id in [r["id"]] + r.get("peerIds", []):
-            proof = self.ping(device_id)
-            if not proof:
-                raise RuntimeError("Identity disappeared before binding")
-            if "statusError" in proof:
-                raise DeviceStatusError(proof["statusError"])
-            if self.protocol == 2 and (
-                proof.get("modelNumber") != r["model"]
-                or proof.get("firmwareVersion") != r["firmware"]
-            ):
-                raise ValueError("Protocol2 Ping model/firmware mismatch")
-            if r.get("identityMode") == "ping-payload":
-                if self.protocol != 2:
-                    raise ValueError("Read-unavailable identity requires Protocol2 Ping")
-                continue
-            model = int.from_bytes(bytes(self.read(device_id, 0, 2)), "little")
-            fw = m["registers"]["Firmware Version"]
-            firmware = int.from_bytes(
-                bytes(self.read(device_id, fw["address"], fw["width"])), "little"
-            )
-            if model != r["model"] or firmware != r["firmware"]:
-                raise ValueError("Binding identity mismatch")
-        self.bound = (m, r)
-        return {"bound": True}
-
     @property
     def write_attempted(self):
         return self.port.write_attempted
@@ -355,15 +369,9 @@ class Connection:
                 )
                 item = next((x for x in inventory["items"] if x["key"] == e["tableItem"]), None)
                 require_group_item(item)
-                data = list(
-                    e["value"].to_bytes(
-                        item["width"],
-                        "little",
-                        signed=item["write"]["encoding"] == "twos-complement",
-                    )
-                )
+                model = dict(m, observedFirmware=e["firmware"], protocol=self.protocol)
+                data = write_request(model, item, e["value"])
                 payload = {"id": e["id"], "address": item["address"], "data": data}
-                validate_write(self, payload)
                 before = self.read(e["id"], item["address"], item["width"])
                 plans.append((e, item, payload))
                 result["items"].append(
@@ -392,10 +400,12 @@ class Connection:
                 )
                 if not added:
                     raise ValueError("SDK rejected group parameters")
-            # Recheck all bindings and prerequisites after assembling the complete group.
+            # Fresh checks after all snapshots and packet assembly. The binding
+            # and item rules may read the same identity fields within this pass.
             for e, _, payload in plans:
-                self.bind(e)
-                validate_write(self, payload)
+                checks = Verification(self)
+                checks.bind(e)
+                validate_write(checks, payload)
             checkpoint()
             result["identityVerifiedBefore"] = True
             result["instruction"] = instruction

@@ -33,8 +33,6 @@ def test_device_schema():
         "robotis_source",
         "dynamixel_read",
         "dynamixel_write",
-        "dynamixel_write_many",
-        "dynamixel_swap_ids",
     }
     for args in (
         {},

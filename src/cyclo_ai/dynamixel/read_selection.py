@@ -35,12 +35,12 @@ def eligible(session, args, bus):
         yield name, t
 
 
-def choose(session, args):
+def choose(session, args, *, named_request=reading.request):
     """Return existing or direct requests and a discovery scope (None means scan all)."""
     reg = session.registry
 
     def named(name):
-        return reading.request(reg, name, session.target(name), args)
+        return named_request(reg, name, session.target(name), args)
 
     if "targets" in args:
         return [named(n) for n in args["targets"]], []

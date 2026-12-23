@@ -222,3 +222,34 @@ def test_invalid_read_requests_never_dispatch():
     for name in ("dynamixel_read_raw", "dynamixel_read_many"):
         response = asyncio.run(invoke(forbidden, name, {}))
         assert response.is_error and "Unknown tool" in response.content[0].text
+
+
+def test_write_contract():
+    import pytest
+
+    from cyclo_ai.server import validate
+
+    args = {"ids": [2.0, 1.0], "items": {"LED": [1.0, 0.0]}}
+    normalized = validate("dynamixel_write", args)
+    assert normalized == {**args, "dryRun": True, "confirmed": False}
+    assert all(type(v) is int for v in normalized["items"]["LED"])
+    for name in ("dynamixel_write_many", "dynamixel_swap_ids"):
+        with pytest.raises(ValueError, match="Unknown tool"):
+            validate(name, args)
+    swap = {"targets": ["motor1", "motor2"], "temporaryId": 3}
+    for bad in (
+        {"target": "motor1", "item": "LED", "value": 1},
+        dict(args, action="write"),
+        dict(args, all=True),
+        dict(args, port="COM1", bus="bus"),
+        dict(args, targets=["motor1"]),
+        dict(args, address=65),
+        dict(args, items={"LED": True}),
+        dict(args, timeoutMs=60001),
+        dict(args, swapIds=swap),
+        {"swapIds": swap, "port": "COM1"},
+        {"swapIds": dict(swap, ids=[1, 2])},
+        {"swapIds": dict(swap, targets=["motor1", "motor1"])},
+    ):
+        with pytest.raises(ValueError, match="Input validation error"):
+            validate("dynamixel_write", bad)

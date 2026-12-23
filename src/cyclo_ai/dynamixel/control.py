@@ -86,8 +86,8 @@ class Write:
         self.attempted = False
         self.before_protocol = None
 
-    def open(self, protocol):
-        self.c = self.link.open(self.t["baud"], protocol)
+    def open(self, protocol, connection=None):
+        self.c = connection if connection is not None else self.link.open(self.t["baud"], protocol)
         self.m = dict(self.m, protocol=protocol)
         self.ping_only = identity(self.reg, self.c, self.t, self.m, True).get(
             "readbackUnavailable", False
@@ -108,9 +108,9 @@ class Write:
     def snapshot(self, fields):
         return {k: self.read(k) for k in fields if k in self.rows}
 
-    def prepare(self):
+    def prepare(self, connection=None):
         r = self.r
-        self.open(self.m["protocol"])
+        self.open(self.m["protocol"], connection)
         r["identityVerifiedBefore"] = True
         self.b = binding(self.t, self.m, self.origin)
         if self.origin["write"]["kind"] == "indirect-data":
@@ -120,6 +120,7 @@ class Write:
             r.update(
                 effectiveItem=self.item["key"],
                 effectiveValue=self.requested,
+                effectiveByteOffset=self.origin["address"] - self.address,
                 mappingEvidence=evidence,
             )
             self.b["expectedAliasMappings"] = evidence
@@ -258,10 +259,10 @@ class Write:
                 meaning="Register state/equivalent documented representation verified; not physical behavior or trajectory completion",
             )
 
-    def run(self):
+    def run(self, connection=None):
         r = self.r
         try:
-            self.prepare()
+            self.prepare(connection)
             change = None
             if self.kind == "id-transition" and self.requested != self.t["id"]:
                 change = ("id", self.requested)
@@ -287,6 +288,7 @@ class Write:
                             "requested",
                             "effectiveItem",
                             "effectiveValue",
+                            "effectiveByteOffset",
                         )
                         if k in r
                     }
@@ -316,4 +318,4 @@ class Write:
             self.verify()
         except Exception as exc:
             r.update(outcome="uncertain" if self.attempted else "not_written", error=str(exc))
-        return self.link.finish(r, self.attempted)
+        return r if connection is not None else self.link.finish(r, self.attempted)

@@ -8,9 +8,8 @@
 | Inspect cached names, permissions and status | `dynamixel_device` with `targets` |
 | Read Control Table items on one or more motors | [`dynamixel_read` with `items`](#read-devices) |
 | Inspect unknown controllers or raw byte ranges | [`dynamixel_read` with `address` and `length`](#read-devices) |
-| Write documented settings, goals, modes or torque | `dynamixel_write` |
-| Write one common RAM item across selected motors in one packet | `dynamixel_write_many` |
-| Swap persistent device IDs with verified intermediate steps | `dynamixel_swap_ids` |
+| Write settings, torque or goals on one or more devices | [`dynamixel_write` with `items`](#write-devices) |
+| Swap persistent device IDs with verified intermediate steps | [`dynamixel_write` with `swapIds`](#write-devices) |
 
 Read-only targets preserve read-only permissions. Scan budgets adapt to the requested matrix; an optional explicit budget returns an incomplete result when time runs out. Large native group read requests are split into bounded SDK batches; they do not require the user to split a robot into groups of 16.
 
@@ -107,6 +106,45 @@ Check `complete` and `errors` before using the results. Each entry in `devices` 
 ### Update read clients
 
 Refresh `tools/list` and route all reads to `dynamixel_read`. Replace `target` and `item` with `targets` and `items` arrays. Previous `dynamixel_read_many` callers can keep their target list. Previous `dynamixel_read_raw` callers can keep the address and length. Write arguments are unchanged.
+
+## Write devices
+
+Use `dynamixel_write` for one motor, a group, or an ID swap. Refresh the tool list when migrating from `dynamixel_write_many` or `dynamixel_swap_ids`. Replace the old single-device `target`, `item` and `value` fields with `targets` and `items`. These examples preview the request without opening a port.
+
+| Task | Arguments |
+| --- | --- |
+| Set one LED | `{"targets":["motor1"],"items":{"LED":1}}` |
+| Assign values in ID order | `{"ids":[3,1],"items":{"LED":[1,0]}}` |
+| Apply one value across the discovery scope | `{"all":true,"bus":"bench","baud":57600,"protocol":2,"items":{"LED":0}}` |
+| Set different profile velocities in ID order | `{"ids":[3,1],"items":{"Profile Velocity":[100,200]}}` |
+| Set a shared profile and two goals | `{"targets":["motor1","motor2"],"items":{"Profile Acceleration":10,"Profile Velocity":50,"Goal Position":[2048,2300]},"timeoutMs":5000}` |
+| Exchange persistent IDs | `{"swapIds":{"ids":[1,2],"temporaryId":3},"bus":"bench"}` |
+
+Choose exactly one selector. Use `targets` for registered names or `ids` for numeric IDs. Supply `port` or `bus`, `baud` and `protocol` as needed to narrow numeric selection or discovery. Each array must follow the selector order. Use a scalar for a shared value. An explicit `all:true` takes only scalars and repeats discovery within the quick scan scope. A missing known motor, ambiguous ID, incomplete scan or unauthorized device blocks the write. A group must share a bus, baud and protocol.
+
+A preview may return `discoveryRequired:true` with pending checks. For a live request, set `dryRun:false` and `confirmed:true` only for the operation the customer authorized. Discovery cannot grant configuration rights or establish unique addressing. Verify the wiring and register the explicit bus with the appropriate addressing evidence before writing. The server never changes torque, mode or limits to satisfy another command.
+
+Use exact item names or `Name@address` keys and raw integers. For an ID swap, supply only `swapIds` with two `targets` or two `ids` and a free `temporaryId`.
+
+### Group writes
+
+Each supported RAM item takes one Sync Write packet for matching layouts or one Bulk Write packet for mixed Protocol 2 layouts. You can write Profile Acceleration or Profile Velocity alone, or include either or both with Goal Position. All requested items must be readable, directly writable RAM registers. Hybrid profile settings are excluded.
+
+The server checks all targets and values before the first write and keeps the bus reserved throughout the sequence. The shared profile example above sends three write packets in order, regardless of the JSON key order.
+
+1. Write Profile Acceleration to the group and verify each motor.
+2. Write Profile Velocity to the group and verify each motor.
+3. Send Goal Position to the group and check the result for each motor.
+
+Omitted settings stay unchanged. The server stops at the first failed step. Earlier changes can remain in effect. Check `steps` and `devices[].items` to see which values were verified. Never resend the whole sequence automatically.
+
+### Check completion
+
+Read `outcome` for register verification and `complete` for the whole request. A verified goal can return `complete:false`. Each entry in `devices[].items` shows `requested`, `written` and `observed`. A null `written` means the write was unverified. For goals, inspect each device's `motion`, `hardwareError` and `present`. Present values are telemetry only. The server never compares them with the goal to decide success.
+
+- Goal Position waits for both Moving and Profile Ongoing to go from 1 to 0 on each motor. On [XM430](https://emanual.robotis.com/docs/en/dxl/x/xm430-w350/#moving-status123), Profile Ongoing is bit 1 of Moving Status. Other bits can remain set. [Y series](https://emanual.robotis.com/docs/en/dxl/y/ym070-210-a099-rh/#moving-status541) uses bit 2 of Moving Status for Moving. Models without a documented profile signal require explicit `waitForCompletion:false` for register verification alone.
+- A zero Goal Velocity requests a stop and waits for Moving to clear. Nonzero velocity, current and PWM goals return after register checks and a status sample. They make no claim of motion completion.
+- Set `timeoutMs` from 1 to 60000 when waiting. The default is 10000. A short move may finish before the first observation. The server reports `unconfirmed` if it never sees activity and `timeout` if it cannot confirm the end of observed motion in time. A hardware fault or failed status read also prevents completion. A timeout does not stop the motor. Inspect the device before deciding what to do next. Never retry an uncertain write automatically.
 
 ## Search ROBOTIS sources and shops
 

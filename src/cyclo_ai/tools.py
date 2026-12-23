@@ -8,7 +8,7 @@ from time import monotonic
 
 from . import source
 from .config import confirm, hardware_enabled, read_config
-from .dynamixel import group, read_selection, reading, sdk
+from .dynamixel import read_selection, reading, sdk, writing
 from .dynamixel.bus import (
     BUS_WAIT_SECONDS,
     BusBusy,
@@ -19,11 +19,10 @@ from .dynamixel.bus import (
     windows_port,
 )
 from .dynamixel.cancellation import checkpoint
-from .dynamixel.control import Write, read_secondary
+from .dynamixel.control import read_secondary
 from .dynamixel.discovery import inspect_bytes, inspect_plan, scan, scan_plan
-from .dynamixel.registry import Registry, item_for, write_request
+from .dynamixel.registry import Registry
 from .dynamixel.session import Session
-from .dynamixel.workflow import swap_ids, swap_plan
 from .source_cache import SourceCache
 from .tool_schema import validate
 
@@ -237,12 +236,8 @@ class Tools:
                 return self.auto_scan(a)
             if op not in ("scan", "ping"):
                 raise ValueError("Unknown device action")
-        elif name in {
-            "dynamixel_write",
-            "dynamixel_write_many",
-            "dynamixel_swap_ids",
-        }:
-            op = name.removeprefix("dynamixel_")
+        elif name == "dynamixel_write":
+            return writing.write(self, validate(name, a))
         else:
             raise ValueError(f"Unknown tool {name}")
         return self.operation(op, a)
@@ -255,7 +250,7 @@ class Tools:
             if a["dryRun"]:
                 return dict(executed=False, **preview)
             confirm(a)
-            write = op in ("write", "write_many", "swap_ids")
+            write = op == "write"
             permission = "allowConfigure" if write else "allowScan"
             if not all(t[permission] for t in targets):
                 raise PermissionError(
@@ -353,6 +348,8 @@ class Tools:
                 bound = True
                 if op == "read":
                     reading.check_bound(s, a["_requests"])
+                elif op == "write":
+                    writing.check_bound(s, targets)
                 if ram:
                     peers = {}
                     for t in targets:
@@ -405,20 +402,7 @@ class Tools:
             elif op == "read":
                 reading.settle(s, a["_requests"], result, lease.verify)
             elif op == "write":
-                s.settle(a["target"], result)
-            elif op == "write_many" and (not released or result["outcome"] == "uncertain"):
-                s.retire(bus, "Group write requires read-only reconciliation")
-            elif op == "swap_ids":
-                s.retire(bus, "ID swap changed bus addressing; re-identify affected targets")
-                if result["outcome"] == "verified" and released:
-                    names = [a["targetA"], a["targetB"]]
-                    for name, side in zip(names, "ab"):
-                        t = s.targets[name]
-                        t.pop("reason", None)
-                        t.update(
-                            result["locations"][side], status="ready", revision=t["revision"] + 1
-                        )
-                    result["targets"] = [s.describe(n) for n in names]
+                writing.settle(s, a, result)
         return result
 
     def plan(self, op, a):
@@ -462,59 +446,6 @@ class Tools:
                 lambda link: inspect_bytes(reg, link, p, expected),
                 False,
             )
-        if op == "swap_ids":
-            if a["targetA"] == a["targetB"]:
-                raise ValueError("Select two distinct targets")
-            targets = [s.target(a[k]) for k in ("targetA", "targetB")]
-            stages = swap_plan(reg, *targets, a["temporaryId"])
-            return (
-                targets,
-                dict(
-                    stages=[[t["id"], dest] for t, dest in stages],
-                    pending=[
-                        "live identity/torque/lock states",
-                        "free temporary/destination IDs",
-                        "transition continuity and closure",
-                    ],
-                ),
-                lambda link: swap_ids(reg, link, stages),
-                False,
-            )
-        if op == "write_many":
-            names = [x["target"] for x in a["targets"]]
-            if len(set(names)) != len(names):
-                raise ValueError("Choose unique target names")
-            targets = [s.target(n) for n in names]
-            if not all(t["allowConfigure"] for t in targets):
-                raise PermissionError("Every group target must permit configuration")
-            values = [x["value"] for x in a["targets"]]
-            preview, entries = group.plan(reg, targets, a["item"], values)
-            m = reg.model(targets[0])
-            return (
-                targets,
-                dict(
-                    preview, pending=["live identity", "documented item preconditions", "readback"]
-                ),
-                lambda link: group.write_many(
-                    link, targets[0]["baud"], m["protocol"], preview, entries
-                ),
-                True,
-            )
-        t = s.target(a["target"])
-        m = reg.model(t)
-        item = item_for(m, a["item"])
-        if op != "write":
-            raise ValueError("Unknown tool")
-        write_request(m, item, a["value"])
-        preview = dict(
-            item=item,
-            requested=a["value"],
-            pending=["live identity", "documented item preconditions", "readback"],
-            warning="Preview performs no device I/O and is not an observed state or permission to change other items",
-        )
-        return (
-            [t],
-            preview,
-            lambda link: Write(reg, link, t, a["item"], a["value"]).run(),
-            item["memory"] != "EEPROM" or item["write"]["kind"] == "indirect-data",
-        )
+        if op == "write":
+            return writing.plan(s, a)
+        raise ValueError("Unknown tool")

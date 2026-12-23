@@ -65,7 +65,7 @@ def test_read_only(tmp_path):
     assert scan["registeredTargets"] == ["motor1"]
     assert not call(tools, "targets")["targets"][0]["allowConfigure"]
     with pytest.raises(PermissionError):
-        call(tools, "write", target="motor1", item="LED", value=1, **LIVE)
+        call(tools, "write", targets=["motor1"], items={"LED": 1}, **LIVE)
     with pytest.raises(ValueError):
         call(tools, "read", targets=["motor1"], ids=[2], address=1, length=2, **LIVE)
     assert call(tools, "read", targets=["motor1"], items=["LED"], **LIVE)["outcome"] == "read"
@@ -87,24 +87,22 @@ def test_session_and_group():
     register(tools)
     r = call(tools, "read", targets=["motor1", "motor2"], items=["LED"], **LIVE)
     assert r["outcome"] == "read" and r["instruction"] == "syncRead"
-    args = dict(
-        targets=[dict(target="motor1", value=1), dict(target="motor2", value=0)], item="LED"
-    )
-    assert call(tools, "write_many", **args)["instruction"] == "syncWrite"
+    args = dict(targets=["motor1", "motor2"], items={"LED": [1, 0]})
+    assert call(tools, "write", **args)["instruction"] == "syncWrite"
     d.write_group = lambda request: dict(outcome="uncertain", transmission=dict(attempted=True))
-    assert call(tools, "write_many", **args, **LIVE)["outcome"] == "uncertain"
+    assert call(tools, "write", **args, **LIVE)["outcome"] == "uncertain"
     assert all(t["status"] == "reconciliation-required" for t in tools.session.details())
 
 
 def test_swap_and_occupied():
     tools, d = setup()
     register(tools)
-    args = dict(targetA="motor1", targetB="motor2", temporaryId=4)
-    assert call(tools, "swap_ids", **args)["stages"] == [[1, 4], [2, 1], [4, 2]]
-    assert call(tools, "swap_ids", **args, **LIVE)["outcome"] == "verified"
+    args = dict(swapIds=dict(targets=["motor1", "motor2"], temporaryId=4))
+    assert call(tools, "write", **args)["stages"] == [[1, 4], [2, 1], [4, 2]]
+    assert call(tools, "write", **args, **LIVE)["outcome"] == "verified"
     assert tools.session.target("motor1")["id"] == 2 and len(d.writes) == 3
     d.memory[4] = d.memory[1].copy()
-    assert call(tools, "swap_ids", **args, **LIVE)["outcome"] == "not_written"
+    assert call(tools, "write", **args, **LIVE)["outcome"] == "not_written"
     assert len(d.writes) == 3
 
 
@@ -113,7 +111,7 @@ def test_write_failure(scenario):
     tools, d = setup()
     register(tools)
     setattr(d, scenario, True)
-    args = dict(item="LED", target="motor1", value=1, **LIVE)
+    args = dict(targets=["motor1"], items={"LED": 1}, **LIVE)
     if scenario == "shadow":
         tools.session.targets["motor2"]["secondaryId"] = 1
         with pytest.raises(ValueError, match="secondary"):
@@ -121,7 +119,7 @@ def test_write_failure(scenario):
         assert not d.writes
         return
     if scenario == "occupied":
-        args.update(item="ID", value=2)
+        args.update(items={"ID": 2})
     r = call(tools, "write", **args)
     if scenario == "occupied":
         assert r["outcome"] == "not_written" and not d.writes
@@ -245,7 +243,7 @@ def test_interruption_after_transmission_blocks_next_write(cancel):
         assert finish.wait(4)
 
     d.write = hold_after_send
-    args = dict(item="LED", target="motor1", value=1, **LIVE)
+    args = dict(targets=["motor1"], items={"LED": 1}, **LIVE)
 
     async def run():
         task = asyncio.create_task(
@@ -284,7 +282,7 @@ def test_tool_to_sdk_packets(monkeypatch, cid, protocol):
     tools = Tools({}, lease=MockLease)
     register(tools, ids=[1], protocols=[protocol])
     response = asyncio.run(
-        invoke(tools.call, "dynamixel_write", dict(item="LED", target="motor1", value=1, **LIVE))
+        invoke(tools.call, "dynamixel_write", dict(targets=["motor1"], items={"LED": 1}, **LIVE))
     )
     assert response.structured_content["outcome"] == "verified", response
     assert f["get"]("LED") == 1
@@ -367,7 +365,7 @@ def test_no_write_after_final_validation_timeout(monkeypatch, item, value):
             validate(connection, request)
 
     monkeypatch.setattr(sdk, "validate_write", fail_read)
-    r = call(tools, "write", target="motor1", item=item, value=value, **LIVE)
+    r = call(tools, "write", targets=["motor1"], items={item: value}, **LIVE)
     assert not any(frame[7] == 3 for frame in f["state"]["frames"])
     assert r["outcome"] == "not_written" and "pre-send" in r["error"]
     assert "ackError" not in r and r["location"]["id"] == 1
@@ -382,7 +380,7 @@ def test_observed_secondary_listener_blocks_ram_write(targets):
     assert call(tools, "read", items=[key], targets=targets, **LIVE)["outcome"] == "read"
     assert tools.session.describe("motor1")["knownSecondaryListeners"] == ["motor2"]
     with pytest.raises(ValueError, match="secondary"):
-        call(tools, "write", item="LED", target="motor1", value=1, **LIVE)
+        call(tools, "write", targets=["motor1"], items={"LED": 1}, **LIVE)
     assert not d.writes
     d.set(key, 255, 2)
     call(tools, "read", items=[key], targets=targets, **LIVE)
@@ -395,7 +393,7 @@ def test_secondary_changed_between_read_and_write():
     key = "Secondary(Shadow) ID"
     call(tools, "read", targets=["motor2"], items=[key], **LIVE)
     d.set(key, 1, 2)
-    r = call(tools, "write", item="LED", target="motor1", value=1, **LIVE)
+    r = call(tools, "write", targets=["motor1"], items={"LED": 1}, **LIVE)
     assert r["outcome"] == "not_written" and "secondary" in r["error"]
     assert not d.writes
 
@@ -413,10 +411,10 @@ def test_alias_selection_and_reconciliation(tmp_path):
     assert len(tools.session.targets) == 2
     d.disconnect = True
     assert (
-        call(tools, "write", target="motor1", item="LED", value=1, **LIVE)["outcome"] == "uncertain"
+        call(tools, "write", targets=["motor1"], items={"LED": 1}, **LIVE)["outcome"] == "uncertain"
     )
     with pytest.raises(ValueError, match="reconciliation"):
-        call(tools, "write", target="motor2", item="LED", value=1, **LIVE)
+        call(tools, "write", targets=["motor2"], items={"LED": 1}, **LIVE)
     assert len(d.writes) == 1
 
 
@@ -427,11 +425,11 @@ def test_implicit_protocol_preserves_other_targets(tmp_path):
     path.write_text(json.dumps({"targets": {"motor1": t, "motor2": dict(t, id=2)}}))
     tools = Tools({"CYCLO_PRODUCTS_CONFIG": str(path)}, connect=d.connect, lease=MockLease)
     assert (
-        call(tools, "write", target="motor1", item="LED", value=1, **LIVE)["outcome"] == "verified"
+        call(tools, "write", targets=["motor1"], items={"LED": 1}, **LIVE)["outcome"] == "verified"
     )
     assert tools.session.target("motor2")["status"] == "ready"
     assert (
-        call(tools, "write", target="motor1", item="ID", value=3, **LIVE)["outcome"] == "verified"
+        call(tools, "write", targets=["motor1"], items={"ID": 3}, **LIVE)["outcome"] == "verified"
     )
     with pytest.raises(ValueError, match="reconciliation"):
         tools.session.target("motor2")
@@ -452,7 +450,7 @@ def test_real_sdk_recovers_lost_ack_only_after_write(monkeypatch):
     monkeypatch.setattr(api, "PortHandler", LostAck)
     tools = Tools({}, lease=MockLease)
     register(tools, ids=[1])
-    r = call(tools, "write", target="motor1", item="LED", value=1, **LIVE)
+    r = call(tools, "write", targets=["motor1"], items={"LED": 1}, **LIVE)
     assert r["outcome"] == "verified" and r["ackError"] and r["observed"] == 1
     assert sum(frame[7] == 3 for frame in f["state"]["frames"]) == 1
 
@@ -462,7 +460,7 @@ def test_group_write_detects_existing_secondary_listener():
     register(tools, ids=[1, 2, 3])
     d.set("Secondary(Shadow) ID", 2, 3)
     d.write_group = lambda _: pytest.fail("unexpected group packet")
-    targets = [{"target": name, "value": 1} for name in ("motor1", "motor2")]
-    r = call(tools, "write_many", targets=targets, item="LED", **LIVE)
+    targets = ["motor1", "motor2"]
+    r = call(tools, "write", targets=targets, items={"LED": 1}, **LIVE)
     assert r["outcome"] == "not_written" and "secondary" in r["error"]
     assert tools.session.describe("motor2")["knownSecondaryListeners"] == ["motor3"]

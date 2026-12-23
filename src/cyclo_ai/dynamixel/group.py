@@ -61,7 +61,7 @@ def plan(reg, targets, key, values):
     ), [b for b, i, p in entries]
 
 
-def write_many(link, baud, protocol, preview, entries):
+def write_many(link, baud, protocol, preview, entries, connection=None):
     r = dict(
         preview,
         outcome="not_written",
@@ -70,7 +70,7 @@ def write_many(link, baud, protocol, preview, entries):
     )
     attempted = False
     try:
-        c = link.open(baud, protocol)
+        c = connection if connection is not None else link.open(baud, protocol)
         if link.before_write:
             link.before_write(c)
         checkpoint()
@@ -80,4 +80,4 @@ def write_many(link, baud, protocol, preview, entries):
         checkpoint()
     except Exception as exc:
         r.update(outcome="uncertain" if attempted else "not_written", error=str(exc))
-    return link.finish(r, attempted)
+    return r if connection is not None else link.finish(r, attempted)

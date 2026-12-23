@@ -173,7 +173,7 @@ def test_waiting_write_rechecks_target_before_opening_bus(monkeypatch, change):
         assert owner.release()
 
     monkeypatch.setattr(bus, "sleep", change_and_release)
-    args = {"target": "motor", "item": "LED", "value": 1, "dryRun": False, "confirmed": True}
+    args = {"targets": ["motor"], "items": {"LED": 1}, "dryRun": False, "confirmed": True}
     try:
         with pytest.raises((ValueError, PermissionError), match="changed"):
             tools.call("dynamixel_write", args)

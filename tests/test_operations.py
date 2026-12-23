@@ -86,7 +86,7 @@ def test_custom(tmp_path):
     tools.connect = d.connect
     assert len(register(tools, bauds=[6000000])) == 2
     assert len(tools.reg.items["custom/synthetic"]) == 8
-    args = dict(target="motor1", item="Homing Offset", value=-433, **LIVE)
+    args = dict(targets=["motor1"], items={"Homing Offset": -433}, **LIVE)
     assert call(tools, "write", **args)["observed"] == -433
     result = call(tools, "read", targets=["motor1", "motor2"], items=["Homing Offset"], **LIVE)
     assert result["devices"][0]["items"]["Homing Offset"]["value"] == -433
@@ -94,7 +94,7 @@ def test_custom(tmp_path):
     assert call(tools, "write", **args)["outcome"] == "not_written"
     d.set("Torque Enable", 0)
     assert (
-        call(tools, "swap_ids", targetA="motor1", targetB="motor2", temporaryId=3, **LIVE)[
+        call(tools, "write", swapIds=dict(targets=["motor1", "motor2"], temporaryId=3), **LIVE)[
             "outcome"
         ]
         == "verified"

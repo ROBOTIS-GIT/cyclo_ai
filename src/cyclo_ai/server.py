@@ -44,6 +44,10 @@ async def invoke(dispatch, name, args, timeout=None):
         )
         failed = (
             value.get("outcome") in ("failed", "uncertain", "not_written")
+            or (
+                name == "dynamixel_write"
+                and (value.get("outcome") == "partial" or value.get("complete") is False)
+            )
             or value.get("closureConfirmed") is False
             or value.get("busReservationReleased") is False
         )
@@ -58,11 +62,7 @@ async def invoke(dispatch, name, args, timeout=None):
             errorCode="TIMEOUT" if expired else code,
             requiresReidentification=expired or getattr(exc, "requires_reidentification", False),
         )
-        if (
-            expired
-            and name in {"dynamixel_write", "dynamixel_write_many", "dynamixel_swap_ids"}
-            and not args["dryRun"]
-        ):
+        if expired and name == "dynamixel_write" and not args["dryRun"]:
             value.update(outcome="uncertain", closureConfirmed=False, busReservationReleased=False)
         failed = True
     finally:

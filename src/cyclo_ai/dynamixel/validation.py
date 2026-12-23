@@ -115,13 +115,17 @@ def validate_write(connection, r):
     return validate_table_write(connection, r, m, {**b, "tableItem": row["key"]})
 
 
+PROFILE_ITEMS = ("Profile Acceleration", "Profile Velocity")
+
+
 def require_group_item(item):
     if (
         not item
         or item["memory"] != "RAM"
         or item["write"].get("kind") != "direct"
         or item["readStatus"] != "resolved-raw"
-        or re.search(r"^(Profile |.*Limit$|.*Mode.*|Lock$|.*Watchdog$|Secondary)", item["name"])
+        or (item["name"].startswith("Profile ") and item["name"] not in PROFILE_ITEMS)
+        or re.search(r"^(.*Limit$|.*Mode.*|Lock$|.*Watchdog$|Secondary)", item["name"])
     ):
         raise ValueError(
             "Group writes require a direct readable RAM item without configuration side effects"

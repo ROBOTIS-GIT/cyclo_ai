@@ -13,6 +13,8 @@ SCHEMAS = {t.name: Draft202012Validator(t.input_schema) for t in TOOLS.tools}
 
 def normalize(schema, value):
     if isinstance(value, dict):
+        if isinstance(schema.get("additionalProperties"), dict):
+            return {k: normalize(schema["additionalProperties"], v) for k, v in value.items()}
         properties = schema.get("properties", {})
         return {
             k: normalize(s, value.get(k, s.get("default")))
@@ -20,7 +22,7 @@ def normalize(schema, value):
             if k in value or "default" in s
         }
     if isinstance(value, list):
-        return [normalize(schema["items"], v) for v in value]
+        return [normalize(schema.get("items", {}), v) for v in value]
     if type(value) is float and value.is_integer():
         return int(value)
     return value
@@ -77,6 +79,13 @@ def validation_message(error):
 
 
 def input_error(name, error):
+    if name == "dynamixel_write":
+        if error.validator == "oneOf":
+            if error.path and error.path[0] == "items":
+                return "Each item requires a raw integer or an ordered array of raw integers."
+            return "Choose items with targets, ids or all=true, or swapIds with two targets or ids."
+        if error.validator == "not":
+            return "Use connection options only with ids or all=true. Choose either port or bus."
     if name == "dynamixel_read":
         messages = {
             "oneOf": "Supply items or both address and length. Only raw reads accept synchronized.",

@@ -577,17 +577,20 @@
   [
     "dynamixel_write",
     {
-      "target": "motor1",
-      "item": "LED",
       "dryRun": true,
       "confirmed": true,
-      "value": 1
+      "targets": [
+        "motor1"
+      ],
+      "items": {
+        "LED": 1
+      }
     },
     {
       "content": [
         {
           "type": "text",
-          "text": "{\"executed\":false,\"item\":{\"name\":\"LED\",\"address\":65,\"width\":1,\"access\":\"RW\",\"memory\":\"RAM\",\"sourceLine\":137,\"rawCells\":{\"address\":\"65\",\"size(byte)\":\"1\",\"dataname\":\"LED\",\"access\":\"RW\",\"initialvalue\":\"0\",\"range\":\"0 ~ 1\",\"unit\":\"-\"},\"key\":\"LED@65\",\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137},\"readStatus\":\"resolved-raw\",\"encoding\":\"unsigned\",\"range\":[0,1],\"enums\":null,\"scale\":null,\"unit\":\"-\",\"write\":{\"status\":\"resolved\",\"kind\":\"direct\",\"encoding\":\"unsigned\",\"bounds\":[0,1],\"requiresTorqueOff\":false,\"requiresLockZero\":false,\"sources\":[{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"line\":287,\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\"},{\"path\":\"docusaurus/docs/dxl/_partials/x/control_table_led.mdx\",\"line\":1,\"blobSha\":\"5935bdd9e5c7f30787cb2b08a9f12f3eb4a9001a\",\"props\":{}},{\"path\":\"docusaurus/docs/dxl/_partials/x/control_table.mdx\",\"line\":1,\"blobSha\":\"0d1544b6b616b7622824aba8d207c0114d094139\"}],\"warnings\":[],\"rangeExpressions\":{\"lower\":{\"constant\":0},\"upper\":{\"constant\":1}}}},\"requested\":1,\"pending\":[\"live identity\",\"documented item preconditions\",\"readback\"],\"warning\":\"Preview performs no device I/O and is not an observed state or permission to change other items\"}"
+          "text": "{\"executed\":false,\"item\":{\"name\":\"LED\",\"address\":65,\"width\":1,\"access\":\"RW\",\"memory\":\"RAM\",\"sourceLine\":137,\"rawCells\":{\"address\":\"65\",\"size(byte)\":\"1\",\"dataname\":\"LED\",\"access\":\"RW\",\"initialvalue\":\"0\",\"range\":\"0 ~ 1\",\"unit\":\"-\"},\"key\":\"LED@65\",\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137},\"readStatus\":\"resolved-raw\",\"encoding\":\"unsigned\",\"range\":[0,1],\"enums\":null,\"scale\":null,\"unit\":\"-\",\"write\":{\"status\":\"resolved\",\"kind\":\"direct\",\"encoding\":\"unsigned\",\"bounds\":[0,1],\"requiresTorqueOff\":false,\"requiresLockZero\":false,\"sources\":[{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"line\":287,\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\"},{\"path\":\"docusaurus/docs/dxl/_partials/x/control_table_led.mdx\",\"line\":1,\"blobSha\":\"5935bdd9e5c7f30787cb2b08a9f12f3eb4a9001a\",\"props\":{}},{\"path\":\"docusaurus/docs/dxl/_partials/x/control_table.mdx\",\"line\":1,\"blobSha\":\"0d1544b6b616b7622824aba8d207c0114d094139\"}],\"warnings\":[],\"rangeExpressions\":{\"lower\":{\"constant\":0},\"upper\":{\"constant\":1}}}},\"requested\":1,\"pending\":[\"live identity\",\"documented item preconditions\",\"readback\"],\"warning\":\"Preview performs no device I/O and is not an observed state or permission to change other items\",\"targets\":[\"motor1\"]}"
         }
       ],
       "structuredContent": {
@@ -668,7 +671,10 @@
           "documented item preconditions",
           "readback"
         ],
-        "warning": "Preview performs no device I/O and is not an observed state or permission to change other items"
+        "warning": "Preview performs no device I/O and is not an observed state or permission to change other items",
+        "targets": [
+          "motor1"
+        ]
       },
       "isError": false
     }
@@ -676,17 +682,20 @@
   [
     "dynamixel_write",
     {
-      "target": "motor1",
-      "item": "LED",
       "dryRun": false,
       "confirmed": true,
-      "value": 1
+      "targets": [
+        "motor1"
+      ],
+      "items": {
+        "LED": 1
+      }
     },
     {
       "content": [
         {
           "type": "text",
-          "text": "{\"outcome\":\"verified\",\"item\":\"LED@65\",\"requested\":1,\"location\":{\"id\":1,\"baud\":57600,\"protocol\":2},\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137},\"warnings\":[],\"identityVerifiedBefore\":true,\"effectItem\":\"LED\",\"before\":0,\"preconditions\":{},\"observed\":1,\"meaning\":\"Register state/equivalent documented representation verified; not physical behavior or trajectory completion\",\"closureConfirmed\":true,\"busReservationReleased\":true,\"sessionTarget\":{\"name\":\"motor1\",\"port\":\"/MOCK-ONLY\",\"canonicalPort\":\"/MOCK-ONLY\",\"model\":1200,\"firmware\":52,\"protocol\":2,\"id\":1,\"baud\":57600,\"catalogId\":\"x_series/xl_series/xl330-m288\",\"status\":\"ready\",\"peerIds\":[],\"revision\":1,\"isolatedBus\":false,\"addressingVerified\":true,\"allowScan\":true,\"allowConfigure\":true,\"knownSecondaryListeners\":[],\"persistence\":\"session only; operator config file is unchanged\"}}"
+          "text": "{\"outcome\":\"verified\",\"item\":\"LED@65\",\"requested\":1,\"location\":{\"id\":1,\"baud\":57600,\"protocol\":2},\"source\":{\"path\":\"docusaurus/docs/dxl/model_reference/x_series/xl_series/xl330-m288.mdx\",\"blobSha\":\"651310e00f09478bd51d67751d45ebe826b3ed90\",\"line\":137},\"warnings\":[],\"identityVerifiedBefore\":true,\"effectItem\":\"LED\",\"before\":0,\"preconditions\":{},\"observed\":1,\"meaning\":\"Register state/equivalent documented representation verified; not physical behavior or trajectory completion\",\"closureConfirmed\":true,\"devices\":[{\"target\":\"motor1\",\"id\":1,\"port\":\"/MOCK-ONLY\",\"baud\":57600,\"protocol\":2,\"model\":\"XL330-M288-T\",\"items\":{\"LED\":{\"requested\":1,\"written\":1,\"observed\":1}}}],\"complete\":true,\"busReservationReleased\":true,\"sessionTarget\":{\"name\":\"motor1\",\"port\":\"/MOCK-ONLY\",\"canonicalPort\":\"/MOCK-ONLY\",\"model\":1200,\"firmware\":52,\"protocol\":2,\"id\":1,\"baud\":57600,\"catalogId\":\"x_series/xl_series/xl330-m288\",\"status\":\"ready\",\"peerIds\":[],\"revision\":1,\"isolatedBus\":false,\"addressingVerified\":true,\"allowScan\":true,\"allowConfigure\":true,\"knownSecondaryListeners\":[],\"persistence\":\"session only; operator config file is unchanged\"}}"
         }
       ],
       "structuredContent": {
@@ -711,6 +720,24 @@
         "observed": 1,
         "meaning": "Register state/equivalent documented representation verified; not physical behavior or trajectory completion",
         "closureConfirmed": true,
+        "devices": [
+          {
+            "target": "motor1",
+            "id": 1,
+            "port": "/MOCK-ONLY",
+            "baud": 57600,
+            "protocol": 2,
+            "model": "XL330-M288-T",
+            "items": {
+              "LED": {
+                "requested": 1,
+                "written": 1,
+                "observed": 1
+              }
+            }
+          }
+        ],
+        "complete": true,
         "busReservationReleased": true,
         "sessionTarget": {
           "name": "motor1",
