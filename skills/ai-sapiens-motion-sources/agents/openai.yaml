@@ -1,4 +1,4 @@
 interface:
   display_name: "Ai Sapiens Motion Sources"
-  short_description: "Prepare Kimodo and SOMA source motions"
+  short_description: "Prepare Kimodo, SOMA and UMR motions for K1"
   default_prompt: "Use $ai-sapiens-motion-sources to answer from the official AI Sapiens manual."

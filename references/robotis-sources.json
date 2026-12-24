@@ -1465,20 +1465,22 @@
         "Operation Guide"
       ],
       "coverage": "procedure",
-      "reviewedOn": "2026-10-23",
+      "reviewedOn": "2026-12-24",
       "reference": "skills/ai-sapiens-operation/references/operation.md",
       "lifecycle": "not inferred",
       "execution": "none",
       "lastRetrieval": {
-        "checkedOn": "2026-10-24",
+        "checkedOn": "2026-12-24",
         "status": "retrieved",
-        "detail": "HTTP 200"
+        "detail": "HTTP 200",
+        "bytes": 117206,
+        "sha256": "794db11fbe68ace4c45644ca5612d79b1a8dbc1cab8f47acec88e79bafa1ee5f"
       }
     },
     {
       "id": "k1-rc",
       "title": "AI Sapiens Using the Remote Controller",
-      "url": "https://docs.robotis.com/docs/systems/aisapiens/quick_start_guide/using_remote_controller/",
+      "url": "https://docs.robotis.com/docs/systems/aisapiens/quick_start_guide/operation_guide/#controller-layout",
       "family": "robot-platform",
       "tags": [
         "K1",
@@ -1487,14 +1489,16 @@
         "Using the Remote Controller"
       ],
       "coverage": "procedure",
-      "reviewedOn": "2026-10-23",
+      "reviewedOn": "2026-12-24",
       "reference": "skills/ai-sapiens-operation/references/rc.md",
       "lifecycle": "not inferred",
       "execution": "none",
       "lastRetrieval": {
-        "checkedOn": "2026-10-24",
+        "checkedOn": "2026-12-24",
         "status": "retrieved",
-        "detail": "HTTP 200"
+        "detail": "HTTP 200",
+        "bytes": 117206,
+        "sha256": "794db11fbe68ace4c45644ca5612d79b1a8dbc1cab8f47acec88e79bafa1ee5f"
       }
     },
     {
@@ -1896,27 +1900,6 @@
       "reviewedOn": "2026-10-23",
       "reference": "skills/ai-sapiens-video-mimic/references/motion.md",
       "lifecycle": "not inferred",
-      "execution": "none",
-      "lastRetrieval": {
-        "checkedOn": "2026-10-24",
-        "status": "retrieved",
-        "detail": "HTTP 200"
-      }
-    },
-    {
-      "id": "nav-ef6946679235",
-      "title": "GMR",
-      "url": "https://docs.robotis.com/docs/systems/aisapiens/motion_generation_retargeting/gmr",
-      "family": "robot-platform",
-      "tags": [
-        "systems",
-        "GMR",
-        "systems/aisapiens/motion_generation_retargeting/gmr"
-      ],
-      "coverage": "discovered-only",
-      "reviewedOn": null,
-      "discoveredOn": "2026-10-24",
-      "lifecycle": "unknown; catalog inclusion does not prove current availability",
       "execution": "none",
       "lastRetrieval": {
         "checkedOn": "2026-10-24",
@@ -5926,25 +5909,27 @@
       }
     },
     {
-      "id": "k1-gmr",
-      "title": "AI Sapiens GMR",
-      "url": "https://docs.robotis.com/docs/systems/aisapiens/motion_generation_retargeting/gmr/",
+      "id": "k1-umr",
+      "title": "AI Sapiens UMR",
+      "url": "https://docs.robotis.com/docs/systems/aisapiens/motion_generation_retargeting/umr/",
       "family": "robot-platform",
       "tags": [
         "K1",
         "AI Sapiens",
-        "gmr",
-        "GMR"
+        "UMR",
+        "Unified Motion Retargeting"
       ],
-      "coverage": "unsupported",
-      "reviewedOn": "2026-10-23",
-      "reference": "references/sources.md",
+      "coverage": "guidance",
+      "reviewedOn": "2026-12-24",
+      "reference": "skills/ai-sapiens-motion-sources/SKILL.md",
       "lifecycle": "not inferred",
       "execution": "none",
       "lastRetrieval": {
-        "checkedOn": "2026-10-24",
+        "checkedOn": "2026-12-24",
         "status": "retrieved",
-        "detail": "HTTP 200"
+        "detail": "HTTP 200",
+        "bytes": 116031,
+        "sha256": "2325fa279fc075d79379f4449b0768044f92b1d96acede2aca96b8daa635a021"
       }
     },
     {
@@ -6221,6 +6206,56 @@
         "checkedOn": "2026-12-22",
         "status": "retrieved",
         "detail": "HTTP 200"
+      }
+    },
+    {
+      "id": "k1-lab-supermimic",
+      "title": "AI Sapiens Lab SuperMimic and BlinkMimic",
+      "url": "https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_lab/supermimic/",
+      "family": "robot-platform",
+      "tags": [
+        "K1",
+        "AI Sapiens",
+        "Cyclo Lab",
+        "SuperMimic",
+        "BlinkMimic"
+      ],
+      "coverage": "guidance",
+      "reviewedOn": "2026-12-24",
+      "reference": "skills/ai-sapiens-walking/references/training.md",
+      "lifecycle": "not inferred",
+      "execution": "none",
+      "lastRetrieval": {
+        "checkedOn": "2026-12-24",
+        "status": "retrieved",
+        "detail": "HTTP 200",
+        "bytes": 114413,
+        "sha256": "cff6b25f8de1bcd01bbefd0cc74f909f7621d2173fd3c2d70b18220680cd4293"
+      }
+    },
+    {
+      "id": "k1-mjlab-supermimic",
+      "title": "AI Sapiens MJLab SuperMimic and BlinkMimic",
+      "url": "https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_mjlab/supermimic/",
+      "family": "robot-platform",
+      "tags": [
+        "K1",
+        "AI Sapiens",
+        "Cyclo MJLab",
+        "SuperMimic",
+        "BlinkMimic"
+      ],
+      "coverage": "guidance",
+      "reviewedOn": "2026-12-24",
+      "reference": "skills/ai-sapiens-walking/references/training.md",
+      "lifecycle": "not inferred",
+      "execution": "none",
+      "lastRetrieval": {
+        "checkedOn": "2026-12-24",
+        "status": "retrieved",
+        "detail": "HTTP 200",
+        "bytes": 103061,
+        "sha256": "2cdb702c6b4e66e8e9a080d4960ba924cf65b0e573a8ada778f4a2c895449db4"
       }
     }
   ]

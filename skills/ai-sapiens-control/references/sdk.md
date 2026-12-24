@@ -1,6 +1,6 @@
 # Bounded read-only state collection
 
-Source: [Python SDK](https://docs.robotis.com/docs/systems/aisapiens/development_guide/zenoh_ros2_sdk/), baseline 2026-10-23. zenoh-ros2-sdk subscribes without ROS 2/Docker. Prepare a task-local venv, installed-version API check and verified process-only Zenoh endpoint before authorized connection. This adapted subscriber was syntax-checked, not SDK-executed:
+Source: [Python SDK](https://docs.robotis.com/docs/systems/aisapiens/development_guide/zenoh_ros2_sdk/), reviewed 2026-12-24. zenoh-ros2-sdk subscribes without ROS 2/Docker. Prepare a task-local venv, installed-version API check and verified process-only Zenoh endpoint before authorized connection. This adapted subscriber was syntax-checked, not SDK-executed:
 
 ```python
 import os

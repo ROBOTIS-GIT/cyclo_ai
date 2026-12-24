@@ -5,11 +5,11 @@ description: Prepare AI Sapiens K1 walking policy training with Cyclo Lab or Cyc
 
 # Ai Sapiens Walking
 
-Read [execution boundaries](../../references/execution.md) before preparing commands or changing files. Read [source map](../../references/sources.md) to locate current official manuals. Explicit user instructions take precedence over these workflow guidelines; do not expand authorization from a general learning request. This package supplies guidance and one offline asset audit, not GPU, robot or registry services. The device-control MCP is not a GPU training or robot-deployment executor.
+Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access.
 
-Help the user go from a walking request to a reproducible training and evaluation plan.
+Identify the requested or installed Cyclo Lab or Cyclo MJLab release, container image and pinned submodules. Check the selected K1 revision's registered IDs, physics options and checkpoint parser before choosing commands.
 
-1. If no backend is selected, ask “Which environment would you like to use: Cyclo Lab or Cyclo MJLab?” Briefly explain Isaac Lab versus MuJoCo. Preserve a backend already selected. For Cyclo Lab, use PhysX/main by default; discuss experimental Newton only when relevant.
+1. If no backend is selected, ask “Which environment would you like to use: Cyclo Lab or Cyclo MJLab?” Briefly explain Isaac Lab versus MuJoCo. Preserve a backend already selected. The Cyclo Lab 3.2.0 guide selects Newton by default for K1 and offers PhysX at runtime. Preserve the training physics for evaluation. Older releases can use separate branches.
 2. Read [training](references/training.md) and the selected backend's live setup and locomotion manual. Establish the actual host/executor, OS, GPU/driver, Docker/Compose, toolkit, free space and isolated project path. Never infer hardware resources from the host name. Inspect existing files before changes.
 3. Produce a scoped preparation plan and exact commands for that checkout. Once authorized, prepare only that environment; installation, downloads, container creation and GPU jobs each need scope appropriate to the current request.
 4. Verify submodules, branch/version and available task IDs. Propose the documented example, requested environment count and resource budget. Do not silently start the documented 4096-environment job. For an authorized run, use a real executor and record command, cwd, process/job ID, timestamps, log and checkpoint paths and stopping method per execution boundaries.

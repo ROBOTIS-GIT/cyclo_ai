@@ -1,61 +1,61 @@
 # Backend preparation and training
 
-Read the selected setup and locomotion pages in [source map](../../../references/sources.md). The following are command examples, not executed jobs. Resolve every placeholder and check the checkout's CLI help before use. Commands run inside the indicated container unless labeled host.
+Use the [version check](../../../references/source-resolution.md) first. The Rev. 3 examples below follow the manuals checked on 2026-12-24. Verify the target release, registered task, checkpoint parser and image before adapting them.
 
-| Backend | Checkout / runtime | Container cwd |
+| Guide | Documented environment | Development snapshot |
 |---|---|---|
-| Cyclo Lab PhysX | main; Isaac Sim 5.1.0 / Isaac Lab 2.3.0 | /workspace/cyclo_lab |
-| Cyclo Lab Newton | k1/isaacsim-6-newton; Sim 6.0.1 / Lab 3.0.0-beta2; experimental K1 only | /workspace/cyclo_lab |
-| Cyclo MJLab | Python 3.11, MJLab 1.2.0, MuJoCo/Warp 3.5.0, Warp 1.12.0 | /workspace/cyclo_mjlab |
+| [Cyclo Lab](https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_lab/) | Cyclo Lab 3.2.0, Isaac Sim 6.2.0, Isaac Lab 3.0.0. K1 defaults to Newton. | [extension.toml](https://github.com/ROBOTIS-GIT/cyclo_lab/blob/b625dffa0b1ba7969c1b2f15dabb1541abe9bc03/source/cyclo_lab/config/extension.toml#L1-L5) identifies Cyclo Lab 3.3.0. Check the Isaac Lab submodule and base image. |
+| [Cyclo MJLab](https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_mjlab/) | Cyclo MJLab 1.1.x, Python 3.12 and MJLab 1.6.1. | [pyproject.toml](https://github.com/ROBOTIS-GIT/cyclo_mjlab/blob/6b4767a1dfe4e1bd48a4b453b2efdb8403f5aaac/pyproject.toml#L6-L16) identifies Cyclo MJLab 1.2.0 and pins MJLab 1.6.1, MuJoCo and mujoco-warp 3.11.0, and warp-lang 1.14.0. |
 
-On the real host, inspect OS, GPU/driver (`nvidia-smi` when installed), Docker/Compose (`docker version`, `docker compose version`), toolkit, storage and mounts. These inspection commands are host checks, not ROBOTIS wrappers. Missing tools are prerequisites, not permission to install system packages. Review current Isaac Sim GPU requirements for Cyclo Lab. Do not assume a GPU is provisioned by this plugin.
+For older installations, check whether the release selects physics by branch, such as `k1/isaacsim-6-newton`. Use its actual task IDs and flags. For example, a Rev. 1 Lab checkout may register `Cyclo-Velocity-Flat-K1-Rev1-Play-v0` separately. Never derive an ID by changing the revision or inserting `-Play`.
 
-Host setup examples in a new authorized project folder:
+## Host setup
 
-```bash
-# Choose exactly one checkout; never switch an unrelated existing checkout.
-git clone --branch main --recurse-submodules https://github.com/ROBOTIS-GIT/cyclo_lab.git
-# Alternative experimental checkout, only when selected:
-git clone --branch k1/isaacsim-6-newton --recurse-submodules https://github.com/ROBOTIS-GIT/cyclo_lab.git cyclo_lab-newton
-# Or choose MJLab:
-git clone --recurse-submodules https://github.com/ROBOTIS-GIT/cyclo_mjlab.git
-```
+Check OS, GPU and driver (`nvidia-smi` if installed), Docker and Compose versions, NVIDIA Container Toolkit, storage, mounts and Git LFS. Review the GPU requirements for the selected image. Missing tools do not authorize system changes.
 
-From the chosen repo root, after reviewing container configuration and authorization:
+For a new authorized checkout, resolve the selected branch or tag to a full commit. Replace VERIFIED_REF with that branch or tag and NEW_DIRECTORY with an unused path. Check Git LFS and the download budget first. Choose one repository.
 
 ```bash
-git submodule status --recursive
-./docker/container.sh start
-./docker/container.sh enter
+git clone --branch VERIFIED_REF https://github.com/ROBOTIS-GIT/cyclo_lab.git NEW_DIRECTORY
+# Or use this command instead
+# git clone --branch VERIFIED_REF https://github.com/ROBOTIS-GIT/cyclo_mjlab.git NEW_DIRECTORY
+cd NEW_DIRECTORY
+git rev-parse HEAD
 ```
 
-Both start scripts can build/download and initialize submodules. Do not execute these during package validation. Keep experimental and default checkouts and container names separate. Check the current branch and actual versions inside the container before training.
+Stop if HEAD differs from the resolved commit. Review submodule URLs and pins before fetching dependencies. The [Lab setup](https://github.com/ROBOTIS-GIT/cyclo_lab/blob/b625dffa0b1ba7969c1b2f15dabb1541abe9bc03/README.md#L30-L37) initializes only direct submodules with `git submodule update --init`. The MJLab guide uses `git submodule update --init --recursive`.
 
-Cyclo Lab PhysX example:
+Review the Dockerfile, Compose mounts, container script and existing container names. Resolve collisions first. Lab can reuse a container from another checkout and MJLab can replace one with the same name. For authorized setup, the Lab guide calls `./docker/container.sh build` first. Both guides then use `./docker/container.sh start` and `./docker/container.sh enter`.
+
+Start can build or download dependencies and initialize submodules. Verify the active image and mounts. Read task registrations as text first. The task-listing scripts run project code, so use them only in an authorized environment. The examples use 4096 environments. Agree on the actual resource budget before starting.
+
+## Velocity training and evaluation
+
+Before playback, record the exact checkpoint and preserve any earlier exports. Both players can overwrite `exported/policy.onnx` and `exported/policy.pt` when evaluating another checkpoint from the same run. Keep a separate copy and hashes for each checkpoint.
+
+[Lab locomotion](https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_lab/locomotion/) uses the same task ID and physics for training and playback. For PhysX, replace both `physics=newton_mjwarp` arguments with `physics=isaacsim_physx`. The visualizer controls rendering.
 
 ```bash
 cd /workspace/cyclo_lab
 python3 scripts/tools/list_envs.py
-python scripts/reinforcement_learning/rsl_rl/train.py --task Cyclo-Velocity-Flat-K1-Rev1-v0 --num_envs 4096 --headless
-python scripts/reinforcement_learning/rsl_rl/play.py --task Cyclo-Velocity-Flat-K1-Rev1-Play-v0 --checkpoint logs/rsl_rl/k1_rev1_velocity/RUN/model_ITERATION.pt --num_envs 16 --headless
+python scripts/reinforcement_learning/rsl_rl/train.py --task Cyclo-Velocity-Flat-K1-Rev3-v0 --num_envs 4096 --headless --visualizer none physics=newton_mjwarp
+python scripts/reinforcement_learning/rsl_rl/play.py --task Cyclo-Velocity-Flat-K1-Rev3-v0 --checkpoint logs/rsl_rl/k1_rev3_velocity/RUN/model_ITERATION.pt --num_envs 16 --headless --visualizer none physics=newton_mjwarp
 ```
 
-For selected Newton use the same task but `--viz none` instead of `--headless`; the Git branch selects physics. Do not mix branch versions or describe a visualization flag as backend selection.
-
-Cyclo MJLab example:
+[MJLab locomotion](https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_mjlab/locomotion/) uses a positional ID. Select a native viewer for desktop playback. For export without playback, the manual shows `--export-only`. The [Cyclo MJLab 1.2.0 player](https://github.com/ROBOTIS-GIT/cyclo_mjlab/blob/6b4767a1dfe4e1bd48a4b453b2efdb8403f5aaac/scripts/reinforcement_learning/play.py#L499-L505) uses [MJLab 1.6.1 parser settings](https://github.com/mujocolab/mjlab/blob/11ffee9816e1d0644e538854bfb8dd8acb82ebba/src/mjlab/__init__.py#L22-L33) that require an explicit Boolean value. For that combination, replace `--viewer native` with `--export-only True`. Automatic viewer selection can start a Viser server. Confirm network scope first.
 
 ```bash
 cd /workspace/cyclo_mjlab
 python scripts/list_envs.py
-python scripts/reinforcement_learning/train.py Cyclo-Velocity-Flat-K1-Rev1-v0 --env.scene.num-envs 4096
-python scripts/reinforcement_learning/play.py Cyclo-Velocity-Flat-K1-Rev1-v0 --checkpoint-file logs/rsl_rl/k1_velocity/RUN/model_ITERATION.pt --num-envs 1 --viewer native
-# For export without viewer, replace --viewer native with --export-only.
+python scripts/reinforcement_learning/train.py Cyclo-Velocity-Flat-K1-Rev3-v0 --env.scene.num-envs 4096
+python scripts/reinforcement_learning/play.py Cyclo-Velocity-Flat-K1-Rev3-v0 --checkpoint-file logs/rsl_rl/k1_rev3_velocity/RUN/model_ITERATION.pt --num-envs 1 --viewer native
 ```
 
-Viser is available via `--viewer viser`; it may open a listening service. Do not expose it or alter firewall/network settings implicitly. Select explicit native or export-only mode when network exposure is outside scope.
+## Motion tracking
 
-The 4096 environments are the documented example, not a promise of available memory or a minimal smoke test. Agree resources before starting; a smaller count is an intentional adaptation that needs verification against the checkout. Collect logs, checkpoint, params/agent.yaml, env.yaml and sim2real.yaml. Evaluate a pinned checkpoint, confirm exported/policy.onnx and policy.pt exist, and preserve their run association. Both policy.onnx and sim2real.yaml must come from that run. No training or evaluation has been executed by this package build.
+- Both [Lab](https://github.com/ROBOTIS-GIT/cyclo_lab/blob/b625dffa0b1ba7969c1b2f15dabb1541abe9bc03/source/cyclo_lab/cyclo_lab/manager_based/mimic/beyondmimic/config/k1_rev3/__init__.py#L21-L39) and [MJLab](https://github.com/ROBOTIS-GIT/cyclo_mjlab/blob/6b4767a1dfe4e1bd48a4b453b2efdb8403f5aaac/source/tasks/beyondmimic/config/k1_rev3/__init__.py#L30-L43) register `Cyclo-BeyondMimic-K1-Rev3-Dance1` and `Cyclo-BeyondMimic-K1-Rev3-Dance2`. Use the same ID for train and play. The guides place Dance1 runs under `logs/rsl_rl/cyclo_beyondmimic_k1_rev3_dance1/`. Check the actual experiment name for each custom task.
+- For world-model training, use the [Lab](https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_lab/supermimic/) or [MJLab](https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_mjlab/supermimic/) guide. Look up `Cyclo-SuperMimic-GenCoord-K1-Rev3-001`, `Cyclo-SuperMimic-MaxCoord-K1-Rev3-001` or `Cyclo-BlinkMimic-K1-Rev3-001` in the selected checkout. Inspect its runner, motion library and checkpoint selector. The guides use positional IDs and `scripts/reinforcement_learning/train.py` for these tasks on both backends.
 
-For Mimic, Cyclo Lab uses `Cyclo-Mimic-K1-Rev1-Dance1` and `Cyclo-Mimic-K1-Rev1-Dance1-Play`; MJLab uses the same `Cyclo-Mimic-K1-Rev1-Dance1` ID for train and play. Choose the custom registered IDs when using user motion. Cyclo Lab's example log root is cyclo_mimic_k1_rev1_dance1; MJLab uses k1_mimic for multiple dance tasks, so verify exact task/run provenance. Verify matching motion CSV in addition to policy/config.
+Replace RUN and ITERATION with a specific checkpoint. Record the command, logs and evaluation results. For velocity and BeyondMimic, verify `params/agent.yaml`, `params/env.yaml`, `params/sim2real.yaml`, `exported/policy.onnx` and `exported/policy.pt`. Keep policy and config from one run, plus matching converted motion references for Mimic. Export alone cannot establish stability.
 
-On failure: preserve outputs; check task registration, GPU/driver/container versions, checkpoint path and memory errors. Do not retry full training to solve a conversion or export error. Success requires observed setup checks, an explicitly tracked job if launched, evaluation evidence and matched artifacts; prepared commands alone are “ready for execution”.
+On failure, preserve outputs and isolate registration, version, memory or checkpoint errors. Correct conversion or export errors at that stage. Do not restart full training to fix them.

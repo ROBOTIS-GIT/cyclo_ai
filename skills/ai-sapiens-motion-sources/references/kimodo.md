@@ -1,6 +1,6 @@
 # Text-to-motion preparation
 
-Source: [Kimodo](https://docs.robotis.com/docs/systems/aisapiens/motion_generation_retargeting/kimodo/), reviewed 2026-10-23. Use the ROBOTIS-GIT/kimodo fork for its BVH fix. Baseline prerequisites: Python 3.10+, PyTorch 2.0+, practical CUDA GPU, existing Hugging Face authorization and gated Meta-Llama-3-8B-Instruct access. Do not create credentials or accept access/license terms for the user.
+Source: [Kimodo](https://docs.robotis.com/docs/systems/aisapiens/motion_generation_retargeting/kimodo/), reviewed 2026-12-24. Check that the installed ROBOTIS-GIT/kimodo fork includes the BVH rotation fix. The tracked branch is `fix/bvh-export-rotation-fidelity`. Baseline prerequisites: Python 3.10+, PyTorch 2.0+, practical CUDA GPU, existing Hugging Face authorization and gated Meta-Llama-3-8B-Instruct access. Do not create credentials or accept access/license terms for the user.
 
 Select the manual's isolated package/source/container install path; review dependency and model downloads first. After an authorized environment is ready, representative CLI syntax is:
 
