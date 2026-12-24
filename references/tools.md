@@ -163,6 +163,6 @@ If you used `dynamixel_table` to check device support, consult the [runtime cont
 
 For a product guide such as the OMY introduction, open the [product skill](skills.md) or use the ROBOTIS expert. For a search that spans manuals, code and prices, combine the relevant workflows and report any source you could not verify.
 
-Use public keywords only. Keep private logs, device profiles and credentials local. The host controls network access. For offline work, use local manuals, checkouts and [bundled source index](robotis-sources.json) and state which revision you read. An index entry can point to a document without containing its text.
+Use public keywords only. Keep private logs, device profiles and credentials local. The host controls network access. For offline Control Table questions, [look up the exact model's bundled rows](dynamixel-evidence.md#offline-control-tables) without calling device tools. For other offline work, use local manuals, checkouts and the [bundled source index](robotis-sources.json) and state which revision you read. An index entry can point to a document without containing its text.
 
 The server no longer reads `CYCLO_SOURCE_CACHE` or `CYCLO_GITHUB_PUBLIC_TOKEN`. Remove these settings from the server environment. Old cache files may contain search terms and remain on disk. `CYCLO_OFFLINE=1` disables device access only.

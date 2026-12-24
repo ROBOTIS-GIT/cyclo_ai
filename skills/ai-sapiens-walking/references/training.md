@@ -1,13 +1,13 @@
 # Backend preparation and training
 
-Use the [version check](../../../references/source-resolution.md) first. The Rev. 3 examples below follow the manuals checked on 2026-12-24. Verify the target release, registered task, checkpoint parser and image before adapting them.
+Use the [version check](../../../references/source-resolution.md) first. The Rev. 3 examples below follow the manuals checked on 2026-12-24. The development column describes the linked commits. Verify the target release, registered task, checkpoint parser and image before adapting the examples.
 
 | Guide | Documented environment | Development snapshot |
 |---|---|---|
-| [Cyclo Lab](https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_lab/) | Cyclo Lab 3.2.0, Isaac Sim 6.2.0, Isaac Lab 3.0.0. K1 defaults to Newton. | [extension.toml](https://github.com/ROBOTIS-GIT/cyclo_lab/blob/b625dffa0b1ba7969c1b2f15dabb1541abe9bc03/source/cyclo_lab/config/extension.toml#L1-L5) identifies Cyclo Lab 3.3.0. Check the Isaac Lab submodule and base image. |
+| [Cyclo Lab](https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_lab/) | Cyclo Lab 3.2.0, Isaac Sim 6.2.0, Isaac Lab 3.0.0. Select Newton (K1 default) or PhysX at runtime. | [extension.toml](https://github.com/ROBOTIS-GIT/cyclo_lab/blob/b625dffa0b1ba7969c1b2f15dabb1541abe9bc03/source/cyclo_lab/config/extension.toml#L1-L5) identifies Cyclo Lab 3.3.0. Check the Isaac Lab submodule and base image. |
 | [Cyclo MJLab](https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_mjlab/) | Cyclo MJLab 1.1.x, Python 3.12 and MJLab 1.6.1. | [pyproject.toml](https://github.com/ROBOTIS-GIT/cyclo_mjlab/blob/6b4767a1dfe4e1bd48a4b453b2efdb8403f5aaac/pyproject.toml#L6-L16) identifies Cyclo MJLab 1.2.0 and pins MJLab 1.6.1, MuJoCo and mujoco-warp 3.11.0, and warp-lang 1.14.0. |
 
-For older installations, check whether the release selects physics by branch, such as `k1/isaacsim-6-newton`. Use its actual task IDs and flags. For example, a Rev. 1 Lab checkout may register `Cyclo-Velocity-Flat-K1-Rev1-Play-v0` separately. Never derive an ID by changing the revision or inserting `-Play`.
+The [October 2026 records](../../../references/compatibility.json) describe older environments, including the separate `k1/isaacsim-6-newton` branch. Use them only when tracing those versions. Check each release's task IDs and flags. For example, a Rev. 1 Lab checkout may register `Cyclo-Velocity-Flat-K1-Rev1-Play-v0` separately. Never derive an ID by changing the revision or inserting `-Play`.
 
 ## Host setup
 

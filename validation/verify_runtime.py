@@ -110,6 +110,29 @@ def verify_inspector(root, cwd, env):
     assert not report["sourceProfile"]["installedBinaryVerified"]
 
 
+def verify_asset_audit(root, cwd, env):
+    skill = root / "skills/ai-sapiens-sim2real/SKILL.md"
+    helper = skill.resolve(strict=True).parent / "scripts/asset_audit.py"
+    run = cwd.resolve() / "training run"
+    (run / "exported").mkdir(parents=True)
+    (run / "params").mkdir()
+    (run / "exported/policy.onnx").write_bytes(b"offline fixture")
+    (run / "params/sim2real.yaml").write_bytes(b"fixture: true\n")
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", str(helper), "--run", str(run), "--kind", "velocity"],
+        cwd=cwd,
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    report = json.loads(result.stdout)
+    assert report["status"] == "layout_checks_passed"
+    assert report["files"]["policy"]["sha256"] == hashlib.sha256(b"offline fixture").hexdigest()
+    assert not report["provenance_authenticity_verified"]
+
+
 def verify(archive, result_dir=None):
     archive = Path(archive).resolve()
     with tempfile.TemporaryDirectory(prefix="cyclo installed cache with spaces ") as tmp:
@@ -147,6 +170,7 @@ def verify(archive, result_dir=None):
             env["PATH"] = str(Path(sys.executable).parent)
         asyncio.run(smoke(root, tmp, env))
         verify_inspector(root, Path(tmp), env)
+        verify_asset_audit(root, Path(tmp), env)
         verify_files(root)
         evidence = dict(
             artifact=archive.name,

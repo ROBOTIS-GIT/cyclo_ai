@@ -2,11 +2,12 @@
 
 import hashlib
 import importlib.util
-from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/ai-sapiens-sim2real/scripts/asset_audit.py"
 spec = importlib.util.spec_from_file_location("audit", SCRIPT)
@@ -30,6 +31,33 @@ class AuditTests(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_documented_commands_resolve_the_installed_helper(self):
+        references = SCRIPT.parents[1] / "references"
+        paths = {
+            "<absolute-skill-dir>": "/plugin with spaces",
+            "<absolute-run-dir>": "/work/run 7",
+            "<absolute-motion-csv>": "/work/motion 7.csv",
+            "<absolute-export-record>": "/work/export 7.json",
+        }
+        launch = ["python3", "-I", "-B", "/plugin with spaces/scripts/asset_audit.py"]
+        common = [*launch, "--run", "/work/run 7", "--kind"]
+        examples = {
+            "deployment.md": [
+                [*common, "velocity"],
+                [*common, "mimic", "--motion", "/work/motion 7.csv"],
+            ],
+            "provenance.md": [[*common, "velocity", "--provenance", "/work/export 7.json"]],
+        }
+        for name, expected in examples.items():
+            lines = (references / name).read_text(encoding="utf-8").splitlines()
+            commands = []
+            for line in lines:
+                if line.startswith("python3 ") and "asset_audit.py" in line:
+                    for placeholder, path in paths.items():
+                        line = line.replace(placeholder, path)
+                    commands.append(shlex.split(line))
+            self.assertCountEqual(commands, expected)
 
     def test_velocity_hash_and_no_write(self):
         before = {str(p): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}

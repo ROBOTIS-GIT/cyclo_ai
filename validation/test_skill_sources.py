@@ -71,6 +71,28 @@ def test_duplicate_source(manifest):
         checker.validate(manifest)
 
 
+@pytest.mark.parametrize(
+    "rules",
+    [
+        [],
+        {},
+        [{"paths": ["README.md"], "skills": ["omx"]}],
+        [{"paths": ["docusaurus/src/../"], "skills": ["omx"]}],
+        [{"paths": ["docusaurus/src/"], "skills": []}],
+        [{"paths": ["docusaurus/src/"], "skills": ["missing"]}],
+        [{"paths": ["docusaurus/src/"], "skills": ["omx"], "typo": True}],
+        [
+            {"paths": ["docusaurus/src/"], "skills": ["omx"]},
+            {"paths": ["docusaurus/src/"], "skills": ["omy"]},
+        ],
+    ],
+)
+def test_invalid_path_skills(manifest, rules):
+    manifest["sources"][0]["pathSkills"] = rules
+    with pytest.raises(ValueError):
+        checker.validate(manifest)
+
+
 def test_missing_skill_stops_live_check_before_fetch(manifest, tmp_path):
     for source in manifest["sources"]:
         if "omx-control" in source["skills"]:
@@ -124,6 +146,114 @@ def test_compare_uses_pinned_commits_and_watched_paths(file, expected):
     assert result["affectedSkills"] == (SOURCE["skills"] if expected == "changed" else [])
 
 
+def changed_files(manifest, repo, *files, branch="main"):
+    source = next(
+        row
+        for row in manifest["sources"]
+        if row["repository"] == f"ROBOTIS-GIT/{repo}" and row["branch"] == branch
+    )
+    fetch = Mock(side_effect=[{"commit": {"sha": HEAD}}, {"status": "ahead", "files": list(files)}])
+    result = checker.check_source(source, fetch)
+    assert fetch.call_count == 2
+    return result
+
+
+@pytest.mark.parametrize(
+    "path, product",
+    [
+        ("docs/systems/aisapiens/development_guide/ssh.mdx", "ai-sapiens"),
+        ("docs/systems/aiworker/quick_start_guide/bringup.mdx", "ai-worker"),
+        ("docs/systems/omy/quick_start_guide/setup_software.mdx", "omy"),
+        ("docs/systems/omx/introduction.mdx", "omx"),
+        ("sidebars/omx.ts", "omx"),
+        ("src/components/OmyNetworkDiagram/index.tsx", "omy"),
+    ],
+)
+def test_product_manual_changes_stay_with_the_product(manifest, path, product):
+    result = changed_files(manifest, "docs", {"filename": f"docusaurus/{path}"})
+    assert result["affectedSkills"] == [s for s in result["skills"] if s.startswith(product)]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "omx-assembly/src/screw-caution.mjs",
+        "omx-assembly/public/models/leader.json",
+        "src/components/OmxAssemblyGuide/index.tsx",
+        "docs/systems/omx/quick_start_guide/assembly_guide.mdx",
+    ],
+)
+def test_omx_assembly_changes(manifest, path):
+    result = changed_files(manifest, "docs", {"filename": f"docusaurus/{path}"})
+    assert result["affectedSkills"] == ["omx", "omx-setup"]
+
+
+def test_rename_and_shared_changes(manifest):
+    old = "docusaurus/docs/systems/omy/introduction.mdx"
+    new = "docusaurus/docs/systems/omx/introduction.mdx"
+    rename = {"filename": new, "previous_filename": old, "status": "renamed"}
+    result = changed_files(manifest, "docs", rename, {"filename": new})
+    assert result["files"] == sorted([old, new])
+    assert result["affectedSkills"] == [s for s in result["skills"] if s.startswith("om")]
+    common = {"filename": "docusaurus/docusaurus.config.ts"}
+    result = changed_files(manifest, "docs", rename, common)
+    assert result["affectedSkills"] == result["skills"]
+    result = changed_files(manifest, "docs", rename, {})
+    assert result["status"] == "unknown"
+    assert result["affectedSkills"] == result["skills"]
+
+
+@pytest.mark.parametrize("repo", ["cyclo_lab", "cyclo_mjlab"])
+@pytest.mark.parametrize("converter", ["csv_to_npz.py", "soma_retargeter_csv_converter.py"])
+def test_motion_converters_include_indirect_consumers(manifest, repo, converter):
+    result = changed_files(manifest, repo, {"filename": f"scripts/tools/motion/{converter}"})
+    assert "ai-sapiens-motion-sources" in result["affectedSkills"]
+    assert "ai-sapiens-video-mimic" in result["affectedSkills"]
+    assert all(skill.startswith("ai-sapiens-") for skill in result["affectedSkills"])
+
+
+@pytest.mark.parametrize(
+    "repo, path",
+    [
+        ("cyclo_lab", "scripts/reinforcement_learning/rsl_rl/play.py"),
+        ("cyclo_lab", "source/cyclo_lab/cyclo_lab/manager_based/mimic/__init__.py"),
+        ("cyclo_mjlab", "scripts/reinforcement_learning/play.py"),
+    ],
+)
+def test_task_and_runner_changes_reach_diagnostics(manifest, repo, path):
+    result = changed_files(manifest, repo, {"filename": path})
+    assert {"ai-sapiens-diagnostics", "ai-sapiens-walking"} <= set(result["affectedSkills"])
+
+
+@pytest.mark.parametrize(
+    "path, prefix",
+    [
+        ("kas/omy.yml", "omy"),
+        ("meta-cyclo-omy/conf/layer.conf", "omy"),
+        ("kas/aisapiens-k1.yml", "ai-sapiens-"),
+    ],
+)
+def test_image_changes_stay_with_the_product(manifest, path, prefix):
+    result = changed_files(manifest, "cyclo_os", {"filename": path})
+    assert result["affectedSkills"] == [s for s in result["skills"] if s.startswith(prefix)]
+    common = changed_files(manifest, "cyclo_os", {"filename": "kas/include/base.yml"})
+    assert common["affectedSkills"] == common["skills"]
+
+
+@pytest.mark.parametrize(
+    "repo, branch, path, prefix",
+    [
+        ("open_manipulator", "main", "open_manipulator_bringup/launch/omx_ai.launch.py", "omx"),
+        ("open_manipulator", "jazzy", "open_manipulator_bringup/launch/omy_ai.launch.py", "omy"),
+        ("robotis_mujoco_menagerie", "main", "robotis_ffw/scene.xml", "ai-worker"),
+        ("mujoco_menagerie", "feature-add-robotis-robots", "robotis_omy/scene.xml", "omy"),
+    ],
+)
+def test_product_launches_and_models(manifest, repo, branch, path, prefix):
+    result = changed_files(manifest, repo, {"filename": path}, branch=branch)
+    assert result["affectedSkills"] == [s for s in result["skills"] if s.startswith(prefix)]
+
+
 @pytest.mark.parametrize(
     "comparison",
     [
@@ -147,7 +277,8 @@ def test_incomplete_comparison_is_unknown(comparison):
 
 @pytest.mark.parametrize("flags, code", [([], 0), (["--fail-on-change"], 1)])
 def test_live_cli_reports_whole_repository_changes(tmp_path, flags, code):
-    def fetch(path):
+    def fetch(path, *, timeout):
+        assert 0 < timeout <= 12
         if "/branches/" in path:
             return {"commit": {"sha": HEAD}}
         return {"status": "ahead", "files": [{"filename": "new/file"}]}
@@ -179,6 +310,79 @@ def test_live_cli_reports_api_failure_without_secrets(tmp_path, capsys, monkeypa
     assert "403" in report["sources"][0]["error"]
 
 
+def test_deadline_stops_before_compare_and_preserves_changes(tmp_path, manifest):
+    output = tmp_path / "report.json"
+    watched = manifest["sources"][0]["watchPaths"][0]
+    filename = watched.lstrip("/") + "guide.md" if watched.endswith("/") else watched
+    elapsed = 0
+    timeouts = []
+
+    def fetch(path, *, timeout):
+        nonlocal elapsed
+        timeouts.append(timeout)
+        elapsed += 7
+        if "/branches/" in path:
+            return {"commit": {"sha": HEAD}}
+        return {"status": "ahead", "files": [{"filename": filename}]}
+
+    with (
+        patch.object(checker, "monotonic", lambda: elapsed),
+        patch.object(checker, "fetch_github", fetch),
+    ):
+        assert (
+            checker.main(
+                ["--live", "--fail-on-change", "--budget-seconds", "21", "--output", str(output)]
+            )
+            == 2
+        )
+    assert timeouts == [12, 12, 7]
+    report = json.loads(output.read_bytes())
+    assert report["counts"] == {"changed": 1, "unknown": len(manifest["sources"]) - 1}
+    assert report["sources"][0]["files"] == [filename]
+    assert report["sources"][1]["headCommit"] == HEAD
+    for item in report["sources"][1:]:
+        assert "budget" in item["error"]
+        assert item["affectedSkills"] == item["skills"]
+
+
+def test_interrupted_check_leaves_complete_snapshot(tmp_path, manifest):
+    output = tmp_path / "report.json"
+    first = manifest["sources"][0]
+    with (
+        patch.object(
+            checker,
+            "fetch_github",
+            side_effect=[{"commit": {"sha": first["baselineCommit"]}}, KeyboardInterrupt()],
+        ),
+        pytest.raises(KeyboardInterrupt),
+    ):
+        checker.main(["--live", "--output", str(output)])
+    report = json.loads(output.read_bytes())
+    assert report["counts"] == {"unchanged": 1, "unknown": len(manifest["sources"]) - 1}
+    assert report["sources"][0]["headCommit"] == first["baselineCommit"]
+    assert all(item["error"] for item in report["sources"][1:])
+    assert list(tmp_path.iterdir()) == [output]
+
+
+def test_failed_report_replacement_preserves_previous_result(tmp_path):
+    output = tmp_path / "report.json"
+    checker.save_report(output, {"completed": 1})
+    with patch.object(Path, "replace", side_effect=OSError()), pytest.raises(OSError):
+        checker.save_report(output, {"completed": 2})
+    assert json.loads(output.read_bytes()) == {"completed": 1}
+    assert list(tmp_path.iterdir()) == [output]
+
+
+def test_live_output_cannot_replace_manifest(tmp_path):
+    path = tmp_path / "manifest.json"
+    original = checker.MANIFEST.read_bytes()
+    path.write_bytes(original)
+    with patch.object(checker, "MANIFEST", path), patch.object(checker, "fetch_github") as fetch:
+        assert checker.main(["--live", "--output", str(path)]) == 2
+        fetch.assert_not_called()
+    assert path.read_bytes() == original
+
+
 def test_product_skills_link_to_version_and_repository_guides(manifest):
     names = {name for source in manifest["sources"] for name in source["skills"]}
     for name in names:
@@ -188,6 +392,30 @@ def test_product_skills_link_to_version_and_repository_guides(manifest):
         product = next(p for p in ("ai-sapiens", "ai-worker", "omy", "omx") if name.startswith(p))
         section = "ai-sapiens-k1" if product == "ai-sapiens" else product
         assert f"](../../references/product-repositories.md#{section})" in text, name
+
+
+def test_k1_training_versions_share_one_guide():
+    records = json.loads((ROOT / "references/compatibility.json").read_bytes())
+    guide = ROOT / "skills/ai-sapiens-walking/references/training.md"
+    assert guide.is_file()
+    for skill in (
+        ROOT / "skills/robotis-integrate/SKILL.md",
+        ROOT / "skills/robotis-integrate/references/source-analysis.md",
+        ROOT / "skills/ai-sapiens-walking/SKILL.md",
+    ):
+        text = skill.read_text(encoding="utf-8")
+        links = re.findall(r"\]\(([^)]+training\.md)\)", text)
+        assert guide in {(skill.parent / link).resolve() for link in links}
+        assert "Treat Isaac Sim 6/Newton branches as experimental" not in text
+    older = [r for r in records["records"] if r["package"].startswith("Cyclo ")]
+    assert older and all(r.get("historical") is True for r in older)
+
+
+def test_walking_comparisons_do_not_require_a_backend_choice():
+    skill = ROOT / "skills/ai-sapiens-walking/SKILL.md"
+    text = skill.read_text(encoding="utf-8")
+    assert "Answer comparisons and routing questions directly" in text
+    assert "only when preparing training and the choice is still open" in text
 
 
 def test_robotis_repository_guide_matches_public_inventory(manifest):

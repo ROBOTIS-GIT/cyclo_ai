@@ -2,7 +2,7 @@
 
 ## Identify the revision
 
-Use the [retrieval rules](../../../references/retrieval.md) to locate the official repository. Match the language binding, product variant, ROS distribution and release to the question. Use [compatibility records](../../../references/compatibility.json) as dated leads. If the user asks about the default branch, resolve its current head and record the commit you read.
+Use the [retrieval rules](../../../references/retrieval.md) to locate the official repository. Match the language binding, product variant, ROS distribution and release to the question. Use [compatibility records](../../../references/compatibility.json) as dated leads. For K1 training, check the [version table](../../ai-sapiens-walking/references/training.md) before applying an older branch or dependency pin. If the user asks about the default branch, resolve its current head and record the commit you read.
 
 For a local checkout, use `git rev-parse HEAD` and inspect the relevant working files, including staged, unstaged and untracked changes. Attribute local changes separately. For offline work or an inaccessible revision, use the selected snapshot or supplied files and identify missing paths or revisions.
 

@@ -20,6 +20,8 @@ Locate the issue along the path from the electrical bus through the packet SDK, 
 - For routers, discovery, message types or missing topics, use [Zenoh troubleshooting](references/zenoh.md).
 - For a new isolated arm mock, follow [first-run preparation](../../references/first-run.md). Collect the real model and mapping. A synthetic example cannot establish calibration.
 
-If the request also involves product selection, pricing, register details or a robot workflow, use the [skill map](../../references/skill-routing.md) for those parts. Reuse the model and revision you already checked. Verify USB roles from device identity. Native OMX LeRobot tasks need no ROS dependencies. For K1 training setup, leave backend selection to the relevant task skill. For Cyclo Lab and Cyclo MJLab comparisons, explain task registration and CLI differences in light of the user's GPU, OS, environment and simulator preference. Treat Isaac Sim 6/Newton branches as experimental.
+If the request also involves product selection, pricing, register details or a robot workflow, use the [skill map](../../references/skill-routing.md) for those parts. Reuse the model and revision you already checked. Verify USB roles from device identity. Native OMX LeRobot tasks need no ROS dependencies.
+
+For K1, compare Cyclo Lab and Cyclo MJLab directly using the [training version table](../ai-sapiens-walking/references/training.md). Explain physics options, task registration and CLI differences for the requested releases and host. Leave backend selection for setup to the relevant training skill.
 
 Start offline. Explain any network or device contact before running a check. Follow [execution boundaries](../../references/execution.md) for serial, ROS or Zenoh access, persistent connections, GPU training and production changes. An available service grants no permission to call it. Report instructions separately from actions an authorized executor performed.

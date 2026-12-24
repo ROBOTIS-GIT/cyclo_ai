@@ -28,20 +28,42 @@ Read [architecture](references/architecture.md). Keep device semantics in contra
 
 The [source list](references/skill-sources.json) maps product skills to public repositories and branches. A path ending in a slash covers its subtree. A single slash covers the repository. Other paths match one file.
 
+Use `watchPaths` to select files and `skills` to list all users of a branch, including skills that share instructions through another skill. To narrow a product-specific change, add a `pathSkills` entry with `paths` and a subset of `skills`. The most specific matching path wins for each file. The report combines the results for all files and both names of a rename. Shared files without a rule and incomplete comparisons keep the full branch list.
+
 ```sh
 python -I scripts/check_skill_sources.py
-python -I scripts/check_skill_sources.py --live --fail-on-change --output artifacts/skill-sources.json
+python -I scripts/check_skill_sources.py --live --budget-seconds 720 --fail-on-change --output artifacts/skill-sources.json
 ```
 
 The first command validates the list offline. The second queries GitHub once per branch and again for each changed head. Use a read-only `GITHUB_TOKEN` for a full check because the branch count exceeds the [anonymous hourly allowance](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). When adding a ROBOTIS source, verify public visibility on GitHub and update the [repository index](references/robotis-repositories.json). Document the product and evidence in the [repository guide](references/product-repositories.md) and map the relevant skills and branches in the source list.
 
-The [daily workflow](.github/workflows/skill-source-check.yml) runs the second command on the default branch. You can also run it manually. Download `skill-source-report` from the workflow run, including failed runs.
+The [daily workflow](.github/workflows/skill-source-check.yml) checks the default branch at 22:27 UTC. It omits `--fail-on-change` so a change can start the PR workflow. To check sources without proposing edits, run **Check skill sources** manually and select `check_only`. Download `skill-source-report` from the workflow run, including failed runs.
+
+With `--output`, the checker saves a report before the first request and after each branch. The default 720-second budget limits when it can start a request and caps the socket timeout. A slow response can still outlast the budget. The workflow stops the check step after 13 minutes to leave time for upload. Unfinished branches appear as `unknown`.
 
 - For the commands above, exit 0 means validation passed or no watched files changed. If you omit `--fail-on-change`, a successful live lookup also exits 0 when it finds changes. In live reports, `unchanged` means the branch still points to the baseline. `unrelated` means the changed files fell outside the watched paths.
 - Exit 1 with `--fail-on-change` means at least one watched path changed. Review the comparison links, including renamed files, and the affected skills.
 - Exit 2 means a validation, lookup or report error. Check for `unknown` results even when other sources changed. Resolve access problems, incomplete comparisons or rewritten history before advancing the baseline.
 
-Review changes against the [version selection rules](references/source-resolution.md). Check the current manual and the relevant launch files, parsers, task registrations or dependency pins. Run the affected [evaluation cases](validation/skills/README.md). Update the relevant `baselineCommit` values by hand after review and set `checkedOn` to the date of the full check. A branch comparison alone cannot detect a new tag on an existing commit, a changed deployment or a manually updated container.
+### Configure draft PRs
+
+[한국어 설정 가이드](docs/skill-update-setup.ko.md)
+
+Allow GitHub Actions to create pull requests in the repository's workflow permissions. Configure these values under **Settings → Secrets and variables → Actions**.
+
+| Type | Name | Purpose |
+| --- | --- | --- |
+| Secret | `OPENAI_API_KEY` | Authenticates the two read-only Codex runs. These runs use the OpenAI API and can incur charges. |
+| Secret | `SKILL_SSH_SIGNING_KEY` | Dedicated SSH private signing key in OpenSSH format, with no interactive passphrase. Register the public key as a signing key on the configured GitHub account. Keep personal and deployment keys separate. |
+| Variables | `SKILL_GIT_NAME`, `SKILL_GIT_EMAIL`, `SKILL_GITHUB_LOGIN` | Authorized DCO signer's Git name, verified commit email and GitHub username. |
+
+Only `main` can start an update. A failed lookup stops the run. No watched changes or an existing open `feature-skill-refresh-*` PR from this repository skips generation. The next full check includes changes that arrived during review.
+
+1. The proposal job collects watched patches at the reported commits. Codex inspects these and the repository, so enable it only where this use of repository content is authorized. It proposes exact text edits in existing Markdown files for the affected skills. The workflow preserves skill metadata and updates only the changed baseline commits and the full check date.
+2. A separate runner applies the proposal, runs the offline suite and package checks, then asks a fresh read-only Codex session to review the staged diff. A baseline-only PR requires an explicit finding that the guides need no changes. Inspect the `skill-proposal` and `skill-review` artifacts for the reasoning. Incomplete evidence, a blocked proposal or a rejected review requires manual inspection.
+3. Only the publishing job receives write access and the signing key. It reconstructs the reviewed Git tree, checks that `main` still matches, signs the commit with DCO and SSH, and verifies the signature locally and on GitHub. It opens a draft against `main` with the comparison links. The workflow never merges. If GitHub asks for approval to run PR checks, approve those checks before merging.
+
+Review changes against the [version selection rules](references/source-resolution.md). Check the current manual and the relevant launch files, parsers, task registrations or dependency pins. Run the affected [evaluation cases](validation/skills/README.md). For a manual update, edit the relevant `baselineCommit` values after review and set `checkedOn` to the date of the full check. A branch comparison alone cannot detect a new tag on an existing commit, a changed deployment or a manually updated container.
 
 ## Before submitting
 

@@ -11,12 +11,79 @@
         "docusaurus/docs/systems/aiworker/",
         "docusaurus/docs/systems/omx/",
         "docusaurus/docs/systems/omy/",
+        "docusaurus/omx-assembly/",
+        "docusaurus/scripts/check-omx-output.mjs",
+        "docusaurus/static/img/systems/aisapiens/",
+        "docusaurus/static/img/systems/aiworker/",
+        "docusaurus/static/img/systems/omx/",
+        "docusaurus/static/img/systems/omy/",
         "docusaurus/docs/software/cyclo/",
         "docusaurus/src/",
         "docusaurus/sidebars.ts",
         "docusaurus/docs/systems/_partials/",
         "docusaurus/sidebars/",
         "docusaurus/docusaurus.config.ts"
+      ],
+      "pathSkills": [
+        {
+          "paths": [
+            "docusaurus/docs/systems/aisapiens/",
+            "docusaurus/sidebars/aisapiens.ts",
+            "docusaurus/src/components/AiSapiensRemote/",
+            "docusaurus/src/components/AiSapiensUrdfViewer/",
+            "docusaurus/src/components/BlinkWorldModelDemo/",
+            "docusaurus/src/components/MotionConversion/",
+            "docusaurus/static/img/systems/aisapiens/"
+          ],
+          "skills": [
+            "ai-sapiens-connectivity",
+            "ai-sapiens-control",
+            "ai-sapiens-diagnostics",
+            "ai-sapiens-docs",
+            "ai-sapiens-motion-sources",
+            "ai-sapiens-operation",
+            "ai-sapiens-sim2real",
+            "ai-sapiens-video-mimic",
+            "ai-sapiens-walking"
+          ]
+        },
+        {
+          "paths": [
+            "docusaurus/docs/systems/aiworker/",
+            "docusaurus/sidebars/aiworker.ts",
+            "docusaurus/src/components/AiWorkerNetworkDiagram/",
+            "docusaurus/src/components/AiWorkerUnboxing/",
+            "docusaurus/static/img/systems/aiworker/"
+          ],
+          "skills": ["ai-worker", "ai-worker-control", "ai-worker-learning", "ai-worker-setup", "ai-worker-teleop"]
+        },
+        {
+          "paths": [
+            "docusaurus/docs/systems/omx/",
+            "docusaurus/sidebars/omx.ts",
+            "docusaurus/static/img/systems/omx/"
+          ],
+          "skills": ["omx", "omx-control", "omx-learning", "omx-setup", "omx-teleop"]
+        },
+        {
+          "paths": [
+            "docusaurus/omx-assembly/",
+            "docusaurus/scripts/check-omx-output.mjs",
+            "docusaurus/src/components/OmxAssemblyGuide/",
+            "docusaurus/docs/systems/omx/quick_start_guide/assembly_guide.mdx",
+            "docusaurus/static/img/systems/omx/assembly_guide/"
+          ],
+          "skills": ["omx", "omx-setup"]
+        },
+        {
+          "paths": [
+            "docusaurus/docs/systems/omy/",
+            "docusaurus/sidebars/omy.ts",
+            "docusaurus/src/components/OmyNetworkDiagram/",
+            "docusaurus/static/img/systems/omy/"
+          ],
+          "skills": ["omy", "omy-control", "omy-learning", "omy-setup", "omy-teleop"]
+        }
       ],
       "skills": [
         "ai-sapiens-connectivity",
@@ -96,7 +163,60 @@
         "source/",
         "third_party/"
       ],
+      "pathSkills": [
+        {
+          "paths": [
+            "scripts/tools/motion/",
+            "source/cyclo_lab/data/motions/",
+            "source/cyclo_lab/cyclo_lab/utils/k1_kinematics.py",
+            "source/cyclo_lab/cyclo_lab/utils/k1_motion_physics.py",
+            "source/cyclo_lab/cyclo_lab/utils/k1_motion_profile.json",
+            "source/cyclo_lab/cyclo_lab/utils/k1_motion_validation.py",
+            "third_party/ai_sapiens"
+          ],
+          "skills": [
+            "ai-sapiens-diagnostics",
+            "ai-sapiens-motion-sources",
+            "ai-sapiens-sim2real",
+            "ai-sapiens-video-mimic",
+            "ai-sapiens-walking"
+          ]
+        },
+        {
+          "paths": [
+            "source/cyclo_lab/cyclo_lab/manager_based/mimic/",
+            "source/cyclo_lab/cyclo_lab/manager_based/locomotion/",
+            "requirements/supermimic.txt",
+            "third_party/blinkmimic",
+            "third_party/supermimic"
+          ],
+          "skills": [
+            "ai-sapiens-diagnostics",
+            "ai-sapiens-sim2real",
+            "ai-sapiens-video-mimic",
+            "ai-sapiens-walking"
+          ]
+        },
+        {
+          "paths": [
+            "source/cyclo_lab/cyclo_lab/robot_specs/omy/",
+            "source/cyclo_lab/cyclo_lab/runtime/sdk/omy.py",
+            "scripts/sim2real/reinforcement_learning/inference/OMY/"
+          ],
+          "skills": ["omy", "omy-control", "omy-learning"]
+        },
+        {
+          "paths": [
+            "source/cyclo_lab/cyclo_lab/robot_specs/ffw/",
+            "source/cyclo_lab/cyclo_lab/runtime/sdk/ffw_sg2.py",
+            "source/cyclo_lab/data/robots/FFW/"
+          ],
+          "skills": ["ai-worker", "ai-worker-control", "ai-worker-learning", "ai-worker-teleop"]
+        }
+      ],
       "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-motion-sources",
         "ai-sapiens-sim2real",
         "ai-sapiens-video-mimic",
         "ai-sapiens-walking",
@@ -117,6 +237,8 @@
         "/"
       ],
       "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-motion-sources",
         "ai-sapiens-sim2real",
         "ai-sapiens-video-mimic",
         "ai-sapiens-walking"
@@ -138,6 +260,8 @@
         "third_party/"
       ],
       "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-motion-sources",
         "ai-sapiens-sim2real",
         "ai-sapiens-video-mimic",
         "ai-sapiens-walking"
@@ -152,6 +276,7 @@
         "pyproject.toml"
       ],
       "skills": [
+        "ai-sapiens-diagnostics",
         "ai-sapiens-sim2real",
         "ai-sapiens-video-mimic",
         "ai-sapiens-walking"
@@ -245,6 +370,46 @@
       "watchPaths": [
         "/"
       ],
+      "pathSkills": [
+        {
+          "paths": [
+            "open_manipulator_bringup/config/omx_f/",
+            "open_manipulator_bringup/config/omx_f_follower_ai/",
+            "open_manipulator_bringup/config/omx_l_leader_ai/",
+            "open_manipulator_bringup/launch/omx_ai.launch.py",
+            "open_manipulator_bringup/launch/omx_f.launch.py",
+            "open_manipulator_bringup/launch/omx_f_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omx_f_follower_ai_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omx_f_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omx_l_leader_ai.launch.py"
+          ],
+          "skills": ["omx", "omx-control", "omx-learning", "omx-setup", "omx-teleop"]
+        },
+        {
+          "paths": [
+            "open_manipulator_bringup/config/omy_3m/",
+            "open_manipulator_bringup/config/omy_f3m/",
+            "open_manipulator_bringup/config/omy_f3m_follower_ai/",
+            "open_manipulator_bringup/config/omy_f3m_leader_ai/",
+            "open_manipulator_bringup/config/omy_l100_follower_ai/",
+            "open_manipulator_bringup/config/omy_l100_leader_ai/",
+            "open_manipulator_bringup/launch/omy_3m.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_pack.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_unpack.launch.py",
+            "open_manipulator_bringup/launch/omy_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_ai_reverse.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_follower_ai_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_leader_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_l100_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_l100_leader_ai.launch.py"
+          ],
+          "skills": ["omy", "omy-control", "omy-learning", "omy-setup", "omy-teleop"]
+        }
+      ],
       "skills": [
         "omx",
         "omx-control",
@@ -264,6 +429,46 @@
       "baselineCommit": "17efe42bd1df178fa44d49c43250fc4304343dbb",
       "watchPaths": [
         "/"
+      ],
+      "pathSkills": [
+        {
+          "paths": [
+            "open_manipulator_bringup/config/omx_f/",
+            "open_manipulator_bringup/config/omx_f_follower_ai/",
+            "open_manipulator_bringup/config/omx_l_leader_ai/",
+            "open_manipulator_bringup/launch/omx_ai.launch.py",
+            "open_manipulator_bringup/launch/omx_f.launch.py",
+            "open_manipulator_bringup/launch/omx_f_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omx_f_follower_ai_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omx_f_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omx_l_leader_ai.launch.py"
+          ],
+          "skills": ["omx", "omx-control", "omx-learning", "omx-setup", "omx-teleop"]
+        },
+        {
+          "paths": [
+            "open_manipulator_bringup/config/omy_3m/",
+            "open_manipulator_bringup/config/omy_f3m/",
+            "open_manipulator_bringup/config/omy_f3m_follower_ai/",
+            "open_manipulator_bringup/config/omy_f3m_leader_ai/",
+            "open_manipulator_bringup/config/omy_l100_follower_ai/",
+            "open_manipulator_bringup/config/omy_l100_leader_ai/",
+            "open_manipulator_bringup/launch/omy_3m.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_pack.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_unpack.launch.py",
+            "open_manipulator_bringup/launch/omy_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_ai_reverse.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_follower_ai_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_leader_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_l100_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_l100_leader_ai.launch.py"
+          ],
+          "skills": ["omy", "omy-control", "omy-learning", "omy-setup", "omy-teleop"]
+        }
       ],
       "skills": [
         "omx",
@@ -626,6 +831,30 @@
       "watchPaths": [
         "/"
       ],
+      "pathSkills": [
+        {
+          "paths": [
+            "kas/aisapiens-k1.yml",
+            "docs/flash-aisapiens.md",
+            "meta-cyclo/recipes-core/images/cyclo-image-aisapiens.bb"
+          ],
+          "skills": [
+            "ai-sapiens-connectivity",
+            "ai-sapiens-diagnostics",
+            "ai-sapiens-docs",
+            "ai-sapiens-operation",
+            "ai-sapiens-sim2real"
+          ]
+        },
+        {
+          "paths": [
+            "kas/omy.yml",
+            "meta-cyclo-omy/",
+            "meta-cyclo/recipes-core/images/cyclo-image-omy.bb"
+          ],
+          "skills": ["omy", "omy-control", "omy-setup"]
+        }
+      ],
       "skills": [
         "ai-sapiens-connectivity",
         "ai-sapiens-diagnostics",
@@ -740,6 +969,20 @@
         "robotis_omx/",
         "robotis_omy/"
       ],
+      "pathSkills": [
+        {
+          "paths": ["robotis_ffw/"],
+          "skills": ["ai-worker", "ai-worker-control", "ai-worker-learning"]
+        },
+        {
+          "paths": ["robotis_omx/"],
+          "skills": ["omx", "omx-control", "omx-learning"]
+        },
+        {
+          "paths": ["robotis_omy/"],
+          "skills": ["omy", "omy-control", "omy-learning"]
+        }
+      ],
       "skills": [
         "ai-worker",
         "ai-worker-control",
@@ -799,6 +1042,20 @@
         "robotis_ffw/",
         "robotis_omx/",
         "robotis_omy/"
+      ],
+      "pathSkills": [
+        {
+          "paths": ["robotis_ffw/"],
+          "skills": ["ai-worker", "ai-worker-control", "ai-worker-learning"]
+        },
+        {
+          "paths": ["robotis_omx/"],
+          "skills": ["omx", "omx-control", "omx-learning"]
+        },
+        {
+          "paths": ["robotis_omy/"],
+          "skills": ["omy", "omy-control", "omy-learning"]
+        }
       ],
       "skills": [
         "ai-worker",

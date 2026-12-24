@@ -4,14 +4,20 @@ Read [Sim2Real](https://docs.robotis.com/docs/systems/aisapiens/development_guid
 
 The SSH manual documents serial on the back label or controller LCD (SE button) and hostname k1-<SERIAL>.local on a shared reachable network. Example syntax after independent identity and host-key verification: `ssh root@k1-SERIAL.local`. Treat SERIAL as a placeholder and validate its literal value before constructing a command; do not interpolate untrusted strings into a shell. Use actual configured authentication. A documented factory account is not evidence of current credentials. DNS/mDNS resolution and a familiar hostname alone do not prove robot identity. Never disable StrictHostKeyChecking or auto-accept a changed key. Stop on mismatch; ask for physical label/authorized inventory and trusted fingerprint. There is no serial lookup service bundled here.
 
-The offline helper is read-only:
+## Check the export locally
+
+Use the directory containing the loaded [SKILL.md](../SKILL.md) as `<absolute-skill-dir>`. Verify that [scripts/asset_audit.py](../scripts/asset_audit.py) resolves inside that installation. Never search the training workspace for a copy. If you cannot locate the installed helper, inspect the files manually and report that the audit did not run.
+
+Use Python 3.10 or later. On Windows use a verified launcher such as `py -3` and Windows paths. Substitute the actual absolute paths and keep each path quoted. Choose the command for the exported policy.
 
 ```bash
-python3 skills/ai-sapiens-sim2real/scripts/asset_audit.py --run /absolute/training/run --kind velocity
-python3 skills/ai-sapiens-sim2real/scripts/asset_audit.py --run /absolute/training/run --kind mimic --motion /absolute/converted/my_motion.csv
+python3 -I -B "<absolute-skill-dir>/scripts/asset_audit.py" --run "<absolute-run-dir>" --kind velocity
+python3 -I -B "<absolute-skill-dir>/scripts/asset_audit.py" --run "<absolute-run-dir>" --kind mimic --motion "<absolute-motion-csv>"
 ```
 
-It checks nonempty regular files, containment of policy/config in one run, rejects symlinks, and returns a SHA-256 inventory. The motion can reside outside the run because the manuals allow a matching reference from conversion; the operator must verify that it is the training motion. Copies from a mixed source run are not detectable by directory layout. No ONNX inference, YAML semantics, FPS or hardware safety validation is performed. Treat “layout checks passed” accordingly.
+The read-only helper checks that the files are nonempty regular files and that the policy and config reside in one run. It rejects symlinks and returns a SHA-256 inventory. A converted motion file can reside outside the run. The operator must verify that it matches the training motion. Layout checks cannot detect files copied from another run or verify ONNX inference, YAML semantics, FPS or hardware safety.
+
+## Stage the assets
 
 Identify the loaded `ai_sapiens_sim2real/config/k1_config.yaml` and read its `policy_asset_roots` in order. The [0.8.0 configuration](https://github.com/ROBOTIS-GIT/ai_sapiens/blob/dbccbbbb2041fbb01bb61e3d45b1ce06b01a32db/ai_sapiens_sim2real/config/k1_config.yaml#L30-L33) lists the package root before an external mount. The first matching directory wins. Check for collisions and stale installed copies. Under the selected root, stage `locomotion/velocity/NAME/` for velocity or `mimic/NAME/` for Mimic. Preserve exported/policy.onnx, params/sim2real.yaml and for Mimic params/<motion_reference>.csv. Keep raw Soma-retargeter and UMR CSV files separate from the converted deployment reference. Record original paths, hashes and task/run/commit in a task-local release record.
 
