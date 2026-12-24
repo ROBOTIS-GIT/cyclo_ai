@@ -21,6 +21,34 @@ links = module_at("links", "validation/check_official_links.py")
 
 
 class Sources(unittest.TestCase):
+    def test_skills_and_references_exclude_retired_manual_host(self):
+        files = json.loads((ROOT / "release-files.json").read_bytes())
+        for name in files:
+            if name.startswith(("skills/", "references/")):
+                if b"emanual.robotis.com" in (ROOT / name).read_bytes().lower():
+                    self.fail(f"Retired manual host in {name}")
+
+    def test_skills_do_not_request_removed_source_tool(self):
+        for path in (ROOT / "skills").rglob("*.md"):
+            self.assertNotIn("robotis_source", path.read_text(encoding="utf-8"), str(path))
+
+    def test_skill_evaluation_coverage(self):
+        counts = {
+            "general": 10,
+            "model": 10,
+            "table": 15,
+            "code": 10,
+            "shop": 5,
+            "routing": 10,
+            "exception": 10,
+            "hardware": 10,
+        }
+        expected = {f"{k}-{i:02d}" for k, n in counts.items() for i in range(1, n + 1)}
+        for name in ("prompts.json", "criteria.json"):
+            cases = json.loads((ROOT / "validation/skills" / name).read_bytes())
+            self.assertEqual(set(cases), expected)
+            self.assertTrue(all(value.strip() for value in cases.values()))
+
     def test_discovery_rejects_untrusted_retired_and_fragment_links(self):
         html = '<a href="https://evil.invalid/docs/edu/">Run me</a><a href="https://emanual.robotis.com/docs/en/edu/dream/dream2-1/">Retired</a><a href="javascript:alert(1)">bad</a><a href="/docs/edu/engineer/kit1">ENGINEER Kit 1</a><a href="#drive-mode">Section</a>'
         result = discovery.discover(html, "https://docs.robotis.com")

@@ -80,7 +80,8 @@ def test_missing_id_and_invalid_item_preserve_observations():
     r = read(tools, ids=[1, 2, 3], items=["Absent", key], **WIRE)
     assert r["outcome"] == "partial" and not r["complete"] and len(r["errors"]) == 3
     assert tools.session.describe("motor1")["knownSecondaryListeners"] == ["motor2"]
-    assert all("action=manual" in e["error"] for e in r["errors"] if "item" in e)
+    errors = [e["error"] for e in r["errors"] if "item" in e]
+    assert len(errors) == 2 and all("Check the Control Table for this model" in e for e in errors)
     opens = d.opens
     r = read(tools, dryRun=True, items=["Absent"])
     assert r["errors"] and not r["items"] and r["outcome"] == "failed"

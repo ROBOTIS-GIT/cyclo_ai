@@ -22,7 +22,7 @@ Read [architecture](references/architecture.md). Keep device semantics in contra
 - **Bundled model or condition:** update the source index/compiler and fixtures, then regenerate using [catalog development](references/catalog-development.md). Test the supported case and a real boundary such as a firmware change, wrong encoding or failed prerequisite.
 - **Transport:** implement the connection interface in the architecture guide. Test packet parsing, timeout, cancellation, close failure and alias ownership without a real robot.
 - **MCP workflow:** test the complete user journey through `ClientSession` and an injected connection factory. Check that errors are actionable and permissions survive selection.
-- **Documentation/skills:** include a concrete successful example. Reuse established task authorization; ask users only for missing information.
+- **Documentation/skills:** include a concrete successful example. For changes to research or routing, run the [skill evaluation](validation/skills/README.md) for the affected cases. Reuse established task authorization and ask users only for missing information.
 
 ## Before submitting
 
@@ -38,9 +38,9 @@ Stage intentional additions and deletions before refreshing the explicit release
 uv run python validation/package_release.py --refresh-manifest
 uv run python validation/validate_package.py
 uv run python validation/package_release.py
-uv run python validation/verify_archive.py artifacts/cyclo-ai-0.2.3.zip
+uv run python validation/verify_archive.py artifacts/cyclo-ai-0.3.0.zip
 uv run python validation/package_runtime.py
-uv run python validation/verify_runtime.py artifacts/cyclo-ai-0.2.3-install.zip
+uv run python validation/verify_runtime.py artifacts/cyclo-ai-0.3.0-install.zip
 uv run python validation/package_runtime.py --offline-bundle
 ```
 

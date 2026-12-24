@@ -1,6 +1,6 @@
 # Product configuration and TableSync traces
 
-Use the [machine-readable product map](../../../references/dhi-products.json) to locate exact artifact paths and source revisions. Pass the public repository name and revision to `robotis_source` with `action:"code"`, `repository` and `ref`. All records describe inspected source snapshots, not the user's loaded configuration. Do not infer a dependency commit from a consumer's mutable `main`/distribution `.repos` reference.
+Filter `products` in the [product map](../../../references/dhi-products.json) by package and profile. Select the relevant artifact paths and [inspect the code](../SKILL.md#find-an-implementation) at the listed repository and revision. Verify the user's loaded configuration separately. Do not infer a dependency commit from a consumer's mutable `main`/distribution `.repos` reference.
 
 ## Consumer coverage
 

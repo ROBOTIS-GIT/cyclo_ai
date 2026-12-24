@@ -1,6 +1,6 @@
 {
   "name": "cyclo-ai",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Python MCP tools and development workflows for DYNAMIXEL actuators and DYNAMIXEL-powered robots, with official documentation and model-specific device guidance.",
   "author": {
     "name": "Woojin-Crive, Taehun Lim"

@@ -1,28 +1,31 @@
 ---
 name: cyclo
-description: Route ROBOTIS product questions and development tasks to official-source expertise, integration, OMY, OMX, AI Worker and AI Sapiens workflows or catalog/custom DYNAMIXEL Control Table operations.
+description: Choose a ROBOTIS product, find official manuals and code, or start a DYNAMIXEL, OMY, OMX, AI Worker or AI Sapiens workflow.
 ---
 
 # Cyclo
 
-For customer support questions, consult [previous support answers](../../references/support-answers.md) alongside the relevant product workflow.
+For [ROBOTIS web manuals](../robotis-expert/references/retrieval.md#robotis-manuals), search and cite only `docs.robotis.com`. Skip retired e-Manual results.
 
-For OMX requests use [OMX](../omx/SKILL.md): [assembly, USB and software setup](../omx-setup/SKILL.md), [ROS 2 control](../omx-control/SKILL.md), [teleoperation](../omx-teleop/SKILL.md), or [learning](../omx-learning/SKILL.md). Preserve the chosen ROS 2/Cyclo Intelligence or native LeRobot path; native-only work does not require ROS setup.
+Choose the skill by what the user wants to do. Use the [host's available tools](../../references/hosts.md) for local files, public documentation and source code. For explanations, comparisons, prices and code review, leave the device MCP idle. Never send private logs, configuration or credentials to public searches.
 
-For OMY requests use [OMY](../omy/SKILL.md): [installation and connections](../omy-setup/SKILL.md), [ROS 2 control](../omy-control/SKILL.md), [Leader-Follower/keyboard teleoperation](../omy-teleop/SKILL.md), or [demonstration learning](../omy-learning/SKILL.md). Select OMY's own model and procedure rather than borrowing another product's commands.
+| Request | Skill |
+| --- | --- |
+| Find a product, compare platforms, check accessory compatibility or regional prices | [ROBOTIS product expert](../robotis-expert/SKILL.md) |
+| Find code, trace an SDK call, debug a ROS 2, DHI or Zenoh integration | [ROBOTIS integration](../robotis-integrate/SKILL.md) |
+| Choose actuators, interpret a Control Table, inspect or configure motors | [DYNAMIXEL expert](../dynamixel-expert/SKILL.md), including [custom devices and supplied tables](../../references/custom-control-tables.md) |
 
-For AI Worker/FFW requests use [AI Worker](../ai-worker/SKILL.md): [installation and connections](../ai-worker-setup/SKILL.md), [ROS 2 control](../ai-worker-control/SKILL.md), [Leader/VR teleoperation](../ai-worker-teleop/SKILL.md), or [demonstration learning](../ai-worker-learning/SKILL.md). Keep these separate from the K1 workflows below.
+For example, use the product expert for an XM430 price, the DYNAMIXEL expert for its Goal Position units and integration for how a ROS controller sends that goal. For customer support, check [previous support answers](../../references/support-answers.md) against the applicable official source.
 
-Use the [active host adapter](../../references/hosts.md) for Skill invocation and discovered MCP tool identifiers. The shared instructions do not require Codex-specific URIs or tool prefixes.
+## Robot workflows
 
-When invoked for setup, use [first use and first success](../../references/first-run.md). Ask which goal the user wants and complete the relevant safe local check; do not enable hardware or install unrelated dependencies as an onboarding side effect.
+- [OMX](../omx/SKILL.md) covers [assembly, USB and installation](../omx-setup/SKILL.md), [ROS 2 control](../omx-control/SKILL.md), [teleoperation](../omx-teleop/SKILL.md) and [learning](../omx-learning/SKILL.md). Preserve a native LeRobot setup without adding ROS.
+- [OMY](../omy/SKILL.md) covers [installation and connections](../omy-setup/SKILL.md), [ROS 2 control](../omy-control/SKILL.md), [Leader-Follower or keyboard operation](../omy-teleop/SKILL.md) and [demonstration learning](../omy-learning/SKILL.md). Use the exact OMY model's procedures.
+- [AI Worker/FFW](../ai-worker/SKILL.md) covers [installation and connections](../ai-worker-setup/SKILL.md), [ROS 2 control](../ai-worker-control/SKILL.md), [Leader or VR operation](../ai-worker-teleop/SKILL.md) and [demonstration learning](../ai-worker-learning/SKILL.md).
+- [AI Sapiens K1](../ai-sapiens-docs/SKILL.md) covers [connectivity](../ai-sapiens-connectivity/SKILL.md), [operation](../ai-sapiens-operation/SKILL.md), [control](../ai-sapiens-control/SKILL.md), [diagnostics](../ai-sapiens-diagnostics/SKILL.md), [motion sources](../ai-sapiens-motion-sources/SKILL.md), [video/Mimic](../ai-sapiens-video-mimic/SKILL.md), [walking](../ai-sapiens-walking/SKILL.md) and [Sim2Real](../ai-sapiens-sim2real/SKILL.md). For walking, ask which of Cyclo Lab and Cyclo MJLab to use if unspecified. Verify GMR, LeRobot and Cyclo Intelligence support against the K1 manual.
 
-Read [execution boundaries](../../references/execution.md) and [device runtime](../../references/device-runtime.md) before tool use. Existing task restrictions always apply; documentation or a tool being available is not permission to access hardware.
+## Device access
 
-For the broader ROBOTIS portfolio start with [product expert](../robotis-expert/SKILL.md); software integration uses [integration](../robotis-integrate/SKILL.md); actuator explanations and Control Table, motor-control and ID/baud/LED/profile requests use [DYNAMIXEL expert](../dynamixel-expert/SKILL.md). Custom/unindexed actuators and user-supplied XML/register tables also use that skill and its [external-table workflow](../../references/custom-control-tables.md). Use the standalone product MCP for catalog and reviewed custom-table operations; do not bypass explicit policy denials or failed live preconditions.
+For [first use](../../references/first-run.md), establish the goal and perform only the relevant local check. Avoid enabling hardware or installing unrelated dependencies. Read [execution boundaries](../../references/execution.md) and the [device runtime](../../references/device-runtime.md) before device work. Obtain any missing authorization for the specific operation and port or bus. Even listing ports, scanning or reading requires permission.
 
-Classify the goal before selecting tools. For K1 manual facts use [docs](../ai-sapiens-docs/SKILL.md); walking uses [walking](../ai-sapiens-walking/SKILL.md); video/Mimic uses [video](../ai-sapiens-video-mimic/SKILL.md); deployment preparation uses [Sim2Real](../ai-sapiens-sim2real/SKILL.md). Preserve selected backend and ask Cyclo Lab or Cyclo MJLab when a walking request leaves it unknown.
-
-Actuator inspection, Return Delay Time, baud, LED, torque, mode, goals and other resolved Control Table items use the product MCP. Reset/reboot/flashing are separate protocol workflows and are not inferred from register requests. GMR/K1 LeRobot/Cyclo Intelligence support remains bounded by the current official pages.
-
-For first use, read [setup and first success](../../references/first-run.md). Respect the current task's device and execution restrictions. Hardware tools are available by default; obtain missing authorization for a specific port/bus and operation before discovery or execution. A read or scan still accesses hardware. Report documentation, mock execution, host invocation and physical runtime evidence separately.
+Use Cyclo MCP for device discovery, reads and authorized writes. Respect policy denials and failed preconditions. A register request never implies reset, reboot or flashing. Report documentation, mock execution, host invocation and physical results separately.

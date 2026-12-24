@@ -301,12 +301,12 @@
     {
       "id": "nav-a5f2904117cc",
       "title": "AI Worker",
-      "url": "https://docs.robotis.com/docs/systems/aiworker/introduction",
+      "url": "https://docs.robotis.com/docs/systems/aiworker/overview/introduction/",
       "family": "robot-platform",
       "tags": [
         "systems",
         "AI Worker",
-        "systems/aiworker/introduction"
+        "systems/aiworker/overview/introduction"
       ],
       "coverage": "discovered-only",
       "reviewedOn": null,
@@ -314,7 +314,7 @@
       "lifecycle": "unknown; catalog inclusion does not prove current availability",
       "execution": "none",
       "lastRetrieval": {
-        "checkedOn": "2026-10-24",
+        "checkedOn": "2026-12-24",
         "status": "retrieved",
         "detail": "HTTP 200"
       }
@@ -385,12 +385,12 @@
     {
       "id": "nav-9f8fa0654750",
       "title": "HX5-D20",
-      "url": "https://docs.robotis.com/docs/systems/hx5_d20/introduction",
+      "url": "https://docs.robotis.com/docs/systems/hx/introduction/",
       "family": "robot-platform",
       "tags": [
         "systems",
         "HX5-D20",
-        "systems/hx5_d20/introduction"
+        "systems/hx/introduction"
       ],
       "coverage": "discovered-only",
       "reviewedOn": null,
@@ -398,7 +398,7 @@
       "lifecycle": "unknown; catalog inclusion does not prove current availability",
       "execution": "none",
       "lastRetrieval": {
-        "checkedOn": "2026-10-24",
+        "checkedOn": "2026-12-24",
         "status": "retrieved",
         "detail": "HTTP 200"
       }

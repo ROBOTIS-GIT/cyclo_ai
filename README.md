@@ -25,7 +25,9 @@ A natural-language prompt reads connected DYNAMIXEL actuators and presents their
 
 Cyclo AI runs one Python MCP server on Windows, Linux or macOS. It uses the official MCP Python SDK and a pinned copy of the ROBOTIS DynamixelSDK. You can look up official sources without a robot, ROS 2, CYCLO Core or a background service.
 
-[Search ROBOTIS sources and shops](references/tools.md#search-robotis-sources-and-shops) with `robotis_source`. The default search sends public keywords to ROBOTIS Docs, GitHub and regional shops as needed. Each live request checks the official sites. For Control Table rows and their explanations, use `{"action":"manual","model":"XM430-W350","query":["goal_position","present_position"]}`. Set `live: false` to reuse saved HTTP responses offline. The first lookup requires a network connection.
+For a manual lookup, ask your agent to explain Goal Position and Present Position on the XM430-W350 and cite the model page. Cyclo skills guide the agent through the official documents using the host's web and repository tools. If you need to work offline, ask for local files only. The bundled indexes can identify relevant sources, but some answers need the full manual.
+
+Upgrading from 0.2.3 or a development build with `robotis_source`? See [how to migrate source lookups](references/tools.md#migrate-source-lookups).
 
 ### 1. Prepare the package
 

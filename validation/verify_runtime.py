@@ -38,6 +38,11 @@ async def smoke(root, cwd, env):
                 hello = await client.initialize()
                 assert hello.server_info.name == "cyclo-mcp"
                 actual = await client.list_tools()
+                assert sorted(t.name for t in actual.tools) == [
+                    "dynamixel_device",
+                    "dynamixel_read",
+                    "dynamixel_write",
+                ]
                 expected = json.loads((root / "tests/baseline/tools.json").read_bytes())
                 assert (
                     actual.model_dump(by_alias=True, exclude_none=True, exclude_unset=True)
@@ -63,10 +68,6 @@ async def smoke(root, cwd, env):
                     "dynamixel_write", {"ids": [1, 2], "items": {"LED": [1, 0]}}
                 )
                 assert not write.is_error and write.structured_content["executed"] is False
-                sources = await client.call_tool(
-                    "robotis_source", {"query": "XM430", "live": False}
-                )
-                assert sources.is_error and sources.structured_content["errorCode"] == "CACHE_MISS"
                 print(f"{manifest} passed")
 
 
@@ -99,7 +100,6 @@ def verify(archive, result_dir=None):
         }
         env.update(
             CYCLO_OFFLINE="1",
-            CYCLO_SOURCE_CACHE=str(Path(tmp) / "empty-source-cache"),
             PYTHONDONTWRITEBYTECODE="1",
             UV_PROJECT_ENVIRONMENT=str(Path(tmp) / "isolated"),
             UV_PYTHON=sys.executable,
