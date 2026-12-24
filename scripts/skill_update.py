@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import re
 import subprocess
 from datetime import datetime, timezone
@@ -47,6 +48,12 @@ def changes(report, manifest):
         if checker.affected_skills(source, names) != result["affectedSkills"]:
             raise ValueError("Incorrect skill scope")
         updates.append(result)
+    if os.environ.get("FIRMWARE_TRIAL") == "1":
+        updates = [
+            row
+            for row in updates
+            if row["repository"] == "ROBOTIS-GIT/cyclo_firmware" and row["branch"] == "main"
+        ]
     if not updates:
         raise ValueError("No watched changes")
     return updates

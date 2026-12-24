@@ -287,3 +287,27 @@ def test_trial_cannot_publish_to_main(runner, monkeypatch):
         publish.publish()
     api.assert_not_called()
     sign.assert_not_called()
+
+
+def test_firmware_trial_preserves_other_revisions(scenario, monkeypatch):
+    report, manifest, _ = scenario
+    monkeypatch.setenv("FIRMWARE_TRIAL", "1")
+    with pytest.raises(ValueError, match="No watched changes"):
+        update.changes(report, manifest)
+    firmware = next(
+        row for row in report["sources"] if row["repository"] == "ROBOTIS-GIT/cyclo_firmware"
+    )
+    firmware.update(
+        status="changed",
+        headCommit=HEAD,
+        files=["libs/example.c"],
+        affectedSkills=firmware["skills"],
+    )
+    rows = update.changes(report, manifest)
+    assert rows == [firmware]
+    revised = json.loads(update.update_inventory(rows, report["checkedAt"], manifest))
+    for old, new in zip(manifest["sources"], revised["sources"], strict=True):
+        if new["repository"] == firmware["repository"]:
+            assert new["baselineCommit"] == HEAD
+        else:
+            assert new == old
