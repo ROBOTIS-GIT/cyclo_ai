@@ -14,7 +14,7 @@ For a specific robot's setup or controller readiness, use its task skill below. 
 
 ## Robot workflows
 
-Use the product link for model details, manuals and workflow choices. Keep each variant's procedures separate. For recording demonstrations, datasets, training or inference, choose learning. For operator input, choose teleoperation.
+Use the product link for model details, manuals and workflow choices. Keep each variant's procedures separate. Before giving version-sensitive commands for any robot, [check the target version](source-resolution.md). For recording demonstrations, datasets, training or inference, choose learning. For operator input, choose teleoperation.
 
 | Product | Setup | Control | Teleoperation | Learning |
 | --- | --- | --- | --- | --- |
@@ -26,11 +26,11 @@ Keep native OMX LeRobot workflows free of ROS dependencies. Preserve factory set
 
 ## AI Sapiens K1
 
-Use [K1 documentation](../skills/ai-sapiens-docs/SKILL.md) for specifications, architecture and feature availability. Verify GMR, LeRobot and Cyclo Intelligence support against the current K1 manual.
+Use [K1 documentation](../skills/ai-sapiens-docs/SKILL.md) for specifications, architecture and feature availability. Check the current K1 manual for the requested feature. If an older reference mentions GMR and the current guide is silent, report its status as unverified.
 
 - For USB, networking or SSH, use [connectivity](../skills/ai-sapiens-connectivity/SKILL.md). For power, RC modes, walking with the remote or emergency stops, use [operation](../skills/ai-sapiens-operation/SKILL.md).
 - For impedance, ROS 2, Zenoh or Python joint states, use [control](../skills/ai-sapiens-control/SKILL.md). For prerequisites, service status and logs, use [diagnostics](../skills/ai-sapiens-diagnostics/SKILL.md).
-- For Kimodo or SOMA-X conversion, use [motion sources](../skills/ai-sapiens-motion-sources/SKILL.md). For GEM-X, retargeting or imitation training, use [video/Mimic](../skills/ai-sapiens-video-mimic/SKILL.md).
+- For Kimodo, SOMA-X conversion or UMR, use [motion sources](../skills/ai-sapiens-motion-sources/SKILL.md). For GEM-X, Soma-retargeter or imitation training, use [video/Mimic](../skills/ai-sapiens-video-mimic/SKILL.md).
 - Use [walking](../skills/ai-sapiens-walking/SKILL.md) for locomotion training, evaluation and export. When preparing walking training, ask "Cyclo Lab or Cyclo MJLab?" if the backend is still unknown. For Mimic training, follow the video skill’s backend selection step. Answer comparisons, routing questions and deployment reviews directly.
 - For policy assets, deployment preparation or MuJoCo Sim2Sim, use [Sim2Real](../skills/ai-sapiens-sim2real/SKILL.md).
 
