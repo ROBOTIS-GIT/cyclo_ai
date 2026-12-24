@@ -215,6 +215,8 @@ def test_workflow_isolates_review_and_publication():
         steps = jobs[job]["steps"]
         assert "secrets.SKILL_SSH_SIGNING_KEY }}" not in str(steps)
         (action,) = [s for s in steps if s.get("uses", "").startswith("openai/codex-action@")]
+        assert action["with"]["model"] == "gpt-6.2-sol"
+        assert action["with"]["effort"] == "medium"
         assert action["with"]["permission-profile"] == ":read-only"
         json.loads(action["with"]["output-schema"])
     assert ".approved == true" in jobs["review"]["steps"][-1]["run"]

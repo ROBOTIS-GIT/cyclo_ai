@@ -91,6 +91,8 @@ jobs:
         uses: openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          model: gpt-6.2-sol
+          effort: medium
           permission-profile: ':read-only'
           safety-strategy: drop-sudo
           output-file: artifacts/proposal.json
@@ -162,6 +164,8 @@ jobs:
         uses: openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          model: gpt-6.2-sol
+          effort: medium
           permission-profile: ':read-only'
           safety-strategy: drop-sudo
           output-file: artifacts/review.json
