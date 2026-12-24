@@ -1,0 +1,66 @@
+name: Check skill sources
+on:
+  schedule:
+    - cron: '27 22 * * *'
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Save the report without running Codex or opening a PR
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-source-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      repositories: ${{ steps.detect.outputs.repositories }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare upstream branches with reviewed commits
+        id: detect
+        timeout-minutes: 13
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -I scripts/check_skill_sources.py --live --budget-seconds 720 --output artifacts/skill-sources.json
+          repositories=$(jq -c '[.sources[] | select(.status == "changed") | .repository] | unique' artifacts/skill-sources.json)
+          echo "repositories=$repositories" >> "$GITHUB_OUTPUT"
+      - name: Save changes and lookup failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-source-report
+          path: artifacts/skill-sources.json
+          if-no-files-found: error
+          retention-days: 14
+
+  refresh:
+    needs: check
+    if: github.ref == 'refs/heads/main' && needs.check.outputs.repositories != '[]' && !inputs.check_only
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        source: ${{ fromJSON(needs.check.outputs.repositories) }}
+    uses: ./.github/workflows/refresh-skill-source.yml
+    permissions:
+      contents: write
+      pull-requests: write
+    with:
+      source: ${{ matrix.source }}
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      SKILL_SSH_SIGNING_KEY: ${{ secrets.SKILL_SSH_SIGNING_KEY }}

@@ -8,14 +8,7 @@ Start with evidence the user already supplied: ROS distribution, hardware plugin
 
 Collect the expanded `robot_description`, hardware parameters, GPIO definitions, joints/interfaces, matrix/calibration data, controller YAML and selected launch arguments/namespace. Preserve the difference between launch defaults, expressions, expanded configuration and observed running state. Read the user's selected files with the host's file tools; do not upload private robot configuration to public search or a source service. Inspect include paths and local changes when needed. Do not automatically evaluate Python launch files, xacro substitutions or shell expressions. Existing text logs and controller/interface listings are useful evidence; collecting new ROS graph data contacts a running system and needs that system's authorization.
 
-Use `robotis_source` with `action:"code"` if discovered in the active host:
-
-```json
-{"action":"code","repository":"dynamixel_hardware_interface","ref":"jazzy","query":"InitItem"}
-{"action":"code","repository":"dynamixel_hardware_interface","ref":"jazzy","path":"src/dynamixel_hardware_interface.cpp","startLine":899,"lineCount":80}
-```
-
-Choose a branch, tag or full commit for `ref`. Use the returned `revision` for follow-up calls. Search checks paths and a limited sample of files. Check `nextOffset`, `unreadable` and `nextLine`. Read the complete function and check its callers. The server contacts GitHub unless you set `live:false` to read previously cached responses. If the exact source is unavailable, report that gap and inspect a user-provided local checkout when available.
+Follow the [implementation lookup](../SKILL.md#find-an-implementation). For example, to inspect `InitItem` on Jazzy, resolve `ROBOTIS-GIT/dynamixel_hardware_interface` at the requested Jazzy revision. Open `src/dynamixel_hardware_interface.cpp` at that commit and trace the function and its callers. For a packaged snapshot, select the package in the inventory below, open its `$cycloJson` path relative to the inventory and filter `profiles` by the requested distribution. Use only the relevant file records. Verify the code at the listed revision before describing implementation details.
 
 The [source inventory](../../../references/dhi-sources.json) covers all selected DHI C++/headers/model files, metadata and interfaces, plus C++ SDK and message/service dependencies at main/Humble/Jazzy snapshots. Upstream `ros2_control` hardware/controller-manager and selected `ros2_controllers` implementations have separate Humble/Jazzy/master snapshots under ros-controls; master is not a distribution alias or a proven compatible dependency. It is indexed coverage, not a semantic review of every line. [Discovery evidence](../../../references/dhi-discovery.json) and the [product map](../../../references/dhi-products.json) distinguish consumers from candidates.
 
@@ -52,14 +45,17 @@ Citations should use the source result's full commit/path/line anchors. For a co
 
 ## Offline artifact inspector
 
-For explicitly selected local files, use the deterministic helper (Python with the existing PyYAML prerequisite):
+Use the absolute path of the loaded [SKILL.md](../SKILL.md). Remove the trailing `skills/robotis-integrate/SKILL.md` to get the plugin root. Verify that `scripts/inspect_ros2_control.py` exists inside that installation. Ignore the working directory and any shell variable named `PLUGIN_ROOT`. If the path or helper is unavailable, inspect the supplied files as text and report the limitation.
+
+Use an existing Python 3.10+ environment with PyYAML or the matching offline bundle's interpreter. On Windows, replace `python3` with the verified launcher (for example, `py -3`) and use Windows paths. Substitute the actual absolute paths for all placeholders and keep each path quoted. Check `--help` first. Use only the selected expanded URDF and controller YAML. Replace the Jazzy example with the actual source profile and ROS distribution, omitting unknown options.
 
 ```sh
-python3 scripts/inspect_ros2_control.py --urdf /chosen/expanded.urdf --controllers /chosen/controllers.yaml --profile jazzy --ros-distro jazzy
+python3 -I -B "<absolute-plugin-root>/scripts/inspect_ros2_control.py" --help
+python3 -I -B "<absolute-plugin-root>/scripts/inspect_ros2_control.py" --urdf "<absolute-urdf-path>" --controllers "<absolute-yaml-path>" --profile jazzy --ros-distro jazzy
 ```
 
 The helper does not import ROS, execute launch/xacro, contact a device or modify inputs. It inventories parameters/interfaces/controller selectors, maps declared interfaces using the selected source snapshot, checks basic dimensions and flags ambiguity. It preserves namespaces, repeated selector blocks and YAML document order without inventing ROS-version-specific merge precedence, and does not infer a controller is active. Unknown profiles retain observations but disable source-derived behavior. It cannot prove launch expansion, binary compatibility, matrix invertibility/calibration, legal device mode/ranges or real timing. Treat duplicate joint names across components as unresolved controller-manager association, not last-wins mapping. Use source tools for complete trace reasoning after the report.
 
 Upstream distribution references: [Humble hardware components](https://control.ros.org/humble/doc/ros2_control/hardware_interface/doc/hardware_components_userdoc.html), [Jazzy lifecycle](https://control.ros.org/jazzy/doc/ros2_control/hardware_interface/doc/lifecycle_of_a_hardware_component.html). Read the matching upstream version when inherited behavior or controller switching matters. The snapshot README names Rolling but no Rolling branch was observed; do not fabricate `git clone -b rolling`.
 
-For upstream framework/controller code, use `robotis_source` with `action:"code"`, `repository:"ros-controls/ros2_control"` or `repository:"ros-controls/ros2_controllers"` and an explicit `ref` such as `humble`, `jazzy` or `master`. `scripts/index_dhi_upstream.py` regenerates those metadata records from pinned local Git objects after the DHI and product indexes. A framework branch snapshot is evidence for comparison, not a compatibility lock for a product binary.
+For upstream framework and controller code, use [ros2_control](https://github.com/ros-controls/ros2_control) or [ros2_controllers](https://github.com/ros-controls/ros2_controllers). Resolve the selected branch (such as `humble`, `jazzy` or `master`) to the specific commit you inspect. `scripts/index_dhi_upstream.py` regenerates the metadata from pinned local Git objects after the DHI and product indexes. Verify the product's own dependency version before applying an upstream finding.

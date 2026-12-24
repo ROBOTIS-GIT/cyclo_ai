@@ -15,6 +15,54 @@ ITEMS = load_json((ROOT / "references/control-items.json"))
 
 
 class Items(unittest.TestCase):
+    def test_offline_rows_match_document_ids_and_source_locations(self):
+        docs = load_json(ROOT / "references/dynamixel-docs.json")
+        self.assertEqual(docs["revision"], ITEMS["revision"])
+        actuators = [model for model in docs["models"] if model["kind"] == "actuator"]
+        tables = {model["catalogId"]: model["items"] for model in ITEMS["models"]}
+        self.assertEqual(len(tables), len(ITEMS["models"]))
+        self.assertCountEqual(tables, [model["id"] for model in actuators])
+        for model in actuators:
+            rows = tables[model["id"]]
+            self.assertTrue(rows)
+            for row in rows:
+                self.assertEqual(row["source"]["path"], model["sourcePath"])
+                self.assertEqual(row["source"]["line"], row["sourceLine"])
+
+        (xm,) = [model for model in actuators if "XM430-W350" in model["aliases"]]
+        expected = {"Goal Position": (116, 4, "RW"), "Present Position": (132, 4, "R")}
+        for name, values in expected.items():
+            (row,) = [item for item in tables[xm["id"]] if item["name"] == name]
+            self.assertNotIn("expandedFrom", row)
+            self.assertEqual((row["address"], row["width"], row["access"]), values)
+            cells = row["rawCells"]
+            self.assertEqual(
+                (int(cells["address"]), int(cells["size(byte)"]), cells["access"]), values
+            )
+        (slot,) = [item for item in tables[xm["id"]] if item["name"] == "Indirect Address 4"]
+        self.assertEqual(slot["address"], 174)
+        self.assertEqual(len(slot["expandedFrom"]), 2)
+
+    def test_expanded_slots_can_be_traced_to_two_direct_rows(self):
+        for model in ITEMS["models"]:
+            rows = model["items"]
+            direct = {r["sourceLine"]: r for r in rows if "expandedFrom" not in r}
+            for row in rows:
+                if "expandedFrom" not in row:
+                    continue
+                left, right = [direct[s["line"]] for s in row["expandedFrom"]]
+                self.assertEqual(row["expandedFrom"], [left["source"], right["source"]])
+                prefix, slot = row["name"].rsplit(" ", 1)
+                self.assertLess(left["address"], row["address"])
+                self.assertLess(row["address"], right["address"])
+                for anchor in (left, right):
+                    name, number = anchor["name"].rsplit(" ", 1)
+                    self.assertEqual(name, prefix)
+                    for field in ("width", "access", "memory"):
+                        self.assertEqual(row[field], anchor[field])
+                    offset = (int(slot) - int(number)) * row["width"]
+                    self.assertEqual(row["address"], anchor["address"] + offset)
+
     def test_non_scalar_widths_and_duplicate_rows_are_retained(self):
         text = "### RAM\n| Address | Size | Name | Access |\n|---|---|---|---|\n| 10 | 8 | Serial | R |\n| 20 | 2 | Alias | RW |\n| 22 | 2 | Alias | RW |\n"
         result = list(rows(text))

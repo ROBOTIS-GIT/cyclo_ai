@@ -1,13 +1,15 @@
-# Portfolio questions beyond the curated subset
+# Platforms, accessories and legacy products
 
-The [ROBOTIS Docs navigation](https://docs.robotis.com/docs/systems/aisapiens/introduction/), [software overview](https://docs.robotis.com/docs/software/overview/) and [actuator model reference](https://docs.robotis.com/docs/dxl/model_reference/) are discovery roots. Their families include actuators/drives, humanoids, manipulators, hands, mobile robots, controllers/interfaces, education kits and software. The inventory includes verified Docs routes; products without a matching page are omitted. It is not an exhaustive live sales catalog.
+If the index lacks a match, use the [ROBOTIS Docs navigation](https://docs.robotis.com/docs/systems/aisapiens/introduction/), [software overview](https://docs.robotis.com/docs/software/overview/) or [actuator model reference](https://docs.robotis.com/docs/dxl/model_reference/). Check [availability](shopping.md) and Cyclo's [execution scope](../../../references/execution.md) separately.
 
-For selection, ask the required payload/DOF/reach or actuator torque-speed-voltage-interface constraints that determine suitability. Retrieve current specifications, power/communication requirements and supported software for the exact variant. Explain which constraints the source establishes and which need application testing. Do not compare stall torque as continuous rated torque or assume TTL and RS-485 variants are interchangeable.
+## Platforms and boards
 
-For platform setup, identify robot revision, controller, onboard OS, ROS distribution and documented release. Follow that platform's quickstart and dependencies in a separate workspace. OMY/OMX, OpenMANIPULATOR-X/P, AI Worker, HX5-D20, TurtleBot3, OP3 and THORMANG3 have distinct mechanical and software assumptions. A K1 training or deployment command is not a generic platform command. Preserve a user's established workspace and service setup.
+For platforms and hands such as TurtleBot3, OP3, THORMANG3 and HX5-D20, match the variant and controller to the documented release. Check the onboard OS and ROS distribution where applicable. Keep OMY, OMX and OpenMANIPULATOR-X/P setup instructions separate. Follow the matching quickstart in a separate workspace and preserve existing services.
 
-For controllers/accessories (OpenRB, OpenCR, CM boards, U2D2, bridges, shields), retrieve power, pinout, electrical interface and firmware/application compatibility before advising wiring. Do not enumerate the host merely to answer a board question. Firmware flashing is outside the packaged MCP.
+For OpenRB, OpenCR, CM boards, U2D2, bridges and shields, trace data and power separately. Check each connector's pinout, voltage and electrical interface, the load's supply requirements and the supported firmware or application. Link the specific firmware section when asked. The packaged MCP cannot flash firmware.
 
-For education and older generations (R+, PLAY, DREAM, BIOLOID, OLLO, ENGINEER, legacy OP and MX/AX/RX/DX/EX pages), distinguish the named generation and software/OS requirements. A navigation category or `archived` repository does not prove the product is discontinued. Mark lifecycle unknown unless the current official product notice explicitly establishes it; verify current availability from the official catalog/support when asked.
+## Legacy products
 
-For unsupported products, return the exact official route, what was actually read, a bounded useful next step and the remaining question. Do not claim execution support because documentation was found. Product-specific procedure expansion needs review and realistic evaluation; executable model expansion additionally needs a curated register map, firmware policy, failure tests and a separately authorized real-device validation.
+For BIOLOID, OLLO, DREAM, ENGINEER, PLAY, R+ and older OP or DYNAMIXEL generations, match the kit label, controller and firmware to the software version and supported OS. If a newer guide omits that combination, leave compatibility open. Before recommending a replacement, check which cables, mounts, programs or settings can carry over.
+
+Only a current official product notice can establish discontinuation. An archived repository, a missing listing or a legacy manual leaves lifecycle status unknown. If the exact guide is unavailable, share the closest verified official route and name the detail needed to identify the right guide.

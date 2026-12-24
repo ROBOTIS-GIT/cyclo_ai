@@ -38,6 +38,11 @@ async def smoke(root, cwd, env):
                 hello = await client.initialize()
                 assert hello.server_info.name == "cyclo-mcp"
                 actual = await client.list_tools()
+                assert sorted(t.name for t in actual.tools) == [
+                    "dynamixel_device",
+                    "dynamixel_read",
+                    "dynamixel_write",
+                ]
                 expected = json.loads((root / "tests/baseline/tools.json").read_bytes())
                 assert (
                     actual.model_dump(by_alias=True, exclude_none=True, exclude_unset=True)
@@ -63,11 +68,69 @@ async def smoke(root, cwd, env):
                     "dynamixel_write", {"ids": [1, 2], "items": {"LED": [1, 0]}}
                 )
                 assert not write.is_error and write.structured_content["executed"] is False
-                sources = await client.call_tool(
-                    "robotis_source", {"query": "XM430", "live": False}
-                )
-                assert sources.is_error and sources.structured_content["errorCode"] == "CACHE_MISS"
                 print(f"{manifest} passed")
+
+
+def verify_inspector(root, cwd, env):
+    """Check installed helpers from an unrelated workspace with spaces in its path."""
+    skill = root / "skills/robotis-integrate/SKILL.md"
+    helper = skill.resolve(strict=True).parents[2] / "scripts/inspect_ros2_control.py"
+    urdf = cwd / "expanded arm.urdf"
+    yaml = cwd / "controller config.yaml"
+    urdf.write_text('<robot name="example"/>', encoding="utf-8")
+    yaml.write_text(
+        "controller_manager:\n  ros__parameters:\n    update_rate: 100\n", encoding="utf-8"
+    )
+    if (root / "vendor").is_dir():
+        python = [sys.executable, "-I", "-S", "-B"]
+    else:
+        python = ["uv", "run", "--locked", "--no-dev", "--project", str(root), "python", "-I", "-B"]
+    result = subprocess.run(
+        [
+            *python,
+            str(helper),
+            "--urdf",
+            str(urdf),
+            "--controllers",
+            str(yaml),
+            "--profile",
+            "jazzy",
+            "--ros-distro",
+            "jazzy",
+        ],
+        cwd=cwd,
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    report = json.loads(result.stdout)
+    assert report["sourceProfile"]["resolved"] == "jazzy"
+    assert not report["sourceProfile"]["installedBinaryVerified"]
+
+
+def verify_asset_audit(root, cwd, env):
+    skill = root / "skills/ai-sapiens-sim2real/SKILL.md"
+    helper = skill.resolve(strict=True).parent / "scripts/asset_audit.py"
+    run = cwd.resolve() / "training run"
+    (run / "exported").mkdir(parents=True)
+    (run / "params").mkdir()
+    (run / "exported/policy.onnx").write_bytes(b"offline fixture")
+    (run / "params/sim2real.yaml").write_bytes(b"fixture: true\n")
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", str(helper), "--run", str(run), "--kind", "velocity"],
+        cwd=cwd,
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    report = json.loads(result.stdout)
+    assert report["status"] == "layout_checks_passed"
+    assert report["files"]["policy"]["sha256"] == hashlib.sha256(b"offline fixture").hexdigest()
+    assert not report["provenance_authenticity_verified"]
 
 
 def verify(archive, result_dir=None):
@@ -99,7 +162,6 @@ def verify(archive, result_dir=None):
         }
         env.update(
             CYCLO_OFFLINE="1",
-            CYCLO_SOURCE_CACHE=str(Path(tmp) / "empty-source-cache"),
             PYTHONDONTWRITEBYTECODE="1",
             UV_PROJECT_ENVIRONMENT=str(Path(tmp) / "isolated"),
             UV_PYTHON=sys.executable,
@@ -107,6 +169,8 @@ def verify(archive, result_dir=None):
         if (root / "vendor").is_dir():
             env["PATH"] = str(Path(sys.executable).parent)
         asyncio.run(smoke(root, tmp, env))
+        verify_inspector(root, Path(tmp), env)
+        verify_asset_audit(root, Path(tmp), env)
         verify_files(root)
         evidence = dict(
             artifact=archive.name,

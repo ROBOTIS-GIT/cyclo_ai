@@ -67,12 +67,12 @@ Run `uv sync --locked` and the [contributor checks](../CONTRIBUTING.md#before-su
 
 ```sh
 uv run --locked python validation/package_runtime.py
-uv run --locked python validation/verify_runtime.py artifacts/cyclo-ai-0.2.3-install.zip
+uv run --locked python validation/verify_runtime.py artifacts/cyclo-ai-0.3.0-install.zip
 uv run --locked python validation/package_runtime.py --offline-bundle
-uv run --offline --locked python validation/verify_runtime.py artifacts/cyclo-ai-0.2.3-install-linux-x86_64-cpython-312.zip
+uv run --offline --locked python validation/verify_runtime.py artifacts/cyclo-ai-0.3.0-install-linux-x86_64-cpython-312.zip
 ```
 
-Replace the example Linux filename with the archive produced on your runner. Build on each target platform with the intended interpreter. The release jobs use CPython 3.12. The builder exports production pins and hashes from `uv.lock` and installs binary wheels into a temporary staging tree. Missing wheels fail the build. The verifier runs each host declaration from a different working directory and checks the four tools, cached targets, scan, read and write previews, source search, hardware opt-out and file hashes. The offline check limits PATH to the interpreter directory and disables site packages.
+Replace the example Linux filename with the archive produced on your runner. Build on each target platform with the intended interpreter. The release jobs use CPython 3.12. The builder exports production pins and hashes from `uv.lock` and installs binary wheels into a temporary staging tree. Missing wheels fail the build. The verifier runs each host declaration from a different working directory and checks the three device tools, cached targets, scan, read and write previews, hardware opt-out and file hashes. The offline check limits PATH to the interpreter directory and disables site packages.
 
 Use the portable package for hosts with tight file limits. Unpacked native wheels exceed the previous 512-file and 5 MiB per-file limits. The extractor bounds archives to 8,192 entries and 256 MiB total, with a 32 MiB ceiling for individual vendor files and 5 MiB elsewhere. A local smoke test cannot establish marketplace acceptance.
 
@@ -144,5 +144,5 @@ and select the category supported by the submission portal.
 Record a reviewer-accessible installation and usage walkthrough, and add its
 real URL as `review.demo_recording_url` or through the submission portal before
 MCP review. No placeholder recording URL is included. Review cases assume
-uv and Python >=3.10 are available; all positive cases use catalogs or
-source indexes and must not scan ports or perform device I/O.
+uv and Python >=3.10 are available. Use host retrieval tools for research
+and session records or previews for device cases. Keep ports closed.

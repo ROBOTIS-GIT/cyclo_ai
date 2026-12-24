@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "reviewed_on": "2026-10-23",
-  "scope": "AI Sapiens sidebar leaf pages; category headings share their first page or are navigation groups",
+  "scope": "AI Sapiens topics from the October 2026 review with later checks dated by entry",
   "base_url": "https://docs.robotis.com/docs/systems/aisapiens/",
   "pages": [
     {
@@ -59,20 +59,22 @@
       "title": "Operation Guide",
       "url": "https://docs.robotis.com/docs/systems/aisapiens/quick_start_guide/operation_guide/",
       "coverage": "procedure",
-      "manual_status": "partial-coming-soon",
+      "manual_status": "documented",
       "skill": "ai-sapiens-operation",
       "reference": "skills/ai-sapiens-operation/references/operation.md",
-      "robotics_runtime_tested": false
+      "robotics_runtime_tested": false,
+      "reviewed_on": "2026-12-24"
     },
     {
       "id": "rc",
       "title": "Using the Remote Controller",
-      "url": "https://docs.robotis.com/docs/systems/aisapiens/quick_start_guide/using_remote_controller/",
+      "url": "https://docs.robotis.com/docs/systems/aisapiens/quick_start_guide/operation_guide/#controller-layout",
       "coverage": "procedure",
       "manual_status": "documented",
       "skill": "ai-sapiens-operation",
       "reference": "skills/ai-sapiens-operation/references/rc.md",
-      "robotics_runtime_tested": false
+      "robotics_runtime_tested": false,
+      "reviewed_on": "2026-12-24"
     },
     {
       "id": "network",
@@ -195,6 +197,17 @@
       "robotics_runtime_tested": false
     },
     {
+      "id": "lab-supermimic",
+      "title": "Lab SuperMimic and BlinkMimic",
+      "url": "https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_lab/supermimic/",
+      "coverage": "guidance",
+      "manual_status": "documented",
+      "skill": "ai-sapiens-video-mimic",
+      "reference": "skills/ai-sapiens-walking/references/training.md",
+      "robotics_runtime_tested": false,
+      "reviewed_on": "2026-12-24"
+    },
+    {
       "id": "mjlab",
       "title": "Cyclo MJLab",
       "url": "https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_mjlab/",
@@ -223,6 +236,17 @@
       "skill": "ai-sapiens-video-mimic",
       "reference": "skills/ai-sapiens-video-mimic/references/motion.md",
       "robotics_runtime_tested": false
+    },
+    {
+      "id": "mjlab-supermimic",
+      "title": "MJLab SuperMimic and BlinkMimic",
+      "url": "https://docs.robotis.com/docs/systems/aisapiens/reinforcement_learning/cyclo_mjlab/supermimic/",
+      "coverage": "guidance",
+      "manual_status": "documented",
+      "skill": "ai-sapiens-video-mimic",
+      "reference": "skills/ai-sapiens-walking/references/training.md",
+      "robotics_runtime_tested": false,
+      "reviewed_on": "2026-12-24"
     },
     {
       "id": "gem-x",
@@ -265,14 +289,15 @@
       "robotics_runtime_tested": false
     },
     {
-      "id": "gmr",
-      "title": "GMR",
-      "url": "https://docs.robotis.com/docs/systems/aisapiens/motion_generation_retargeting/gmr/",
-      "coverage": "unsupported",
-      "manual_status": "coming-soon",
-      "skill": "ai-sapiens-docs",
-      "reference": "references/sources.md",
-      "robotics_runtime_tested": false
+      "id": "umr",
+      "title": "UMR",
+      "url": "https://docs.robotis.com/docs/systems/aisapiens/motion_generation_retargeting/umr/",
+      "coverage": "guidance",
+      "manual_status": "documented",
+      "skill": "ai-sapiens-motion-sources",
+      "reference": "skills/ai-sapiens-motion-sources/SKILL.md",
+      "robotics_runtime_tested": false,
+      "reviewed_on": "2026-12-24"
     },
     {
       "id": "imitation",

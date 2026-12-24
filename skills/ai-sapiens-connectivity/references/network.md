@@ -1,6 +1,6 @@
 # Connection planning
 
-Source: [Networking](https://docs.robotis.com/docs/systems/aisapiens/development_guide/networking/), reviewed 2026-10-23. Use its port images; values below are documented defaults, not discovered endpoints.
+Source: [Networking](https://docs.robotis.com/docs/systems/aisapiens/development_guide/networking/), reviewed 2026-12-24. Use its port images; values below are documented defaults, not discovered endpoints.
 
 For first access, choose USB device-mode networking or the external Ethernet port. USB normally assigns the PC an address in 192.168.55.0/24 and exposes the robot at 192.168.55.1. Ethernet through a router uses DHCP; resolve serial mDNS or inspect authorized DHCP inventory. The other Ethernet link is the internal HAT connection at 192.168.10.2/24: do not unplug/reconfigure it. Direct Linux/macOS links use the manual's host sharing setup; review the specific interface and rollback before any change.
 

@@ -2,7 +2,6 @@
 
 | Task | Tools |
 | --- | --- |
-| Find models, official manuals and implementation evidence | [`robotis_source`](#search-robotis-sources-and-shops) |
 | List adapters or ping one ID | `dynamixel_device` with `ports` or `ping` |
 | Discover devices and register targets | `dynamixel_device` with `scan` |
 | Inspect cached names, permissions and status | `dynamixel_device` with `targets` |
@@ -55,7 +54,9 @@ Other ports have a `null` reason. A candidate flag describes the adapter only. O
 - Explicit `bauds`, `protocols` and `ids` override the defaults. Without `ids`, Protocol 2 uses SDK Broadcast Ping once per baud. Explicit IDs always use unicast. Use `protocols:[1]` for ID 253.
 - `timeoutMs` bounds individual unicast requests. `budgetMs` limits the scan. Check `complete`, `errors` and the returned scope. A multi-port scan reports each bus in `scans`.
 
-A completed scan registers verified devices and returns their names in `registeredTargets`. Pass each `devices[].target` directly to the read and write tools. Use `catalogId` to resolve a model ambiguity and `peerIds:[1,2]` to identify an observed dual-axis pair on a specific bus. For writes, only set `addressingVerified:true` or `isolatedBus:true` when the corresponding condition has been established for the explicit port or bus. A broadcast reply cannot establish address uniqueness.
+A completed scan registers verified devices and returns their names in `registeredTargets`. Pass each `devices[].target` directly to the read and write tools. Use `peerIds:[1,2]` to identify an observed dual-axis pair on a specific bus. For writes, only set `addressingVerified:true` or `isolatedBus:true` when the corresponding condition has been established for the explicit port or bus. A broadcast reply cannot establish address uniqueness.
+
+If a model number has multiple matches, compare the physical variant with the authorized scan's `devices[].catalogCandidates` and the [local catalog](control-tables.json) entries in `models[].catalogId`. Supply the matching `catalogId` on the next authorized scan. A model number or page URL alone cannot resolve the variant. For custom devices, use the [operator profile](custom-control-tables.md).
 
 A repeat scan reuses matching names. Missing dynamic targets become inactive only within a completed scan's scope. A partial scan preserves earlier registrations on that bus. Session targets expire when the MCP server exits. Port ownership ends separately when the transport closes.
 
@@ -142,68 +143,26 @@ Omitted settings stay unchanged. The server stops at the first failed step. Earl
 
 Read `outcome` for register verification and `complete` for the whole request. A verified goal can return `complete:false`. Each entry in `devices[].items` shows `requested`, `written` and `observed`. A null `written` means the write was unverified. For goals, inspect each device's `motion`, `hardwareError` and `present`. Present values are telemetry only. The server never compares them with the goal to decide success.
 
-- Goal Position waits for both Moving and Profile Ongoing to go from 1 to 0 on each motor. On [XM430](https://emanual.robotis.com/docs/en/dxl/x/xm430-w350/#moving-status123), Profile Ongoing is bit 1 of Moving Status. Other bits can remain set. [Y series](https://emanual.robotis.com/docs/en/dxl/y/ym070-210-a099-rh/#moving-status541) uses bit 2 of Moving Status for Moving. Models without a documented profile signal require explicit `waitForCompletion:false` for register verification alone.
+- Goal Position waits for both Moving and Profile Ongoing to go from 1 to 0 on each motor. On [XM430](https://docs.robotis.com/docs/dxl/model_reference/x_series/xm_series/xm430-w350/#moving-status123), Profile Ongoing is bit 1 of Moving Status. Other bits can remain set. [Y series](https://docs.robotis.com/docs/dxl/model_reference/y_series/ym070-210-a099-rh/#moving-status541) uses bit 2 of Moving Status for Moving. Models without a documented profile signal require explicit `waitForCompletion:false` for register verification alone.
 - A zero Goal Velocity requests a stop and waits for Moving to clear. Nonzero velocity, current and PWM goals return after register checks and a status sample. They make no claim of motion completion.
 - Set `timeoutMs` from 1 to 60000 when waiting. The default is 10000. A short move may finish before the first observation. The server reports `unconfirmed` if it never sees activity and `timeout` if it cannot confirm the end of observed motion in time. A hardware fault or failed status read also prevents completion. A timeout does not stop the motor. Inspect the device before deciding what to do next. Never retry an uncertain write automatically.
 
-## Search ROBOTIS sources and shops
+## Migrate source lookups
 
-Call `robotis_source` for public information. It does not contact devices. A query alone searches current ROBOTIS Docs, GitHub and four shops. Live searches send keywords to external services, so keep private data out of queries. Set `live: false` to prevent network access even when hardware is enabled. The `CYCLO_OFFLINE` setting controls device access independently.
+Cyclo AI 0.3.0 retires the lookup tools from 0.2.3 and the combined `robotis_source` tool from development builds. Refresh `tools/list` and remove those calls. The three remaining tools handle device operations. A client that needs structured search results must supply its own retrieval and parsing. Skills guide an agent and have no JSON response contract.
 
-Request related registers and their explanations in one MCP call. The server checks the sitemap once and reads the model page once.
+| 0.2.3 tool | Development action | Skill | Example request |
+| --- | --- | --- | --- |
+| `robotis_sources` | `search` | [ROBOTIS expert](../skills/robotis-expert/SKILL.md) | Find the official OMY and OMX manuals and compare their setup requirements. |
+| `dynamixel_models` | `models` | [DYNAMIXEL expert](../skills/dynamixel-expert/SKILL.md) | List XM430 variants and cite the exact model pages. |
+| `dynamixel_manual`, `dynamixel_table` | `manual` | [DYNAMIXEL expert](../skills/dynamixel-expert/SKILL.md) | Compare Goal Position and Present Position on XM430-W350. Include addresses, widths, access and mode limits. |
+| `robotis_code` | `code` | [ROBOTIS integration](../skills/robotis-integrate/SKILL.md) | Locate GroupSyncWrite in DynamixelSDK and link to the file at the commit you checked. |
+| None | `shop` | [ROBOTIS expert](../skills/robotis-expert/SKILL.md) | Check the Korean store for the exact model and report the currency and date. |
 
-```json
-{
-  "name": "robotis_source",
-  "arguments": {
-    "action": "manual",
-    "model": "XM430-W350",
-    "query": ["goal_position", "present_position"]
-  }
-}
-```
+If you used `dynamixel_table` to check device support, consult the [runtime contracts](control-table-runtime.md) or the [custom profile](custom-control-tables.md). A manual entry alone cannot establish whether the runtime accepts a write.
 
-The response includes the matching Control Table rows in `items`. For each register with a matching manual section, inspect `anchor`, `description` and `section.sourceLines` for the original wording, limits and conditions. Compact results include excerpts. Set `detail:"full"` for longer sections and original table cells. If a section continues, use its `nextLine` as `startLine` in a follow-up request for that topic.
+For a product guide such as the OMY introduction, open the [product skill](skills.md) or use the ROBOTIS expert. For a search that spans manuals, code and prices, combine the relevant workflows and report any source you could not verify.
 
-A manual query accepts a string or an array of up to 20 names or topics on the same page. `Goal Position` and `goal_position` match the same register. For arrays, check `topics` for each match and `missing` for unmatched terms. For a single topic, the top-level `sourceLines` and `nextLine` remain available. Omit `query` for the table of contents (`toc`) and a page of registers. Pass `nextOffset` as `offset` to continue through the rows.
+Use public keywords only. Keep private logs, device profiles and credentials local. The host controls network access. For offline Control Table questions, [look up the exact model's bundled rows](dynamixel-evidence.md#offline-control-tables) without calling device tools. For other offline work, use local manuals, checkouts and the [bundled source index](robotis-sources.json) and state which revision you read. An index entry can point to a document without containing its text.
 
-### Migrate an existing client
-
-Refresh `tools/list`. Replace the former `table` action with `manual`. The five previous tool names have been removed. Choose an action to skip unrelated sites and reduce latency. The default result limit is 10, or the number of manual queries if greater. The maximum is 100. Set `detail` to `full` for additional evidence where available.
-
-| Previous tool | Example `arguments` | What to inspect |
-| --- | --- | --- |
-| `robotis_sources` | `{"query":"XM430-W350 Goal Position"}` | `sources` and per-site `searches`. Docs search uses sitemap paths and checks up to two candidate articles for matching text. |
-| `dynamixel_models` | `{"action":"models","query":"XM430"}` | `models` lists matches. Supply `model` instead of `query` for the model's specifications. |
-| `dynamixel_manual` | `{"action":"manual","model":"XM430-W350","query":"Operating Mode"}` | `sourceLines` contains article text blocks. Use `nextLine` as the next `startLine`. For a guide, replace `model` with e.g. `"guide":"docs/systems/omy/introduction"`. |
-| `dynamixel_table` | `{"action":"manual","model":"XM430-W350","query":"goal_position","detail":"full"}` | `items` contains published rows and their associated sections, including mode limits and firmware notes where available. |
-| `robotis_code` | `{"action":"code","repository":"DynamixelSDK","query":"GroupSyncWrite"}` | `sources` includes matching paths and available line excerpts. Use `path` for a specific file. |
-| New shop action | `{"action":"shop","region":"korea","query":"XM430","detail":"full"}` | Regional product links, prices and sale information where published. |
-
-Use a model name or the `catalogId` returned by `models`. The ID is a path in the official Docs sitemap. For custom devices, inspect the operator profile and the device scan result. Public lookups never load operator tables, generated register rules or bundled search indexes.
-
-For [source files](../skills/robotis-integrate/references/dhi-source-workbench.md), use `repository` and `ref` in place of `package` and `profile`. To inspect a specific manual revision, replace `pinned` and `sourcePath` with `action:"code"`, `repository:"docs"`, the Git `ref` and the repository-relative `path`.
-
-### GitHub scope
-
-Without `repository`, live code lookup searches public ROBOTIS-GIT repository names, descriptions and READMEs. A server operator can set `CYCLO_GITHUB_PUBLIC_TOKEN` to a token limited to public repositories to use [GitHub code search](https://docs.github.com/en/rest/search/search#search-code) for organization-wide code queries. Only that endpoint receives the token. The server ignores Git credentials and other token variables. It filters results to public ROBOTIS-GIT repositories. Authenticated searches run online only and bypass the cache.
-
-For a single repository, pass its name or `ROBOTIS-GIT/name`. The two supported upstream repositories are `ros-controls/ros2_control` and `ros-controls/ros2_controllers`. The server resolves the default branch or an explicit `ref` (branch, tag or commit) before reading files. Search compares paths and inspects up to eight candidate files per call. Check `inspected`, `unreadable`, `truncated` and `nextOffset` before concluding that a symbol is missing. For reproducible reads, pass the returned `revision` as `ref`.
-
-```json
-{"action":"code","repository":"DynamixelSDK","path":"python/src/dynamixel_sdk/group_sync_write.py","startLine":1,"lineCount":30}
-```
-
-### Regional shops
-
-`region` defaults to `all`. Choose [`korea`](https://shop-kr.robotis.com/shop/), [`international`](https://shop-global.robotis.com/shop/), [`america`](https://robotis.us/) or [`japan`](https://e-shop.robotis.co.jp/) to limit the shop portion of a search. When a search starts with a model number followed by a topic, the shops receive only the model name. Use `action:"shop"` to send the full query to shops and skip Docs and GitHub. Korea and International accept 2 to 20 characters. For an offline lookup, repeat a previous product search with `live:false`.
-
-Compact results use the search response. Full detail also reads up to three product pages per selected shop where needed. Check the listed currency and variant. Japan reports prices by variant, with tax-inclusive totals when available. An order button alone does not establish stock. Check the linked page before quoting current terms.
-
-### Freshness and failures
-
-Check `origin`, `searchedAt`, `oldestRetrieval` and the per-site `searches` where available. Every live lookup contacts the selected sources. If the server confirms that a saved response is current (HTTP 304), the client reuses it. A failed live request never falls back to older content. A partial response indicates missing results from one or more sources. An empty list on a successful site means no matches.
-
-With `live:false` the client reads only cached responses, including the sitemap needed for model lookups. A missing response produces an error or partial results when other sites have cached data. A cold cache cannot answer queries. Saved responses can be older than the current website.
-
-The server keeps up to 16 responses in memory and 64 on disk under `CYCLO_SOURCE_CACHE` or `$XDG_CACHE_HOME/cyclo-ai/sources` (default `~/.cache/cyclo-ai/sources`). Cached public responses can contain the original search terms.
+The server no longer reads `CYCLO_SOURCE_CACHE` or `CYCLO_GITHUB_PUBLIC_TOKEN`. Remove these settings from the server environment. Old cache files may contain search terms and remain on disk. `CYCLO_OFFLINE=1` disables device access only.

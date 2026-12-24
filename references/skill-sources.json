@@ -1,0 +1,1452 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-24",
+  "sources": [
+    {
+      "repository": "ROBOTIS-GIT/docs",
+      "branch": "main",
+      "baselineCommit": "b7dd33c04ec9a24b06a59e0e1e22939d52e35f3f",
+      "watchPaths": [
+        "docusaurus/docs/systems/aisapiens/",
+        "docusaurus/docs/systems/aiworker/",
+        "docusaurus/docs/systems/omx/",
+        "docusaurus/docs/systems/omy/",
+        "docusaurus/omx-assembly/",
+        "docusaurus/scripts/check-omx-output.mjs",
+        "docusaurus/static/img/systems/aisapiens/",
+        "docusaurus/static/img/systems/aiworker/",
+        "docusaurus/static/img/systems/omx/",
+        "docusaurus/static/img/systems/omy/",
+        "docusaurus/docs/software/cyclo/",
+        "docusaurus/src/",
+        "docusaurus/sidebars.ts",
+        "docusaurus/docs/systems/_partials/",
+        "docusaurus/sidebars/",
+        "docusaurus/docusaurus.config.ts"
+      ],
+      "pathSkills": [
+        {
+          "paths": [
+            "docusaurus/docs/systems/aisapiens/",
+            "docusaurus/sidebars/aisapiens.ts",
+            "docusaurus/src/components/AiSapiensRemote/",
+            "docusaurus/src/components/AiSapiensUrdfViewer/",
+            "docusaurus/src/components/BlinkWorldModelDemo/",
+            "docusaurus/src/components/MotionConversion/",
+            "docusaurus/static/img/systems/aisapiens/"
+          ],
+          "skills": [
+            "ai-sapiens-connectivity",
+            "ai-sapiens-control",
+            "ai-sapiens-diagnostics",
+            "ai-sapiens-docs",
+            "ai-sapiens-motion-sources",
+            "ai-sapiens-operation",
+            "ai-sapiens-sim2real",
+            "ai-sapiens-video-mimic",
+            "ai-sapiens-walking"
+          ]
+        },
+        {
+          "paths": [
+            "docusaurus/docs/systems/aiworker/",
+            "docusaurus/sidebars/aiworker.ts",
+            "docusaurus/src/components/AiWorkerNetworkDiagram/",
+            "docusaurus/src/components/AiWorkerUnboxing/",
+            "docusaurus/static/img/systems/aiworker/"
+          ],
+          "skills": ["ai-worker", "ai-worker-control", "ai-worker-learning", "ai-worker-setup", "ai-worker-teleop"]
+        },
+        {
+          "paths": [
+            "docusaurus/docs/systems/omx/",
+            "docusaurus/sidebars/omx.ts",
+            "docusaurus/static/img/systems/omx/"
+          ],
+          "skills": ["omx", "omx-control", "omx-learning", "omx-setup", "omx-teleop"]
+        },
+        {
+          "paths": [
+            "docusaurus/omx-assembly/",
+            "docusaurus/scripts/check-omx-output.mjs",
+            "docusaurus/src/components/OmxAssemblyGuide/",
+            "docusaurus/docs/systems/omx/quick_start_guide/assembly_guide.mdx",
+            "docusaurus/static/img/systems/omx/assembly_guide/"
+          ],
+          "skills": ["omx", "omx-setup"]
+        },
+        {
+          "paths": [
+            "docusaurus/docs/systems/omy/",
+            "docusaurus/sidebars/omy.ts",
+            "docusaurus/src/components/OmyNetworkDiagram/",
+            "docusaurus/static/img/systems/omy/"
+          ],
+          "skills": ["omy", "omy-control", "omy-learning", "omy-setup", "omy-teleop"]
+        }
+      ],
+      "skills": [
+        "ai-sapiens-connectivity",
+        "ai-sapiens-control",
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-docs",
+        "ai-sapiens-motion-sources",
+        "ai-sapiens-operation",
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic",
+        "ai-sapiens-walking",
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-learning",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/ai_sapiens",
+      "branch": "main",
+      "baselineCommit": "dbccbbbb2041fbb01bb61e3d45b1ce06b01a32db",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-connectivity",
+        "ai-sapiens-control",
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-docs",
+        "ai-sapiens-motion-sources",
+        "ai-sapiens-operation",
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic",
+        "ai-sapiens-walking"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/ai_sapiens",
+      "branch": "jazzy",
+      "baselineCommit": "94280698c0db546ee148327600fe60ed7087b317",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-connectivity",
+        "ai-sapiens-control",
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-docs",
+        "ai-sapiens-motion-sources",
+        "ai-sapiens-operation",
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic",
+        "ai-sapiens-walking"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_lab",
+      "branch": "main",
+      "baselineCommit": "b625dffa0b1ba7969c1b2f15dabb1541abe9bc03",
+      "watchPaths": [
+        "README.md",
+        ".gitmodules",
+        "docker/",
+        "requirements/",
+        "scripts/",
+        "source/",
+        "third_party/"
+      ],
+      "pathSkills": [
+        {
+          "paths": [
+            "scripts/tools/motion/",
+            "source/cyclo_lab/data/motions/",
+            "source/cyclo_lab/cyclo_lab/utils/k1_kinematics.py",
+            "source/cyclo_lab/cyclo_lab/utils/k1_motion_physics.py",
+            "source/cyclo_lab/cyclo_lab/utils/k1_motion_profile.json",
+            "source/cyclo_lab/cyclo_lab/utils/k1_motion_validation.py",
+            "third_party/ai_sapiens"
+          ],
+          "skills": [
+            "ai-sapiens-diagnostics",
+            "ai-sapiens-motion-sources",
+            "ai-sapiens-sim2real",
+            "ai-sapiens-video-mimic",
+            "ai-sapiens-walking"
+          ]
+        },
+        {
+          "paths": [
+            "source/cyclo_lab/cyclo_lab/manager_based/mimic/",
+            "source/cyclo_lab/cyclo_lab/manager_based/locomotion/",
+            "requirements/supermimic.txt",
+            "third_party/blinkmimic",
+            "third_party/supermimic"
+          ],
+          "skills": [
+            "ai-sapiens-diagnostics",
+            "ai-sapiens-sim2real",
+            "ai-sapiens-video-mimic",
+            "ai-sapiens-walking"
+          ]
+        },
+        {
+          "paths": [
+            "source/cyclo_lab/cyclo_lab/robot_specs/omy/",
+            "source/cyclo_lab/cyclo_lab/runtime/sdk/omy.py",
+            "scripts/sim2real/reinforcement_learning/inference/OMY/"
+          ],
+          "skills": ["omy", "omy-control", "omy-learning"]
+        },
+        {
+          "paths": [
+            "source/cyclo_lab/cyclo_lab/robot_specs/ffw/",
+            "source/cyclo_lab/cyclo_lab/runtime/sdk/ffw_sg2.py",
+            "source/cyclo_lab/data/robots/FFW/"
+          ],
+          "skills": ["ai-worker", "ai-worker-control", "ai-worker-learning", "ai-worker-teleop"]
+        }
+      ],
+      "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-motion-sources",
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic",
+        "ai-sapiens-walking",
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-teleop",
+        "omy",
+        "omy-control",
+        "omy-learning"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_lab",
+      "branch": "k1/isaacsim-6-newton",
+      "baselineCommit": "5bab7425d0ce32ad6739b5c7b9a1a56e3f8ee3c2",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-motion-sources",
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic",
+        "ai-sapiens-walking"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_mjlab",
+      "branch": "main",
+      "baselineCommit": "6b4767a1dfe4e1bd48a4b453b2efdb8403f5aaac",
+      "watchPaths": [
+        "README.md",
+        "pyproject.toml",
+        ".gitmodules",
+        "requirements.lock",
+        "docker/",
+        "docs/",
+        "scripts/",
+        "source/",
+        "third_party/"
+      ],
+      "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-motion-sources",
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic",
+        "ai-sapiens-walking"
+      ]
+    },
+    {
+      "repository": "mujocolab/mjlab",
+      "branch": "main",
+      "baselineCommit": "ee7df0329cac999e9dec69415ee2346151fc9be9",
+      "watchPaths": [
+        "src/mjlab/",
+        "pyproject.toml"
+      ],
+      "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic",
+        "ai-sapiens-walking"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/GEM-X",
+      "branch": "main",
+      "baselineCommit": "db9443389c48b247b7939dea72c9ec60fbb219a2",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-motion-sources",
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/soma-retargeter",
+      "branch": "main",
+      "baselineCommit": "a1c6ddde9d559f1ce56881c6cc7a421f34bb4152",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-motion-sources",
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/kimodo",
+      "branch": "fix/bvh-export-rotation-fidelity",
+      "baselineCommit": "bd01584b7cfd53e37ab03d7bcbac7b1a318a0455",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-motion-sources",
+        "ai-sapiens-video-mimic"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/UMR",
+      "branch": "feature-k1-smplh-support",
+      "baselineCommit": "7b12a01f8cb35989b96173cad945e5f3d4601cdc",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-docs",
+        "ai-sapiens-motion-sources",
+        "ai-sapiens-video-mimic"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/ai_worker",
+      "branch": "main",
+      "baselineCommit": "7225036a2922ed0a919ecf1e2d3c3e2b2fd21ab5",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/ai_worker",
+      "branch": "jazzy",
+      "baselineCommit": "f284dac5275dc8dc24afa5f3eb25a8cf7e872a90",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/open_manipulator",
+      "branch": "main",
+      "baselineCommit": "9d66eee9d563c30df8776dff8681d80279d877e1",
+      "watchPaths": [
+        "/"
+      ],
+      "pathSkills": [
+        {
+          "paths": [
+            "open_manipulator_bringup/config/omx_f/",
+            "open_manipulator_bringup/config/omx_f_follower_ai/",
+            "open_manipulator_bringup/config/omx_l_leader_ai/",
+            "open_manipulator_bringup/launch/omx_ai.launch.py",
+            "open_manipulator_bringup/launch/omx_f.launch.py",
+            "open_manipulator_bringup/launch/omx_f_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omx_f_follower_ai_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omx_f_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omx_l_leader_ai.launch.py"
+          ],
+          "skills": ["omx", "omx-control", "omx-learning", "omx-setup", "omx-teleop"]
+        },
+        {
+          "paths": [
+            "open_manipulator_bringup/config/omy_3m/",
+            "open_manipulator_bringup/config/omy_f3m/",
+            "open_manipulator_bringup/config/omy_f3m_follower_ai/",
+            "open_manipulator_bringup/config/omy_f3m_leader_ai/",
+            "open_manipulator_bringup/config/omy_l100_follower_ai/",
+            "open_manipulator_bringup/config/omy_l100_leader_ai/",
+            "open_manipulator_bringup/launch/omy_3m.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_pack.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_unpack.launch.py",
+            "open_manipulator_bringup/launch/omy_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_ai_reverse.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_follower_ai_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_leader_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_l100_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_l100_leader_ai.launch.py"
+          ],
+          "skills": ["omy", "omy-control", "omy-learning", "omy-setup", "omy-teleop"]
+        }
+      ],
+      "skills": [
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-learning",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/open_manipulator",
+      "branch": "jazzy",
+      "baselineCommit": "17efe42bd1df178fa44d49c43250fc4304343dbb",
+      "watchPaths": [
+        "/"
+      ],
+      "pathSkills": [
+        {
+          "paths": [
+            "open_manipulator_bringup/config/omx_f/",
+            "open_manipulator_bringup/config/omx_f_follower_ai/",
+            "open_manipulator_bringup/config/omx_l_leader_ai/",
+            "open_manipulator_bringup/launch/omx_ai.launch.py",
+            "open_manipulator_bringup/launch/omx_f.launch.py",
+            "open_manipulator_bringup/launch/omx_f_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omx_f_follower_ai_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omx_f_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omx_l_leader_ai.launch.py"
+          ],
+          "skills": ["omx", "omx-control", "omx-learning", "omx-setup", "omx-teleop"]
+        },
+        {
+          "paths": [
+            "open_manipulator_bringup/config/omy_3m/",
+            "open_manipulator_bringup/config/omy_f3m/",
+            "open_manipulator_bringup/config/omy_f3m_follower_ai/",
+            "open_manipulator_bringup/config/omy_f3m_leader_ai/",
+            "open_manipulator_bringup/config/omy_l100_follower_ai/",
+            "open_manipulator_bringup/config/omy_l100_leader_ai/",
+            "open_manipulator_bringup/launch/omy_3m.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_pack.launch.py",
+            "open_manipulator_bringup/launch/omy_3m_unpack.launch.py",
+            "open_manipulator_bringup/launch/omy_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_ai_reverse.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_follower_ai_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_gazebo.launch.py",
+            "open_manipulator_bringup/launch/omy_f3m_leader_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_l100_follower_ai.launch.py",
+            "open_manipulator_bringup/launch/omy_l100_leader_ai.launch.py"
+          ],
+          "skills": ["omy", "omy-control", "omy-learning", "omy-setup", "omy-teleop"]
+        }
+      ],
+      "skills": [
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-learning",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_intelligence",
+      "branch": "main",
+      "baselineCommit": "350677812ab7d1eb7f2526991aa6463a063bee35",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-learning",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_intelligence",
+      "branch": "jazzy",
+      "baselineCommit": "2e4e9f75ac0c2efcbb41104f07bd630423df986b",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-learning",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/physical_ai_tools",
+      "branch": "main",
+      "baselineCommit": "83f8261e46b70884e4bbb692108d48f7fb36ca40",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "omx-learning",
+        "omx-setup",
+        "omy-learning",
+        "omy-setup"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/physical_ai_tools",
+      "branch": "jazzy",
+      "baselineCommit": "96f9b1d7ceb967594b8e7f09f020fb02bf1b2b80",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "omx-learning",
+        "omx-setup",
+        "omy-learning",
+        "omy-setup"
+      ]
+    },
+    {
+      "repository": "huggingface/lerobot",
+      "branch": "main",
+      "baselineCommit": "e536ac5e4b6f692a05f69b40078ea16ce2faa8fd",
+      "watchPaths": [
+        "README.md",
+        "pyproject.toml",
+        "docs/",
+        "src/lerobot/",
+        "scripts/",
+        "examples/",
+        "uv.lock",
+        "setup.py"
+      ],
+      "skills": [
+        "ai-worker-learning",
+        "omx",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy-learning"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/lerobot-cyclo",
+      "branch": "main",
+      "baselineCommit": "6063702c22f36e34f0e5260ef3e794bc567b610d",
+      "watchPaths": [
+        "README.md",
+        "pyproject.toml",
+        "docker/",
+        "src/",
+        "scripts/",
+        "docs/",
+        "uv.lock",
+        "setup.py"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-learning",
+        "omx",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-learning"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/zenoh_ros2_sdk",
+      "branch": "main",
+      "baselineCommit": "be2c4d4595305a9c282fca09820a8b3bfb8076a3",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-connectivity",
+        "ai-sapiens-control",
+        "ai-sapiens-diagnostics",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx-control",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy-control",
+        "omy-learning",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/dynamixel_hardware_interface",
+      "branch": "main",
+      "baselineCommit": "1fb60a5e5157886422a24af000527891274f65ad",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-control",
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-sim2real",
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/dynamixel_hardware_interface",
+      "branch": "jazzy",
+      "baselineCommit": "1255c42ab41233d8ce8059ed6a8f4202cd424cc8",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-control",
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-sim2real",
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_control",
+      "branch": "main",
+      "baselineCommit": "c01e432239ba67471939970570835afa977dece4",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-learning",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_control",
+      "branch": "jazzy",
+      "baselineCommit": "1e656bc58f27cc6a67de39632ed490a4d3054638",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-learning",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_manager",
+      "branch": "main",
+      "baselineCommit": "0868fa247ae41c03cfbe32f3be2037c85abc1629",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-operation",
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx-control",
+        "omx-setup",
+        "omx-teleop",
+        "omy-control",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/vuer",
+      "branch": "main",
+      "baselineCommit": "10e30b5c7f4ad219048819371821ce619f952d43",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-setup",
+        "ai-worker-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/vuer",
+      "branch": "v0.1.6-robotis",
+      "baselineCommit": "134cb3a5654435c68207cecb8eb42734b0967c3a",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-setup",
+        "ai-worker-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/robotis_applications",
+      "branch": "jazzy",
+      "baselineCommit": "f235032530144e1a65a6268463b9283496b0446c",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup",
+        "ai-worker-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/robotis_applications",
+      "branch": "main",
+      "baselineCommit": "c9441eded7c2e1920170b6538b89e1dfcb674a7e",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup",
+        "ai-worker-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo",
+      "branch": "main",
+      "baselineCommit": "6a9f14fa5c0fffd86b3da92db7e1144bd1934d92",
+      "watchPaths": [
+        "README.md"
+      ],
+      "skills": [
+        "ai-sapiens-docs",
+        "ai-worker",
+        "omx",
+        "omy"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_os",
+      "branch": "main",
+      "baselineCommit": "47f412f55abd3ab3ba4099deaa2934f018c63a27",
+      "watchPaths": [
+        "/"
+      ],
+      "pathSkills": [
+        {
+          "paths": [
+            "kas/aisapiens-k1.yml",
+            "docs/flash-aisapiens.md",
+            "meta-cyclo/recipes-core/images/cyclo-image-aisapiens.bb"
+          ],
+          "skills": [
+            "ai-sapiens-connectivity",
+            "ai-sapiens-diagnostics",
+            "ai-sapiens-docs",
+            "ai-sapiens-operation",
+            "ai-sapiens-sim2real"
+          ]
+        },
+        {
+          "paths": [
+            "kas/omy.yml",
+            "meta-cyclo-omy/",
+            "meta-cyclo/recipes-core/images/cyclo-image-omy.bb"
+          ],
+          "skills": ["omy", "omy-control", "omy-setup"]
+        }
+      ],
+      "skills": [
+        "ai-sapiens-connectivity",
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-docs",
+        "ai-sapiens-operation",
+        "ai-sapiens-sim2real",
+        "omy",
+        "omy-control",
+        "omy-setup"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_firmware",
+      "branch": "main",
+      "baselineCommit": "21c697db1446f0a1d8fa2eeca2b9a77d8bfc1e10",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-connectivity",
+        "ai-sapiens-control",
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-docs",
+        "ai-sapiens-operation"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/radiomaster_sdcard",
+      "branch": "main",
+      "baselineCommit": "af561b966937c69d0fd7f2045748133bdf693eb9",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-docs",
+        "ai-sapiens-operation"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/edgetx",
+      "branch": "feature-k1-edgetx",
+      "baselineCommit": "c278d66ef8631d41b1fd5a2c939ca86aa1204831",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-docs",
+        "ai-sapiens-operation"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/ExpressLRS",
+      "branch": "feature-k1-rx",
+      "baselineCommit": "5ad8f1a31b15107d87de8628da82837cc623154b",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-docs",
+        "ai-sapiens-operation"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/Targets",
+      "branch": "feature-ai-sapiens-rx",
+      "baselineCommit": "1835b09eb8cbdfc8c9ccc8a45e39d83cdad8322e",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-docs",
+        "ai-sapiens-operation"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/supermimic",
+      "branch": "feature-cyclo-native",
+      "baselineCommit": "a03f646d79bd92136b18095388b064e2ebe6dced",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic",
+        "ai-sapiens-walking"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/blinkmimic",
+      "branch": "feature-cyclo-native",
+      "baselineCommit": "722bdce8f745037d34957e6de2376f13247a09f3",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic",
+        "ai-sapiens-walking"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/robotis_mujoco_menagerie",
+      "branch": "main",
+      "baselineCommit": "d8344c0dbe7a00208d0301111523dde65efc174a",
+      "watchPaths": [
+        "README.md",
+        "robotis_ffw/",
+        "robotis_omx/",
+        "robotis_omy/"
+      ],
+      "pathSkills": [
+        {
+          "paths": ["robotis_ffw/"],
+          "skills": ["ai-worker", "ai-worker-control", "ai-worker-learning"]
+        },
+        {
+          "paths": ["robotis_omx/"],
+          "skills": ["omx", "omx-control", "omx-learning"]
+        },
+        {
+          "paths": ["robotis_omy/"],
+          "skills": ["omy", "omy-control", "omy-learning"]
+        }
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omy",
+        "omy-control",
+        "omy-learning"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/robotis_mujoco_menagerie",
+      "branch": "feature-ai-sapiens-k1",
+      "baselineCommit": "fabcc9953facd73ccbf257b5db0090dd9365fe6b",
+      "watchPaths": [
+        "README.md",
+        "robotis_ai_sapiens_k1/"
+      ],
+      "skills": [
+        "ai-sapiens-docs",
+        "ai-sapiens-sim2real",
+        "ai-sapiens-video-mimic"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/mujoco_menagerie",
+      "branch": "feature-add-robotis-ai-sapiens-k1",
+      "baselineCommit": "a24fe96e848f25568fab7e6a9d8478ecb4bb2318",
+      "watchPaths": [
+        "robotis_ai_sapiens_k1/"
+      ],
+      "skills": [
+        "ai-sapiens-docs",
+        "ai-sapiens-sim2real"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/mujoco_menagerie",
+      "branch": "feature-add-robotis-omy-3m",
+      "baselineCommit": "8a8516b525d886505411dd74b5c81e57212bbcc6",
+      "watchPaths": [
+        "robotis_omy_3m/"
+      ],
+      "skills": [
+        "omy",
+        "omy-control",
+        "omy-learning"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/mujoco_menagerie",
+      "branch": "feature-add-robotis-robots",
+      "baselineCommit": "d7bd04d5c87bbe46a2d0d4b0a033c51ea0b6d3dc",
+      "watchPaths": [
+        "robotis_ffw/",
+        "robotis_omx/",
+        "robotis_omy/"
+      ],
+      "pathSkills": [
+        {
+          "paths": ["robotis_ffw/"],
+          "skills": ["ai-worker", "ai-worker-control", "ai-worker-learning"]
+        },
+        {
+          "paths": ["robotis_omx/"],
+          "skills": ["omx", "omx-control", "omx-learning"]
+        },
+        {
+          "paths": ["robotis_omy/"],
+          "skills": ["omy", "omy-control", "omy-learning"]
+        }
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omy",
+        "omy-control",
+        "omy-learning"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/robot_descriptions.py",
+      "branch": "feature-support-open-manipulator",
+      "baselineCommit": "e65d5e9939354b6ebc28c811a370badb377fb1cd",
+      "watchPaths": [
+        "robot_descriptions/",
+        "README.md"
+      ],
+      "skills": [
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omx-setup",
+        "omy",
+        "omy-control",
+        "omy-learning",
+        "omy-setup"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/robotis_interfaces",
+      "branch": "main",
+      "baselineCommit": "9ce658bb291736a551f52bed1f293de0e185710a",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-learning",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/robotis_interfaces",
+      "branch": "jazzy",
+      "baselineCommit": "180e6d5847a9a51b9f850aadde34ccd6826b5da2",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-learning",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/DynamixelSDK",
+      "branch": "main",
+      "baselineCommit": "1710dbd784d0ccf59ce1cdb3ac85a811e6726b06",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-control",
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-sim2real",
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/DynamixelSDK",
+      "branch": "jazzy",
+      "baselineCommit": "516ae8632c593d7c84afd2bdee2a2fac965305cc",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-control",
+        "ai-sapiens-diagnostics",
+        "ai-sapiens-sim2real",
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/dynamixel_interfaces",
+      "branch": "main",
+      "baselineCommit": "e3937384b79e69b56ae575d5e53cd12fecaa1418",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/dynamixel_interfaces",
+      "branch": "jazzy",
+      "baselineCommit": "3392e1214c62c7ee9e05ccc811e3e829c063bae8",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-setup",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-setup",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/robotis_hand",
+      "branch": "main",
+      "baselineCommit": "97673ac09a162d583285caef40ecf831810598a6",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/robotis_hand",
+      "branch": "jazzy",
+      "baselineCommit": "62a079b3732d3ad73a43c1e4ed55d606ba1b3d16",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-setup",
+        "ai-worker-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_solution",
+      "branch": "main",
+      "baselineCommit": "71cade72e598d35ad73000e0811e31f09ebc6034",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/cyclo_solution",
+      "branch": "jazzy",
+      "baselineCommit": "35f5923226b1a3ec714046bbd79b39870cb0f041",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/dual_laser_merger",
+      "branch": "jazzy",
+      "baselineCommit": "e354b5f289ae579422a3fcd0495df17fc5dc27ab",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/Lakibeam_ROS2_Driver",
+      "branch": "jazzy",
+      "baselineCommit": "248a0cc4111e613bd9975e287371d58a3c3a3b0d",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-setup"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/Isaac-GR00T-n1.7",
+      "branch": "main",
+      "baselineCommit": "e81d02b5c561dfafd0556f2a4a602016e670920c",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-learning",
+        "omx-learning",
+        "omy-learning"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/lerobot",
+      "branch": "feature-omx-devel",
+      "baselineCommit": "38af9cb920a7a0a2f34285d6f5593b0e8be83bc7",
+      "watchPaths": [
+        "src/lerobot/",
+        "pyproject.toml"
+      ],
+      "skills": [
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/lerobot",
+      "branch": "feature-omx-native",
+      "baselineCommit": "55459198ce42e3627836065a4984a258164933bb",
+      "watchPaths": [
+        "src/lerobot/",
+        "pyproject.toml"
+      ],
+      "skills": [
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omx-setup",
+        "omx-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/lerobot_robot_ros2_zenoh",
+      "branch": "main",
+      "baselineCommit": "48d1fa5be557d352ee2e0e2a69c6527e77303d1d",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-control",
+        "ai-worker-learning",
+        "ai-worker-teleop",
+        "omx",
+        "omx-control",
+        "omx-learning",
+        "omx-teleop",
+        "omy",
+        "omy-control",
+        "omy-learning",
+        "omy-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/lerobot_robot_ros2_zenoh",
+      "branch": "feature-k1-a2",
+      "baselineCommit": "a068cf5b128d5dc2d0ffbc757d8164642a1b6812",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-connectivity",
+        "ai-sapiens-control",
+        "ai-sapiens-docs"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/lerobot_robot_ros2_zenoh",
+      "branch": "feature-k1-wbc",
+      "baselineCommit": "eff53d6eac08307a5e3cc5b2fc0cd85917062881",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-sapiens-connectivity",
+        "ai-sapiens-control",
+        "ai-sapiens-docs"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/OpenRB-150",
+      "branch": "master",
+      "baselineCommit": "de5abf4db09a0467594a88c616032e00a5df5888",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "omx",
+        "omx-control",
+        "omx-setup",
+        "omx-teleop"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/Dynamixel2Arduino",
+      "branch": "master",
+      "baselineCommit": "89f1387f6973a4acf4911785d741db2b99afa2bb",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "omx",
+        "omx-control",
+        "omx-setup"
+      ]
+    },
+    {
+      "repository": "ROBOTIS-GIT/robotis_dds_python",
+      "branch": "main",
+      "baselineCommit": "46a742378c2c05307cb22f2dd6bbd2b7c587d274",
+      "watchPaths": [
+        "/"
+      ],
+      "skills": [
+        "ai-worker",
+        "ai-worker-learning",
+        "ai-worker-teleop"
+      ]
+    }
+  ]
+}
