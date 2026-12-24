@@ -75,6 +75,8 @@ Replace the port and baud rate with your connection details. Motors sharing a bu
 
 > Help me prepare a ROS 2 control configuration for my DYNAMIXEL-powered robot. Ask for the joint layout and actuator models you need.
 
+For AI Sapiens, AI Worker, OMY and OMX, tell the agent which release or checkout you use. The skills [check version-specific instructions](references/source-resolution.md) against the selected build. A [daily GitHub check](CONTRIBUTING.md#check-upstream-changes) flags upstream changes for review. It leaves installed software and published skills untouched.
+
 ## Supported workflows
 
 | Hardware or product | Workflows |

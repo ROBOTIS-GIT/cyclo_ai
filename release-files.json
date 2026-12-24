@@ -6,6 +6,7 @@
   ".github/workflows/offline.yml",
   ".github/workflows/release-package.yml",
   ".github/workflows/release.yml",
+  ".github/workflows/skill-source-check.yml",
   ".gitignore",
   "CHANGELOG.md",
   "CONTRIBUTING.md",

@@ -92,6 +92,12 @@ def check(url):
             length = r.headers.get("Content-Length")
             if length is not None and len(data) != int(length):
                 raise ValueError(f"Content-Length declares {length} bytes, received {len(data)}")
+            if urllib.parse.urlsplit(r.url).hostname == DOCS and re.search(
+                rb"<title\b[^>]*>\s*(?:page\s+moved|page\s+not\s+found|404)\b",
+                data,
+                re.I,
+            ):
+                raise ValueError("Manual page moved or missing despite HTTP success")
             fragment = urllib.parse.unquote(urllib.parse.urlparse(url).fragment)
             if fragment:
                 anchors = Anchors()

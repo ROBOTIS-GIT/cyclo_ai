@@ -101,6 +101,7 @@ class Sources(unittest.TestCase):
             "exception": 10,
             "hardware": 10,
             "core": 12,
+            "version": 18,
         }
         expected = {f"{k}-{i:02d}" for k, n in counts.items() for i in range(1, n + 1)}
         for name in ("prompts.json", "criteria.json"):
@@ -165,6 +166,19 @@ class Sources(unittest.TestCase):
             network.assert_not_called()
         self.assertFalse(links.official_url("https://github.com/untrusted/manual"))
         self.assertFalse(links.official_url("https://docs.robotis.com:invalid/docs/"))
+
+    def test_manual_notice_is_not_a_successful_lookup(self):
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.status = 200
+        response.headers = {}
+        response.url = "https://docs.robotis.com/docs/systems/aisapiens/"
+        with patch.object(links.urllib.request, "build_opener") as network:
+            network.return_value.open.return_value = response
+            for title in ("Page moved", "Page Not Found | ROBOTIS Docs", "404"):
+                with self.subTest(title=title):
+                    response.read.return_value = f"<title data-rh=true>{title}</title>".encode()
+                    self.assertIn("moved or missing", links.check(response.url)["error"])
 
     def test_link_check_requires_actual_anchor_and_complete_bytes(self):
         response = MagicMock()

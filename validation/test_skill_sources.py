@@ -177,3 +177,22 @@ def test_live_cli_reports_api_failure_without_secrets(tmp_path, capsys, monkeypa
     report = json.loads(data)
     assert report["counts"]["unknown"] == len(report["sources"]) > 0
     assert "403" in report["sources"][0]["error"]
+
+
+def test_product_skills_link_to_version_selection(manifest):
+    names = {name for source in manifest["sources"] for name in source["skills"]}
+    for name in names:
+        skill = ROOT / "skills" / name / "SKILL.md"
+        assert "](../../references/source-resolution.md)" in skill.read_text(encoding="utf-8"), name
+
+
+def test_product_repository_links_are_tracked(manifest):
+    sources = manifest["sources"]
+    for name in {skill for source in sources for skill in source["skills"]}:
+        tracked = {row["repository"] for row in sources if name in row["skills"]}
+        for path in (ROOT / "skills" / name).rglob("*.md"):
+            links = re.findall(
+                r"https://github\.com/([\w-]+/[\w.-]+)", path.read_text(encoding="utf-8")
+            )
+            for link in links:
+                assert link.removesuffix(".git") in tracked, (path, link)

@@ -24,6 +24,23 @@ Read [architecture](references/architecture.md). Keep device semantics in contra
 - **MCP workflow:** test the complete user journey through `ClientSession` and an injected connection factory. Check that errors are actionable and permissions survive selection.
 - **Documentation/skills:** include a concrete successful example. For changes to research or routing, run the [skill evaluation](validation/skills/README.md) for the affected cases. Reuse established task authorization and ask users only for missing information.
 
+## Check upstream changes
+
+The [source list](references/skill-sources.json) maps product skills to public repositories and branches. A path ending in a slash covers its subtree. A single slash covers the repository. Other paths match one file.
+
+```sh
+python -I scripts/check_skill_sources.py
+python -I scripts/check_skill_sources.py --live --fail-on-change --output artifacts/skill-sources.json
+```
+
+The first command validates the list offline. The second queries GitHub and can use a read-only `GITHUB_TOKEN`. The [daily workflow](.github/workflows/skill-source-check.yml) runs the second command on the default branch. You can also run it manually. Download `skill-source-report` from the workflow run, including failed runs.
+
+- For the commands above, exit 0 means validation passed or no watched files changed. If you omit `--fail-on-change`, a successful live lookup also exits 0 when it finds changes. In live reports, `unchanged` means the branch still points to the baseline. `unrelated` means the changed files fell outside the watched paths.
+- Exit 1 with `--fail-on-change` means at least one watched path changed. Review the comparison links, including renamed files, and the affected skills.
+- Exit 2 means a validation, lookup or report error. Check for `unknown` results even when other sources changed. Resolve access problems, incomplete comparisons or rewritten history before advancing the baseline.
+
+Review changes against the [version selection rules](references/source-resolution.md). Check the current manual and the relevant launch files, parsers, task registrations or dependency pins. Run the affected [evaluation cases](validation/skills/README.md). Update the relevant `baselineCommit` values by hand after review and set `checkedOn` to the date of the full check. A branch comparison alone cannot detect a new tag on an existing commit, a changed deployment or a manually updated container.
+
 ## Before submitting
 
 ```sh
