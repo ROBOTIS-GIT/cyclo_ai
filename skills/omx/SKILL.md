@@ -5,7 +5,7 @@ description: Use when asking about ROBOTIS OMX models, specifications, official 
 
 # OMX
 
-For software questions, [match the target version](../../references/source-resolution.md) to the OpenMANIPULATOR checkout and ROS overlay or to the native LeRobot environment. Use the [official sources](references/sources.md) for the selected workflow. Answer in the user's language with direct citations and revision limits. Explanation-only requests do not require USB discovery or robot access.
+For software questions, [match the target version](../../references/source-resolution.md) to the OpenMANIPULATOR checkout and ROS overlay or to the native LeRobot environment. Use the [official sources](references/sources.md) for the selected workflow. Answer in the user's language with direct citations and revision limits. Explanation-only requests do not require USB discovery or robot access. Use the [OMX repositories](../../references/product-repositories.md#omx) to identify the serial bridge, ROS packages or native drivers.
 
 Distinguish OMX-L Leader, OMX-F Follower and OMX-AI set. Do not confuse OMX with OMY or OpenMANIPULATOR-X. Factory-preconfigured IDs and offsets are not a request for generic actuator setup or recalibration.
 

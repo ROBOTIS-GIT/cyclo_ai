@@ -5,7 +5,7 @@ description: Use when installing ROBOTIS AI Worker software, connecting by netwo
 
 # AI Worker Setup
 
-Read [execution boundaries](../../references/execution.md) and [check the target version](../../references/source-resolution.md) on each host. Compare the `ai_worker` checkout with the image and mounts in use. Read the matching [setup guide](../ai-worker/references/sources.md#product-and-setup) before proposing changes. This skill does not provision a robot connection or credentials.
+Read [execution boundaries](../../references/execution.md) and [check the target version](../../references/source-resolution.md) on each host. Compare the `ai_worker` checkout with the image and mounts in use. Read the matching [setup guide](../ai-worker/references/sources.md#product-and-setup) before proposing changes. This skill does not provision a robot connection or credentials. Compare the [AI Worker image dependencies](../../references/product-repositories.md#ai-worker) for the robot and user PC before suggesting driver changes.
 
 1. Identify the Follower model, revision and current setup stage. Distinguish tasks on the robot PC from those on the user PC. Inspect existing checkout, containers and services before proposing installation. Keep the documented ROS 2 Jazzy container distinct from the host OS. Check requirements before proposing driver changes.
 2. Retrieve the matching hardware/software setup sections. Prepare the documented Ethernet/Wi-Fi topology and serial-derived hostname. Confirm the physical serial, actual endpoint and SSH host key through a trusted channel before connecting. Stop on an unexplained mismatch. Do not guess a sample hostname or credentials. Preserve the current access path when changing networking.

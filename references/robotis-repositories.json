@@ -1,5 +1,5 @@
 {
-  "discoveredOn": "2026-10-24",
+  "discoveredOn": "2026-12-24",
   "owner": "ROBOTIS-GIT",
   "scope": "Public repository metadata only, no contents imported or validated. archived is not product lifecycle.",
   "repositories": [
@@ -57,7 +57,7 @@
       "description": "ROBOTIS Dynamixel SDK (Protocol1.0/2.0)",
       "html_url": "https://github.com/ROBOTIS-GIT/DynamixelSDK",
       "name": "DynamixelSDK",
-      "pushed_at": "2026-10-15T22:07:20Z"
+      "pushed_at": "2026-12-23T04:56:53Z"
     },
     {
       "archived": false,
@@ -97,7 +97,7 @@
       "description": "ROS packages for Turtlebot3",
       "html_url": "https://github.com/ROBOTIS-GIT/turtlebot3",
       "name": "turtlebot3",
-      "pushed_at": "2026-06-15T11:50:39Z"
+      "pushed_at": "2026-12-18T07:39:02Z"
     },
     {
       "archived": false,
@@ -145,7 +145,7 @@
       "description": "ROS package for HLDS HLS-LFCD LDS driver ",
       "html_url": "https://github.com/ROBOTIS-GIT/hls_lfcd_lds_driver",
       "name": "hls_lfcd_lds_driver",
-      "pushed_at": "2025-06-20T02:26:34Z"
+      "pushed_at": "2026-12-18T09:06:24Z"
     },
     {
       "archived": false,
@@ -153,7 +153,7 @@
       "description": "AI Manipulator and Open Manipulator",
       "html_url": "https://github.com/ROBOTIS-GIT/open_manipulator",
       "name": "open_manipulator",
-      "pushed_at": "2026-10-23T12:45:58Z"
+      "pushed_at": "2026-12-22T08:58:33Z"
     },
     {
       "archived": false,
@@ -260,7 +260,7 @@
       "pushed_at": "2025-03-18T07:04:43Z"
     },
     {
-      "archived": false,
+      "archived": true,
       "default_branch": "main",
       "description": "Message package for dynamixel-workbench",
       "html_url": "https://github.com/ROBOTIS-GIT/dynamixel-workbench-msgs",
@@ -705,7 +705,7 @@
       "description": "ROS Packages for RH-P12-RN(A)",
       "html_url": "https://github.com/ROBOTIS-GIT/RH-P12-RN-A",
       "name": "RH-P12-RN-A",
-      "pushed_at": "2025-07-14T11:11:38Z"
+      "pushed_at": "2026-12-18T08:49:56Z"
     },
     {
       "archived": false,
@@ -849,7 +849,7 @@
       "description": "ROS package for TurtleBot3 LD08 Lidar",
       "html_url": "https://github.com/ROBOTIS-GIT/ld08_driver",
       "name": "ld08_driver",
-      "pushed_at": "2025-06-20T02:24:57Z"
+      "pushed_at": "2026-12-18T09:03:22Z"
     },
     {
       "archived": false,
@@ -857,7 +857,7 @@
       "description": "ROS 2 package providing a hardware interface for controlling Dynamixel motors via the ros2_control framework. This repository includes the dynamixel_hardware_interface plugin for seamless integration with ROS 2. ",
       "html_url": "https://github.com/ROBOTIS-GIT/dynamixel_hardware_interface",
       "name": "dynamixel_hardware_interface",
-      "pushed_at": "2026-10-08T11:21:23Z"
+      "pushed_at": "2026-12-22T12:25:32Z"
     },
     {
       "archived": false,
@@ -865,7 +865,7 @@
       "description": "Provides interfaces (msgs) for the dynamixel_hardware_interface.",
       "html_url": "https://github.com/ROBOTIS-GIT/dynamixel_interfaces",
       "name": "dynamixel_interfaces",
-      "pushed_at": "2025-06-20T02:37:29Z"
+      "pushed_at": "2026-12-18T08:39:53Z"
     },
     {
       "archived": false,
@@ -897,7 +897,7 @@
       "description": "AI Worker: FFW (Freedom From Work)",
       "html_url": "https://github.com/ROBOTIS-GIT/ai_worker",
       "name": "ai_worker",
-      "pushed_at": "2026-10-22T23:15:09Z"
+      "pushed_at": "2026-12-23T07:30:35Z"
     },
     {
       "archived": false,
@@ -910,7 +910,7 @@
     {
       "archived": false,
       "default_branch": "feature-omx-devel",
-      "description": "\ud83e\udd17 LeRobot: Making AI for Robotics more accessible with end-to-end learning",
+      "description": "🤗 LeRobot: Making AI for Robotics more accessible with end-to-end learning",
       "html_url": "https://github.com/ROBOTIS-GIT/lerobot",
       "name": "lerobot",
       "pushed_at": "2026-01-22T14:14:53Z"
@@ -921,7 +921,7 @@
       "description": "ROBOTIS Physical AI Tools: Physical AI Development Interface with LeRobot and ROS 2",
       "html_url": "https://github.com/ROBOTIS-GIT/physical_ai_tools",
       "name": "physical_ai_tools",
-      "pushed_at": "2026-06-26T08:37:24Z"
+      "pushed_at": "2026-11-09T23:58:23Z"
     },
     {
       "archived": false,
@@ -937,7 +937,7 @@
       "description": "ROS package for LDS-03 (COIN-D4) Lidar",
       "html_url": "https://github.com/ROBOTIS-GIT/coin_d4_driver",
       "name": "coin_d4_driver",
-      "pushed_at": "2025-07-14T06:40:15Z"
+      "pushed_at": "2026-12-18T09:03:55Z"
     },
     {
       "archived": false,
@@ -953,7 +953,7 @@
       "description": "This repository provides tutorials for reinforcement learning and imitation learning using ROBOTIS robots, and supports Sim2Real functionality for deploying the learned policies on real robots.",
       "html_url": "https://github.com/ROBOTIS-GIT/cyclo_lab",
       "name": "cyclo_lab",
-      "pushed_at": "2026-10-12T08:16:27Z"
+      "pushed_at": "2026-12-22T09:11:16Z"
     },
     {
       "archived": false,
@@ -969,7 +969,7 @@
       "description": "ROS Packages for Robotis Hand",
       "html_url": "https://github.com/ROBOTIS-GIT/robotis_hand",
       "name": "robotis_hand",
-      "pushed_at": "2026-10-16T03:25:34Z"
+      "pushed_at": "2026-12-18T07:20:13Z"
     },
     {
       "archived": false,
@@ -1009,7 +1009,7 @@
       "description": "Vuer is a 3D visualization tool for robotics and VR applications.",
       "html_url": "https://github.com/ROBOTIS-GIT/vuer",
       "name": "vuer",
-      "pushed_at": "2026-08-10T05:48:45Z"
+      "pushed_at": "2026-12-15T07:30:50Z"
     },
     {
       "archived": false,
@@ -1017,7 +1017,7 @@
       "description": "Control packages for the ROBOTIS Physical AI lineup",
       "html_url": "https://github.com/ROBOTIS-GIT/cyclo_control",
       "name": "cyclo_control",
-      "pushed_at": "2026-10-22T05:01:30Z"
+      "pushed_at": "2026-12-18T06:15:19Z"
     },
     {
       "archived": false,
@@ -1041,7 +1041,7 @@
       "description": "Python SDK for ROS 2 communication via Zenoh - Use ROS 2 without ROS2 environment",
       "html_url": "https://github.com/ROBOTIS-GIT/zenoh_ros2_sdk",
       "name": "zenoh_ros2_sdk",
-      "pushed_at": "2026-07-06T01:48:21Z"
+      "pushed_at": "2026-10-27T02:22:33Z"
     },
     {
       "archived": false,
@@ -1081,7 +1081,7 @@
       "description": "ROS Packages for Robotis Applications",
       "html_url": "https://github.com/ROBOTIS-GIT/robotis_applications",
       "name": "robotis_applications",
-      "pushed_at": "2026-10-22T05:43:10Z"
+      "pushed_at": "2026-12-18T08:43:26Z"
     },
     {
       "archived": false,
@@ -1089,7 +1089,7 @@
       "description": "Custom interfaces for ROBOTIS Physical AI Lineup",
       "html_url": "https://github.com/ROBOTIS-GIT/robotis_interfaces",
       "name": "robotis_interfaces",
-      "pushed_at": "2026-10-07T03:58:47Z"
+      "pushed_at": "2026-12-18T08:38:25Z"
     },
     {
       "archived": false,
@@ -1097,7 +1097,7 @@
       "description": "cyclo_manager",
       "html_url": "https://github.com/ROBOTIS-GIT/cyclo_manager",
       "name": "cyclo_manager",
-      "pushed_at": "2026-10-21T02:23:56Z"
+      "pushed_at": "2026-12-04T08:40:09Z"
     },
     {
       "archived": false,
@@ -1105,7 +1105,7 @@
       "description": "Cyclo is an open, modular framework for building and operating Physical AI systems across AI integration, data workflows, robot control, simulation, and operations on real hardware.",
       "html_url": "https://github.com/ROBOTIS-GIT/cyclo",
       "name": "cyclo",
-      "pushed_at": "2026-08-11T06:03:03Z"
+      "pushed_at": "2026-11-06T00:51:39Z"
     },
     {
       "archived": false,
@@ -1129,7 +1129,7 @@
       "description": null,
       "html_url": "https://github.com/ROBOTIS-GIT/.github",
       "name": ".github",
-      "pushed_at": "2026-08-06T02:51:10Z"
+      "pushed_at": "2026-12-01T04:56:09Z"
     },
     {
       "archived": false,
@@ -1137,7 +1137,7 @@
       "description": "cyclo_intelligence",
       "html_url": "https://github.com/ROBOTIS-GIT/cyclo_intelligence",
       "name": "cyclo_intelligence",
-      "pushed_at": "2026-10-23T07:07:47Z"
+      "pushed_at": "2026-12-22T05:14:33Z"
     },
     {
       "archived": false,
@@ -1145,7 +1145,7 @@
       "description": "This is the documentation page containing manuals for all products by ROBOTIS.",
       "html_url": "https://github.com/ROBOTIS-GIT/docs",
       "name": "docs",
-      "pushed_at": "2026-10-22T08:46:08Z"
+      "pushed_at": "2026-12-24T00:45:00Z"
     },
     {
       "archived": false,
@@ -1174,10 +1174,10 @@
     {
       "archived": false,
       "default_branch": "main",
-      "description": "\ud83e\udd17 LeRobot: Making AI for Robotics more accessible with end-to-end learning",
+      "description": "🤗 LeRobot: Making AI for Robotics more accessible with end-to-end learning",
       "html_url": "https://github.com/ROBOTIS-GIT/lerobot-cyclo",
       "name": "lerobot-cyclo",
-      "pushed_at": "2026-10-01T02:16:42Z"
+      "pushed_at": "2026-12-07T02:01:55Z"
     },
     {
       "archived": false,
@@ -1201,7 +1201,7 @@
       "description": "Open Humanoid AI Sapiens",
       "html_url": "https://github.com/ROBOTIS-GIT/ai_sapiens",
       "name": "ai_sapiens",
-      "pushed_at": "2026-10-15T01:19:07Z"
+      "pushed_at": "2026-12-23T10:09:48Z"
     },
     {
       "archived": false,
@@ -1225,7 +1225,7 @@
       "description": "A MuJoCo-based MJLab development environment and simulation toolkit for ROBOTIS robots.",
       "html_url": "https://github.com/ROBOTIS-GIT/cyclo_mjlab",
       "name": "cyclo_mjlab",
-      "pushed_at": "2026-10-20T09:51:01Z"
+      "pushed_at": "2026-12-17T09:07:31Z"
     },
     {
       "archived": false,
@@ -1233,15 +1233,111 @@
       "description": "cyclo_solution",
       "html_url": "https://github.com/ROBOTIS-GIT/cyclo_solution",
       "name": "cyclo_solution",
-      "pushed_at": "2026-09-22T03:00:24Z"
+      "pushed_at": "2026-12-23T07:30:12Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "feature-k1-smplh-support",
+      "description": null,
+      "html_url": "https://github.com/ROBOTIS-GIT/UMR",
+      "name": "UMR",
+      "pushed_at": "2026-11-30T07:59:10Z"
     },
     {
       "archived": false,
       "default_branch": "main",
       "description": null,
-      "html_url": "https://github.com/ROBOTIS-GIT/github-workflows",
-      "name": "github-workflows",
-      "pushed_at": "2026-10-22T23:22:44Z"
+      "html_url": "https://github.com/ROBOTIS-GIT/github_workflows",
+      "name": "github_workflows",
+      "pushed_at": "2026-12-22T08:05:22Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "main",
+      "description": "AI-powered software development for DYNAMIXEL actuators and DYNAMIXEL-powered robots, with official-source guidance and device tools.",
+      "html_url": "https://github.com/ROBOTIS-GIT/cyclo_ai",
+      "name": "cyclo_ai",
+      "pushed_at": "2026-12-24T00:02:40Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "main",
+      "description": "Humanoid whole-body motion tracking with one differentiable world model.",
+      "html_url": "https://github.com/ROBOTIS-GIT/supermimic",
+      "name": "supermimic",
+      "pushed_at": "2026-11-23T06:11:25Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "main",
+      "description": "Whole-body motion tracking in under a minute. BlinkMimic's world-model trainer rebuilt in JAX, 3.7x faster on four H100s.",
+      "html_url": "https://github.com/ROBOTIS-GIT/xmimic",
+      "name": "xmimic",
+      "pushed_at": "2026-11-18T06:47:08Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "main",
+      "description": "Whole-body motion tracking in about 3 minutes on one GPU.",
+      "html_url": "https://github.com/ROBOTIS-GIT/blinkmimic",
+      "name": "blinkmimic",
+      "pushed_at": "2026-12-08T09:40:52Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "master",
+      "description": "High Performance Open Source Radio Control Link",
+      "html_url": "https://github.com/ROBOTIS-GIT/ExpressLRS",
+      "name": "ExpressLRS",
+      "pushed_at": "2026-12-17T01:30:44Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "master",
+      "description": "Officially supported ExpressLRS hardware targets",
+      "html_url": "https://github.com/ROBOTIS-GIT/Targets",
+      "name": "Targets",
+      "pushed_at": "2026-11-22T03:52:44Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "main",
+      "description": "A ROS2 bridge to be used with Rokoko's Smartgloves II along the Rokoko Device SDK",
+      "html_url": "https://github.com/ROBOTIS-GIT/rokoko-ros2-bridge",
+      "name": "rokoko-ros2-bridge",
+      "pushed_at": "2026-12-16T08:49:35Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "main",
+      "description": "EdgeTX is the cutting edge open source firmware for your R/C radio",
+      "html_url": "https://github.com/ROBOTIS-GIT/edgetx",
+      "name": "edgetx",
+      "pushed_at": "2026-12-23T03:41:21Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "main",
+      "description": "Open-source firmware for ROBOTIS CYCLO platform and DYNAMIXEL-based robot systems.",
+      "html_url": "https://github.com/ROBOTIS-GIT/cyclo_firmware",
+      "name": "cyclo_firmware",
+      "pushed_at": "2026-12-24T00:53:55Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "main",
+      "description": null,
+      "html_url": "https://github.com/ROBOTIS-GIT/radiomaster_sdcard",
+      "name": "radiomaster_sdcard",
+      "pushed_at": "2026-12-23T23:58:58Z"
+    },
+    {
+      "archived": false,
+      "default_branch": "main",
+      "description": null,
+      "html_url": "https://github.com/ROBOTIS-GIT/cyclo_os",
+      "name": "cyclo_os",
+      "pushed_at": "2026-12-23T04:37:41Z"
     }
   ]
 }

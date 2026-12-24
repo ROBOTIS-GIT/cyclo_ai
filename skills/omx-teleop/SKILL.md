@@ -5,7 +5,7 @@ description: Use when setting up or troubleshooting OMX-L and OMX-F teleoperatio
 
 # OMX Teleoperation
 
-Read [execution boundaries](../../references/execution.md). [Check the target version](../../references/source-resolution.md) against the [selected stack's guide](../omx/references/sources.md). Trace the ROS launch includes and port defaults or check the native LeRobot parser for `omx_leader` and `omx_follower`. Never let both stacks own the same serial device.
+Read [execution boundaries](../../references/execution.md). [Check the target version](../../references/source-resolution.md) against the [selected stack's guide](../omx/references/sources.md). Trace the ROS launch includes and port defaults or check the native LeRobot parser for `omx_leader` and `omx_follower`. Never let both stacks own the same serial device. For native Leader and Follower support, verify the [OMX driver fork](../../references/product-repositories.md#omx) loaded by the environment.
 
 1. Establish OMX-L Leader and OMX-F Follower identities independently, installed revision, host and actual role-to-port mapping. Use [setup](../omx-setup/SKILL.md) for missing prerequisites. Tty order and copied sample aliases do not establish identity. Preserve factory IDs/offsets instead of routine calibration.
 2. For ROS Leader-Follower, the guide's `omx_ai.launch.py` moves the Follower to its start pose and then to the Leader's pose. Verify the documented folded Leader posture, clear workspace, Zenoh daemon and command ownership before authorized startup. For normal shutdown, lower the Follower gripper onto the table first. The arm goes limp when the program stops. MoveIt, GUI and keyboard input require standalone bringup via [control](../omx-control/SKILL.md).

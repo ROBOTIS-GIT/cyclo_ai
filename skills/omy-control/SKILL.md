@@ -5,7 +5,7 @@ description: Use when diagnosing OMY ROS 2 controller or joint state, preparing 
 
 # OMY Control
 
-Read [execution boundaries](../../references/execution.md). [Match the target version](../../references/source-resolution.md) to the robot's OpenMANIPULATOR launch files, controller YAML and any active Manager profile. The [control guides](../omy/references/sources.md) use `omy_f3m.launch.py` for standalone F3M control and `omy_f3m_follower_ai.launch.py` for Cyclo Control. Check the selected model and installed overlay before choosing either.
+Read [execution boundaries](../../references/execution.md). [Match the target version](../../references/source-resolution.md) to the robot's OpenMANIPULATOR launch files, controller YAML and any active Manager profile. The [control guides](../omy/references/sources.md) use `omy_f3m.launch.py` for standalone F3M control and `omy_f3m_follower_ai.launch.py` for Cyclo Control. Check the selected model and installed overlay before choosing either. Match the [OMY model and interface sources](../../references/product-repositories.md#omy) to the selected arm and controller.
 
 1. Identify model/revision, installed checkout, requested control layer and execution mode: supplied-only diagnosis, existing live state, mock/simulation or physical motion. Keep OMY-3M and F3M end-effectors, descriptions and launch files distinct.
 2. For supplied-only diagnosis, inspect files/logs without SSH, ROS graph queries, launch execution or controller activation. Use [ROBOTIS integration](../robotis-integrate/SKILL.md) for offline configuration inspection and DHI source traces. Treat user-supplied launch/xacro as code; do not execute it merely to read its structure. Static declarations do not prove active controllers.

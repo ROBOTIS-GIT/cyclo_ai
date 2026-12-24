@@ -179,11 +179,56 @@ def test_live_cli_reports_api_failure_without_secrets(tmp_path, capsys, monkeypa
     assert "403" in report["sources"][0]["error"]
 
 
-def test_product_skills_link_to_version_selection(manifest):
+def test_product_skills_link_to_version_and_repository_guides(manifest):
     names = {name for source in manifest["sources"] for name in source["skills"]}
     for name in names:
         skill = ROOT / "skills" / name / "SKILL.md"
-        assert "](../../references/source-resolution.md)" in skill.read_text(encoding="utf-8"), name
+        text = skill.read_text(encoding="utf-8")
+        assert "](../../references/source-resolution.md)" in text, name
+        product = next(p for p in ("ai-sapiens", "ai-worker", "omy", "omx") if name.startswith(p))
+        section = "ai-sapiens-k1" if product == "ai-sapiens" else product
+        assert f"](../../references/product-repositories.md#{section})" in text, name
+
+
+def test_robotis_repository_guide_matches_public_inventory(manifest):
+    refs = ROOT / "references"
+    inventory = json.loads((refs / "robotis-repositories.json").read_bytes())
+    public = {repo["html_url"] for repo in inventory["repositories"]}
+    guide = (refs / "product-repositories.md").read_text(encoding="utf-8")
+    linked = set(re.findall(r"https://github\.com/ROBOTIS-GIT/[\w.-]+", guide))
+    tracked = {
+        "https://github.com/" + row["repository"]
+        for row in manifest["sources"]
+        if row["repository"].startswith("ROBOTIS-GIT/")
+    }
+    assert linked == tracked
+    assert tracked <= public
+
+
+@pytest.mark.parametrize(
+    "repository,branch,skill",
+    [
+        ("cyclo_firmware", "main", "ai-sapiens-diagnostics"),
+        ("edgetx", "feature-k1-edgetx", "ai-sapiens-operation"),
+        ("blinkmimic", "feature-cyclo-native", "ai-sapiens-video-mimic"),
+        ("robotis_hand", "jazzy", "ai-worker-teleop"),
+        ("Lakibeam_ROS2_Driver", "jazzy", "ai-worker-setup"),
+        ("Isaac-GR00T-n1.7", "main", "ai-worker-learning"),
+        ("cyclo_os", "main", "omy-setup"),
+        ("cyclo_lab", "main", "omy-learning"),
+        ("robotis_interfaces", "jazzy", "omy-control"),
+        ("OpenRB-150", "master", "omx-setup"),
+        ("lerobot", "feature-omx-native", "omx-teleop"),
+        ("robotis_mujoco_menagerie", "main", "omx-control"),
+    ],
+)
+def test_product_dependency_routes(manifest, repository, branch, skill):
+    assert any(
+        row["repository"] == f"ROBOTIS-GIT/{repository}"
+        and row["branch"] == branch
+        and skill in row["skills"]
+        for row in manifest["sources"]
+    )
 
 
 def test_product_repository_links_are_tracked(manifest):

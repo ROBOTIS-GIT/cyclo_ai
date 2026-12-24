@@ -5,7 +5,7 @@ description: Inspect AI Sapiens K1 development prerequisites, cycloctl service s
 
 # Ai Sapiens Diagnostics
 
-Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access.
+Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access. Use the [K1 system and firmware sources](../../references/product-repositories.md#ai-sapiens-k1) to distinguish host image, HAT revision and radio faults.
 
 Match the reported failure to the software that produced it. Check the installed service definition, container image, mounts and active ROS overlay before attributing a robot fault to a workstation checkout.
 

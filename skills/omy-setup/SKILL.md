@@ -5,7 +5,7 @@ description: Use when installing OMY software, identifying hardware and camera c
 
 # OMY Setup
 
-Read [execution boundaries](../../references/execution.md). [Check the target version](../../references/source-resolution.md) on each host. The [software guide](../omy/references/sources.md) uses OpenMANIPULATOR's `jazzy` branch on both PCs. Compare their installed revisions and check Manager compatibility with the container's s6 agent before suggesting updates.
+Read [execution boundaries](../../references/execution.md). [Check the target version](../../references/source-resolution.md) on each host. The [software guide](../omy/references/sources.md) uses OpenMANIPULATOR's `jazzy` branch on both PCs. Compare their installed revisions and check Manager compatibility with the container's s6 agent before suggesting updates. Check [OMY host and container sources](../../references/product-repositories.md#omy) separately on each PC.
 
 1. Establish model/revision, installed OMY OS/software and current setup stage. Separate robot PC from user PC and identify the host for each proposed command. Inspect existing checkout, containers and persistent volumes; do not replace a working installation to match a manual example.
 2. Use the exact model's wiring illustrations. Confirm arm mounting, emergency stop, power and camera routing. In the AI3M set, the L100 connects to the F3M base. A standalone L100 connects to the user PC. The camera connects to the user PC through the included USB 3.0 hub. Verify the actual host before configuring a camera node. Do not probe devices merely to explain wiring.

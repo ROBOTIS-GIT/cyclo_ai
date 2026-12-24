@@ -5,7 +5,7 @@ description: Use when asking about ROBOTIS AI Worker or FFW models, official man
 
 # AI Worker
 
-For software questions, [identify the requested or installed version](../../references/source-resolution.md) before choosing a workflow. Match the physical Follower and revision to the [official sources](references/sources.md). Retrieve the relevant manual sections and answer in the user's language with exact citations and version limits. Do not contact a robot for an explanation.
+For software questions, [identify the requested or installed version](../../references/source-resolution.md) before choosing a workflow. Match the physical Follower and revision to the [official sources](references/sources.md). Retrieve the relevant manual sections and answer in the user's language with exact citations and version limits. Do not contact a robot for an explanation. Use the [AI Worker repositories](../../references/product-repositories.md#ai-worker) to identify the package that owns a sensor, hand, controller or policy.
 
 Keep BG2, SG2, BH5, SH5, W1 and W2 procedures distinct. Some guides use F1 and F2 for W1 and W2. Check the [model names for each interface](references/sources.md#model-names-by-interface) before translating a label into a launch argument. The Leader is a separate input device. Ask only for missing details needed for the next decision.
 

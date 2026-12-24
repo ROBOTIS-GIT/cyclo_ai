@@ -5,7 +5,7 @@ description: Find and explain the official AI Sapiens K1 manual, hardware and el
 
 # Ai Sapiens Docs
 
-Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access.
+Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access. Use the [K1 repositories](../../references/product-repositories.md#ai-sapiens-k1) for source questions about the image, board firmware, radio or simulation assets.
 
 Match hardware specifications to the physical revision. For software, compare the requested or installed `ai_sapiens` version with its launch files and package metadata before describing defaults or feature availability.
 

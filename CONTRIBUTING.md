@@ -33,7 +33,9 @@ python -I scripts/check_skill_sources.py
 python -I scripts/check_skill_sources.py --live --fail-on-change --output artifacts/skill-sources.json
 ```
 
-The first command validates the list offline. The second queries GitHub and can use a read-only `GITHUB_TOKEN`. The [daily workflow](.github/workflows/skill-source-check.yml) runs the second command on the default branch. You can also run it manually. Download `skill-source-report` from the workflow run, including failed runs.
+The first command validates the list offline. The second queries GitHub once per branch and again for each changed head. Use a read-only `GITHUB_TOKEN` for a full check because the branch count exceeds the [anonymous hourly allowance](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). When adding a ROBOTIS source, verify public visibility on GitHub and update the [repository index](references/robotis-repositories.json). Document the product and evidence in the [repository guide](references/product-repositories.md) and map the relevant skills and branches in the source list.
+
+The [daily workflow](.github/workflows/skill-source-check.yml) runs the second command on the default branch. You can also run it manually. Download `skill-source-report` from the workflow run, including failed runs.
 
 - For the commands above, exit 0 means validation passed or no watched files changed. If you omit `--fail-on-change`, a successful live lookup also exits 0 when it finds changes. In live reports, `unchanged` means the branch still points to the baseline. `unrelated` means the changed files fell outside the watched paths.
 - Exit 1 with `--fail-on-change` means at least one watched path changed. Review the comparison links, including renamed files, and the affected skills.

@@ -5,7 +5,7 @@ description: Use when assembling OMX, identifying Leader and Follower USB ports,
 
 # OMX Setup
 
-Read [execution boundaries](../../references/execution.md). [Check the target version](../../references/source-resolution.md) against the [setup guide](../omx/references/sources.md). The ROS guide clones OpenMANIPULATOR without a branch pin. Resolve that checkout to a commit before relying on its Docker helper or launch defaults.
+Read [execution boundaries](../../references/execution.md). [Check the target version](../../references/source-resolution.md) against the [setup guide](../omx/references/sources.md). The ROS guide clones OpenMANIPULATOR without a branch pin. Resolve that checkout to a commit before relying on its Docker helper or launch defaults. For board identification, consult the [OMX bridge sources](../../references/product-repositories.md#omx) before suggesting firmware changes.
 
 1. Identify OMX-L/F roles, software revision, host OS and chosen stack. Preserve native LeRobot or ROS 2/Cyclo Intelligence already selected. If the next installation depends on an unknown stack, resolve that choice first. Inspect existing environments, checkouts and containers before changes; do not import OMY's onboard-PC/SSH topology.
 2. Use the arm-specific assembly guide for mounting, reference marks and power/cables. Disconnect power before cable assembly. The ROS hardware guide connects both arms and a USB camera to the PC. Verify the actual camera and whether the task needs it. Preserve factory IDs and offsets. Skip generic motor setup and calibration. Modified or repaired hardware needs its own verified recovery procedure.

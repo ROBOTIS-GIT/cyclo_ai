@@ -5,7 +5,7 @@ description: Prepare AI Sapiens motion imitation from video or SOMA motion using
 
 # Ai Sapiens Video Mimic
 
-Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access.
+Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access. Follow the [K1 motion and training repositories](../../references/product-repositories.md#ai-sapiens-k1) to the retargeter pinned by GEM-X and the trainer pinned by the backend.
 
 Check GEM-X's pinned retargeter and robot model separately from a standalone checkout. Match the target K1 revision to the chosen training backend's converter, task registration and checkpoint loader before preparing commands.
 

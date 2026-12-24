@@ -5,7 +5,7 @@ description: Use when asking about ROBOTIS OMY models, specifications, official 
 
 # OMY
 
-For software questions, [match the target version](../../references/source-resolution.md) on each relevant host. The robot's OMY OS, Manager and OpenMANIPULATOR checkout can differ from the user PC's software. Use the [official sources](references/sources.md) for the selected model. Answer in the user's language with direct citations and revision limits. Documentation questions do not require robot access.
+For software questions, [match the target version](../../references/source-resolution.md) on each relevant host. The robot's OMY OS, Manager and OpenMANIPULATOR checkout can differ from the user PC's software. Use the [official sources](references/sources.md) for the selected model. Answer in the user's language with direct citations and revision limits. Documentation questions do not require robot access. Use the [OMY repositories](../../references/product-repositories.md#omy) to separate host images, robot packages and simulation models.
 
 Identify the actual model and software revision when they affect the answer. OMY-L100 is the Leader; OMY-F3M is the gripper/camera Follower; OMY-3M has a different end-effector configuration. OMY-AI3M denotes the Leader/Follower set. Do not treat these names as interchangeable or substitute OMX/OpenMANIPULATOR-X procedures.
 

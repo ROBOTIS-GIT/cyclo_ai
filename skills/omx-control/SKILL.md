@@ -5,7 +5,7 @@ description: Use when diagnosing OMX ROS 2 controllers or joint state, preparing
 
 # OMX Control
 
-Read [execution boundaries](../../references/execution.md). [Match the target version](../../references/source-resolution.md) to the installed OpenMANIPULATOR launch files and controller YAML before using the [bringup guide](../omx/references/sources.md). For Cyclo Control, check the motion controller package and message definitions in the active ROS overlay.
+Read [execution boundaries](../../references/execution.md). [Match the target version](../../references/source-resolution.md) to the installed OpenMANIPULATOR launch files and controller YAML before using the [bringup guide](../omx/references/sources.md). For Cyclo Control, check the motion controller package and message definitions in the active ROS overlay. Trace the [OMX ROS packages and model assets](../../references/product-repositories.md#omx) separately from native drivers.
 
 Route native LeRobot operator control to [teleoperation](../omx-teleop/SKILL.md) and policy execution to [learning](../omx-learning/SKILL.md).
 

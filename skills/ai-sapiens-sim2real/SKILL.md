@@ -5,7 +5,7 @@ description: Prepare and review AI Sapiens K1 Sim2Real policy assets and robot i
 
 # Ai Sapiens Sim2Real
 
-Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access.
+Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access. Check the [K1 deployment sources](../../references/product-repositories.md#ai-sapiens-k1) before pairing a standalone scene with a policy.
 
 Match the training commit and robot model to the installed `ai_sapiens` launch files, safety profile and Sim2Real configuration. Check the resolved asset roots and container mounts before choosing a destination. A launch default cannot identify a physical robot.
 

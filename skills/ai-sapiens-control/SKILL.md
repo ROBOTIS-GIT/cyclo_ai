@@ -5,7 +5,7 @@ description: Explain AI Sapiens K1 impedance and ROS 2 interfaces, prepare exter
 
 # Ai Sapiens Control
 
-Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access.
+Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access. Compare [K1 package pins and controller sources](../../references/product-repositories.md#ai-sapiens-k1) before using a bridge example.
 
 Trace the selected `ai_sapiens` launch file to its controller YAML, model and safety profile. Compare the active ROS overlay's message definition with the installed `zenoh-ros2-sdk` subscriber API if the task uses Python.
 

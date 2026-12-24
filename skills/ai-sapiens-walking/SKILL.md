@@ -5,7 +5,7 @@ description: Prepare AI Sapiens K1 walking policy training with Cyclo Lab or Cyc
 
 # Ai Sapiens Walking
 
-Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access.
+Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access. Check the [training repositories](../../references/product-repositories.md#ai-sapiens-k1) for task registration and submodule pins.
 
 Identify the requested or installed Cyclo Lab or Cyclo MJLab release, container image and pinned submodules. Check the selected K1 revision's registered IDs, physics options and checkpoint parser before choosing commands.
 

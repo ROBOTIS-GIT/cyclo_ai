@@ -5,7 +5,7 @@ description: Prepare AI Sapiens K1 USB, Ethernet, Wi-Fi AP/STA and verified SSH 
 
 # Ai Sapiens Connectivity
 
-Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access.
+Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access. Check the [K1 image and Zenoh sources](../../references/product-repositories.md#ai-sapiens-k1) for host and client dependencies.
 
 Match the SBC image and installed `cycloctl` version to the [networking guide](references/network.md) before proposing Wi-Fi flags. Check which interface carries the session and which configuration survives a reboot.
 

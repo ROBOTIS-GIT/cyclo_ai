@@ -5,7 +5,7 @@ description: Explain AI Sapiens K1 power, battery, RadioMaster RC modes, telemet
 
 # Ai Sapiens Operation
 
-Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access.
+Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access. For telemetry or switch differences, check the [K1 radio sources](../../references/product-repositories.md#ai-sapiens-k1) against the installed transmitter and receiver.
 
 Match the physical K1, battery, RadioMaster layout and controller firmware to the [Operation Guide](https://docs.robotis.com/docs/systems/aisapiens/quick_start_guide/operation_guide/). For custom mappings, compare the deployed `ai_sapiens` configuration with that release. Stop if the indicators or controls differ.
 

@@ -5,7 +5,7 @@ description: Prepare AI Sapiens source motions with Kimodo or SOMA-X and retarge
 
 # Ai Sapiens Motion Sources
 
-Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access.
+Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access. Check the [motion repositories](../../references/product-repositories.md#ai-sapiens-k1) for format support and pinned model assets.
 
 Identify the motion format and target K1 revision first. Check the chosen fork, commit, submodule pins, parser and model profile. Kimodo's BVH export and UMR's K1 support depend on the selected branch.
 

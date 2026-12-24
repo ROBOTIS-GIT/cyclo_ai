@@ -10,7 +10,7 @@ Use this check when a feature, command or compatibility claim depends on the ver
 
 ## Check the relevant files
 
-Use only `docs.robotis.com` for ROBOTIS web manuals. Follow [retrieval rules](retrieval.md) and search with public terms only. To find software, filter [skill sources](skill-sources.json) by skill name and choose the repository for the selected stack. Maintainers use `branch`, `watchPaths` and `baselineCommit` to check for changes since `checkedOn`. These records establish neither compatibility nor the installed version. A failed or incomplete lookup, including HTTP 403, leaves that source unknown. Keep its baseline until you can check the branch and review the changes.
+Use only `docs.robotis.com` for ROBOTIS web manuals. Follow [retrieval rules](retrieval.md) and search with public terms only. Use the [product repository guide](product-repositories.md) to identify the package that owns the feature. Filter [skill sources](skill-sources.json) by skill, repository and branch. Inspect the parent revision’s dependency files for pins before consulting a dependency’s default branch. Maintainers use `branch`, `watchPaths` and `baselineCommit` to check for changes since `checkedOn`. These records establish neither compatibility nor the installed version. A failed or incomplete lookup, including HTTP 403, leaves that source unknown. Keep its baseline until you can check the branch and review the changes.
 
 Before giving a command, inspect the selected revision as text. Check only what the step needs.
 
