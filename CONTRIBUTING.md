@@ -47,8 +47,6 @@ With `--output`, the checker saves a report before the first request and after e
 
 ### Configure draft PRs
 
-[한국어 설정 가이드](docs/skill-update-setup.ko.md)
-
 Allow GitHub Actions to create pull requests in the repository's workflow permissions. Configure these values under **Settings → Secrets and variables → Actions**.
 
 | Type | Name | Purpose |

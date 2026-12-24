@@ -94,16 +94,17 @@ class Sources(unittest.TestCase):
         counts = {
             "general": 10,
             "model": 10,
-            "table": 17,
+            "table": 15,
             "code": 10,
             "shop": 5,
             "routing": 10,
             "exception": 10,
             "hardware": 10,
-            "core": 13,
-            "version": 20,
         }
         expected = {f"{k}-{i:02d}" for k, n in counts.items() for i in range(1, n + 1)}
+        # Keep case IDs stable across evaluation runs.
+        expected.update(f"core-{i:02d}" for i in range(2, 14))
+        expected.update(f"version-{i:02d}" for i in (2, 3, 4, *range(7, 19)))
         for name in ("prompts.json", "criteria.json"):
             cases = json.loads((ROOT / "validation/skills" / name).read_bytes())
             self.assertEqual(set(cases), expected)

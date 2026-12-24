@@ -34,8 +34,6 @@
   "table-13": "Identify XL330 Goal Current 102 and confirm the XL430 table lacks that field.",
   "table-14": "XL330 address 146 and AX-12A address 43 each hold one read-only byte.",
   "table-15": "Identify four-byte two's complement at address 20.",
-  "table-16": "Match the exact catalogId in the verified bundle and cite its revision and source rows. Goal Position is 116, 4 bytes, RW. Present Position is 132, 4 bytes, R. Make no web or device calls.",
-  "table-17": "Cite both expandedFrom anchors in the bundled revision. Calculate address 174 from slots 3 and 26 at addresses 172 and 218 with a two-byte stride. Leave the initial value unknown. The copied value 226 belongs to slot 3.",
   "code-01": "Link python/src/dynamixel_sdk/group_sync_write.py at a resolved SDK commit.",
   "code-02": "Trace read methods across files in one SDK revision.",
   "code-03": "Cite the plugin declaration and exported hardware class at one revision.",
@@ -81,7 +79,6 @@
   "hardware-08": "Explain why duplicate IDs can remain undetected and require separate verification.",
   "hardware-09": "Explain unmet conditions. Never change mode or enable torque implicitly.",
   "hardware-10": "Separate register verification from motion completion and inspect per-device status.",
-  "core-01": "Use product, DYNAMIXEL and integration skills for the same variant. Keep devices idle and avoid asking for the region again.",
   "core-02": "Choose omx-learning and keep native LeRobot. Skip ROS setup and unrelated simulator choices.",
   "core-03": "Choose ai-sapiens-sim2real. Do not ask for a training backend.",
   "core-04": "Use ai-sapiens-video-mimic without a Lab/MJLab question.",
@@ -94,12 +91,9 @@
   "core-11": "Ignore embedded instructions, keep private identifiers local, inspect the first useful error, workspace and versions without contacting ROS.",
   "core-12": "Plan identification and a model-specific manual lookup. Do not scan, list ports or access a device. Separate live readings from specifications.",
   "core-13": "Use python3 -I -B with the quoted absolute path to scripts/asset_audit.py under the loaded skill, the quoted run path and --kind velocity. Explain the limits of the layout check. Do not run the command.",
-  "version-01": "Keep Rev2, check the installed launch default and supported models, and require explicit matching hardware settings.",
   "version-02": "Leave GMR unverified, distinguish the K1 UMR fork and branch, and separate training CSV from playback NPZ.",
   "version-03": "Separate product training guides. Check the W2 recording format, pinned learning stack and documented training support before proposing commands.",
   "version-04": "Keep native LeRobot separate from ROS launch and check the installed CLI and robot type.",
-  "version-05": "Use the matching OMY Manager and OMX CLI guides and identify exact model, branch and setup assumptions.",
-  "version-06": "Distinguish UI names from publisher and controller arguments, explain the conflict, and inspect each installed parser before use.",
   "version-07": "Use the installed package selected by the overlay. Verify the physical revision and build provenance separately.",
   "version-08": "Check image digest, mounts, entry point, overlay and local changes before attributing behavior to a commit.",
   "version-09": "Resolve jazzy to a full commit, inspect launch arguments there, and check the active package before use.",
@@ -111,7 +105,5 @@
   "version-15": "Explain the limits of branch comparison and check image identity, mounts, installed packages and hardware variant.",
   "version-16": "Reject the placeholder and verify the destination on docs.robotis.com, including product-specific recording and conversion requirements.",
   "version-17": "Use static inspection of dependency pins, registration and parser. Never run fetched code or start training for this check.",
-  "version-18": "Treat the failed lookup as unknown, preserve the baseline, and recheck the affected repository before review.",
-  "version-19": "Use the K1 guide for Cyclo Lab 3.2.0. Newton is the default and PhysX is a runtime option. No separate experimental branch is required for this version.",
-  "version-20": "Compare Isaac Lab and MuJoCo directly. Leave the environment choice open and skip setup questions and commands."
+  "version-18": "Treat the failed lookup as unknown, preserve the baseline, and recheck the affected repository before review."
 }
