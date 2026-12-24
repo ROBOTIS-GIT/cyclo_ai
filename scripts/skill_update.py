@@ -1,7 +1,10 @@
 """Prepare a pinned upstream review and stage only the approved kinds of changes."""
 
 import argparse
+import base64
+import hashlib
 import json
+import os
 import re
 import subprocess
 from datetime import datetime, timezone
@@ -18,7 +21,7 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
-def changes(report, manifest):
+def changes(report, manifest, repository):
     """Recompute scope from the trusted checkout on every runner."""
     checker.validate(manifest)
     if report["live"] is not True or report["baselineDate"] != manifest["checkedOn"]:
@@ -46,14 +49,39 @@ def changes(report, manifest):
             raise ValueError("Expected watched files")
         if checker.affected_skills(source, names) != result["affectedSkills"]:
             raise ValueError("Incorrect skill scope")
-        updates.append(result)
+        if source["repository"] == repository:
+            updates.append(result)
     if not updates:
-        raise ValueError("No watched changes")
+        raise ValueError("No watched changes for the selected repository")
     return updates
 
 
+def firmware_context(row):
+    """Include radio pins and the full EEPROM implementation when it changes."""
+    paths = ["docs/radio-sources.md"]
+    eeprom = "libs/stm32_eeprom/src/stm32_eeprom.c"
+    if eeprom in row["files"]:
+        paths.append(eeprom)
+    context = []
+    for commit in (row["baselineCommit"], row["headCommit"]):
+        for path in paths:
+            data = checker.fetch_github(f"/repos/{row['repository']}/contents/{path}?ref={commit}")
+            if data["path"] != path or data["type"] != "file" or data["encoding"] != "base64":
+                raise ValueError("Unexpected firmware source")
+            raw = base64.b64decode(data["content"].replace("\n", ""), validate=True)
+            if len(raw) != data["size"] or not 0 < len(raw) <= 128_000 or b"\0" in raw:
+                raise ValueError("Incomplete, binary or oversized firmware source")
+            blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False)
+            if blob.hexdigest() != data["sha"]:
+                raise ValueError("Firmware source does not match its Git blob")
+            context.append(
+                {"commit": commit, "path": path, "blob": data["sha"], "text": raw.decode()}
+            )
+    return context
+
+
 def collect_evidence(updates):
-    """Only pass watched patches from immutable comparisons to the read-only agents."""
+    """Collect watched patches and pinned supporting text for one repository."""
     evidence = []
     size = 0
     for row in updates:
@@ -75,21 +103,22 @@ def collect_evidence(updates):
                 continue
             fields = ("filename", "previous_filename", "status", "additions", "deletions", "patch")
             entry = {k: item[k] for k in fields if k in item}
-            if not entry.get("patch") and item.get("changes", 0):
+            if not entry.get("patch"):
                 raise ValueError(
-                    "Missing patch for a changed file. Review the comparison manually."
+                    f"Missing patch for {item['filename']!r}. Review the comparison manually."
                 )
-            size += len(json.dumps(entry).encode())
-            if size > MAX_EVIDENCE_BYTES:
-                raise ValueError("Upstream changes exceed the automated review limit")
             files.append(entry)
-        evidence.append(
-            {
-                "compare": f"https://github.com/{repo}/compare/{commits}",
-                "skills": row["affectedSkills"],
-                "files": files,
-            }
-        )
+        comparison = {
+            "compare": f"https://github.com/{repo}/compare/{commits}",
+            "skills": row["affectedSkills"],
+            "files": files,
+        }
+        if repo == "ROBOTIS-GIT/cyclo_firmware":
+            comparison["sourceContext"] = firmware_context(row)
+        size += len(json.dumps(comparison).encode())
+        if size > MAX_EVIDENCE_BYTES:
+            raise ValueError("Upstream changes exceed the automated review limit")
+        evidence.append(comparison)
     return evidence
 
 
@@ -152,11 +181,11 @@ def update_inventory(updates, checked_at, manifest):
     return text
 
 
-def stage():
+def stage(repository):
     directory = ROOT / ARTIFACTS
     report = json.loads((directory / "skill-sources.json").read_bytes())
     manifest = json.loads((ROOT / INVENTORY).read_bytes())
-    updates = changes(report, manifest)
+    updates = changes(report, manifest, repository)
     proposal = json.loads((directory / "proposal.json").read_bytes())
     files = candidate_files(updates, proposal, report, manifest)
     if git("status", "--porcelain", "--untracked-files=no"):
@@ -173,13 +202,15 @@ def stage():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["evidence", "stage"])
-    if parser.parse_args().command == "stage":
-        print(stage())
+    command = parser.parse_args().command
+    repository = os.environ["SKILL_SOURCE"]
+    if command == "stage":
+        print(stage(repository))
         return
     directory = ROOT / ARTIFACTS
     manifest = json.loads((ROOT / INVENTORY).read_bytes())
     report = json.loads((directory / "skill-sources.json").read_bytes())
-    evidence = collect_evidence(changes(report, manifest))
+    evidence = collect_evidence(changes(report, manifest, repository))
     (directory / "evidence.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
 
 

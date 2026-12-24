@@ -1,5 +1,7 @@
 """Exercise the refresh workflow without credentials, network access or real commits."""
 
+import base64
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -18,6 +20,9 @@ HEAD = "a" * 40
 FILE = "docusaurus/omx-assembly/public/models/follower.json"
 DOC = "skills/omx/SKILL.md"
 REPO = "owner/project"
+SOURCE = "ROBOTIS-GIT/docs"
+FIRMWARE = "ROBOTIS-GIT/cyclo_firmware"
+EEPROM = "libs/stm32_eeprom/src/stm32_eeprom.c"
 BASE = "b" * 40
 TREE = "c" * 40
 
@@ -56,7 +61,7 @@ def test_scope_and_baseline_only(scenario, decision):
     report, manifest, proposal = scenario
     if decision == "no_change":
         proposal.update(decision=decision, edits=[])
-    rows = update.changes(report, manifest)
+    rows = update.changes(report, manifest, SOURCE)
     files = update.candidate_files(rows, proposal, report, manifest)
     assert set(files) == ({update.INVENTORY, DOC} if decision == "update" else {update.INVENTORY})
     if decision == "update":
@@ -89,7 +94,7 @@ def test_reject_incomplete_reports(scenario, invalid):
             status="unchanged", headCommit=changed["baselineCommit"], affectedSkills=[], files=[]
         )
     with pytest.raises(ValueError):
-        update.changes(report, manifest)
+        update.changes(report, manifest, SOURCE)
 
 
 @pytest.mark.parametrize(
@@ -110,19 +115,19 @@ def test_reject_unauthorized_edits(scenario, patch):
     report, manifest, proposal = scenario
     proposal["edits"][0].update(patch)
     with pytest.raises(ValueError):
-        update.candidate_files(update.changes(report, manifest), proposal, report, manifest)
+        update.candidate_files(update.changes(report, manifest, SOURCE), proposal, report, manifest)
 
 
 def test_blocked_proposal(scenario):
     report, manifest, proposal = scenario
     proposal.update(decision="blocked", edits=[])
     with pytest.raises(ValueError):
-        update.candidate_files(update.changes(report, manifest), proposal, report, manifest)
+        update.candidate_files(update.changes(report, manifest, SOURCE), proposal, report, manifest)
 
 
 def test_evidence_filters_unwatched_files_and_fails_closed(scenario, monkeypatch):
     report, manifest, _ = scenario
-    rows = update.changes(report, manifest)
+    rows = update.changes(report, manifest, SOURCE)
     files = [{"filename": FILE, "patch": "example", "changes": 1}, {"filename": "other.md"}]
     fetch = Mock(return_value={"status": "ahead", "files": files})
     monkeypatch.setattr(update.checker, "fetch_github", fetch)
@@ -142,6 +147,7 @@ def test_evidence_filters_unwatched_files_and_fails_closed(scenario, monkeypatch
 @pytest.fixture
 def runner(scenario, monkeypatch):
     for key, value in {
+        "SKILL_SOURCE": SOURCE,
         "GITHUB_SHA": BASE,
         "GITHUB_REF": "refs/heads/main",
         "GITHUB_REPOSITORY": REPO,
@@ -161,7 +167,7 @@ def runner(scenario, monkeypatch):
     )
     sign = Mock()
     monkeypatch.setattr(publish, "sign", sign)
-    monkeypatch.setattr(publish, "stage", lambda: TREE)
+    monkeypatch.setattr(publish, "stage", Mock(return_value=TREE))
     monkeypatch.setattr(publish, "github", api)
     monkeypatch.setattr(publish, "git", git)
     monkeypatch.setattr(publish.time, "sleep", lambda _: None)
@@ -172,20 +178,36 @@ def test_draft_after_signature_verification(runner):
     git, api, sign = runner
     publish.publish()
     sign.assert_called_once()
-    git.assert_called_with("push", "origin", "HEAD:refs/heads/feature-skill-refresh-7-1")
+    publish.stage.assert_called_once_with(SOURCE)
+    git.assert_called_with(
+        "push", "origin", "HEAD:refs/heads/feature-skill-refresh-ROBOTIS-GIT/docs/7-1"
+    )
     assert api.call_args_list[-2].args == (f"repos/{REPO}/commits/{HEAD}",)
     args = api.call_args.args
     assert args[0] == f"repos/{REPO}/pulls"
-    assert {"draft=true", "base=main", "head=feature-skill-refresh-7-1"} <= set(args)
+    assert {"draft=true", "base=main", "head=feature-skill-refresh-ROBOTIS-GIT/docs/7-1"} <= set(
+        args
+    )
     assert any("omx-setup" in arg and HEAD in arg for arg in args)
 
 
-def test_existing_pr_skips_publish(runner):
+@pytest.mark.parametrize("suffix", ["4-1", SOURCE + "/4-1"])
+def test_existing_pr_skips_publish(runner, suffix):
     git, api, sign = runner
-    api.side_effect = [[[{"head": {"repo": {"full_name": REPO}, "ref": publish.PREFIX + "4-1"}}]]]
+    api.side_effect = [[[{"head": {"repo": {"full_name": REPO}, "ref": publish.PREFIX + suffix}}]]]
     publish.publish()
     sign.assert_not_called()
     assert git.call_count == api.call_count == 1
+
+
+def test_other_repositories_and_forks_do_not_block_a_refresh(monkeypatch):
+    def pr(repo, source):
+        return {"head": {"repo": {"full_name": repo}, "ref": f"{publish.PREFIX}{source}/4-1"}}
+
+    pages = [[pr(REPO, SOURCE + "-extra"), pr("fork/project", SOURCE)], [pr(REPO, FIRMWARE)]]
+    monkeypatch.setattr(publish, "github", Mock(return_value=pages))
+    assert not publish.pending(REPO, SOURCE)
+    assert publish.pending(REPO, FIRMWARE)
 
 
 def test_changed_tree_stops_before_signing(runner, monkeypatch):
@@ -207,9 +229,27 @@ def test_verification_failure_never_opens_pr(runner):
 
 def test_workflow_isolates_review_and_publication():
     workflow = yaml.safe_load((ROOT / ".github/workflows/skill-source-check.yml").read_bytes())
-    jobs = workflow["jobs"]
+    refresh = workflow["jobs"]["refresh"]
+    assert refresh["strategy"]["fail-fast"] is False
+    assert "main" in refresh["if"] and "!inputs.check_only" in refresh["if"]
+    assert refresh["with"] == {"source": "${{ matrix.source }}"}
+    child = yaml.safe_load((ROOT / refresh["uses"]).read_bytes())
+    assert child["env"]["SKILL_SOURCE"] == "${{ inputs.source }}"
+    assert child["permissions"] == {"contents": "read"}
+    jobs = child["jobs"]
+    for job in ("propose", "review", "publish"):
+        names = [s["with"]["name"] for s in jobs[job]["steps"] if "artifact@" in s.get("uses", "")]
+        assert any(name.startswith("skill-proposal-") and "outputs.key" in name for name in names)
+    assert any(
+        name.startswith("skill-review-")
+        for name in (
+            s["with"]["name"]
+            for s in jobs["review"]["steps"]
+            if "upload-artifact@" in s.get("uses", "")
+        )
+    )
     assert workflow["permissions"] == {"contents": "read"}
-    assert jobs["publish"]["needs"] == "review"
+    assert jobs["publish"]["needs"] == ["propose", "review"]
     assert jobs["publish"]["permissions"] == {"contents": "write", "pull-requests": "write"}
     for job in ("propose", "review"):
         steps = jobs[job]["steps"]
@@ -271,6 +311,77 @@ def test_stale_main_blocks_push(runner):
 def test_stage_checks_exact_tracked_paths(scenario, monkeypatch):
     git = Mock(side_effect=["", "", "", DOC + "\n" + update.INVENTORY, TREE])
     monkeypatch.setattr(update, "git", git)
-    assert update.stage() == TREE
+    assert update.stage(SOURCE) == TREE
     git.assert_any_call("add", "--", DOC, update.INVENTORY)
     git.assert_any_call("diff", "--cached", "--check")
+
+
+def test_only_selected_repository_can_change(scenario):
+    report, manifest, proposal = scenario
+    firmware = next(r for r in report["sources"] if r["repository"] == FIRMWARE)
+    firmware.update(
+        status="changed", files=[EEPROM], headCommit=BASE, affectedSkills=firmware["skills"]
+    )
+    rows = update.changes(report, manifest, FIRMWARE)
+    assert rows == [firmware]
+    with pytest.raises(ValueError, match="Invalid Markdown edit"):
+        update.candidate_files(rows, proposal, report, manifest)
+    with pytest.raises(ValueError, match="No watched changes"):
+        update.changes(report, manifest, "ROBOTIS-GIT/unknown")
+    rows = update.changes(report, manifest, SOURCE)
+    result = update.candidate_files(rows, proposal, report, manifest)
+    pins = json.loads(result[update.INVENTORY])["sources"]
+    for pin, original in zip(pins, manifest["sources"], strict=True):
+        if pin["repository"] == SOURCE:
+            assert pin["baselineCommit"] == HEAD
+        else:
+            assert pin == original
+
+
+def test_binary_file_without_patch_blocks_review_even_with_zero_lines(scenario, monkeypatch):
+    report, manifest, _ = scenario
+    fetch = Mock(return_value={"status": "ahead", "files": [{"filename": FILE, "changes": 0}]})
+    monkeypatch.setattr(update.checker, "fetch_github", fetch)
+    with pytest.raises(ValueError, match="Missing patch"):
+        update.collect_evidence(update.changes(report, manifest, SOURCE))
+
+
+@pytest.mark.parametrize("issue", [None, "blob", "size", "path", "budget"])
+def test_firmware_snapshots_cover_both_commits(monkeypatch, issue):
+    row = {
+        "repository": FIRMWARE,
+        "baselineCommit": BASE,
+        "headCommit": HEAD,
+        "files": [EEPROM],
+        "watchPaths": ["/"],
+        "affectedSkills": ["ai-sapiens-control"],
+    }
+
+    def fetch(url):
+        if "/compare/" in url:
+            return {"status": "ahead", "files": [{"filename": EEPROM, "patch": "change"}]}
+        path, commit = url.split("/contents/")[1].split("?ref=")
+        raw = (path + commit).encode()
+        sha = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False).hexdigest()
+        return {
+            "path": "other" if issue == "path" else path,
+            "type": "file",
+            "encoding": "base64",
+            "size": 0 if issue == "size" else len(raw),
+            "sha": BASE if issue == "blob" else sha,
+            "content": base64.encodebytes(raw).decode(),
+        }
+
+    monkeypatch.setattr(update.checker, "fetch_github", fetch)
+    if issue == "budget":
+        monkeypatch.setattr(update, "MAX_EVIDENCE_BYTES", 500)
+    if issue:
+        with pytest.raises(ValueError):
+            update.collect_evidence([row])
+        return
+    (evidence,) = update.collect_evidence([row])
+    assert [(e["commit"], e["path"], e["text"]) for e in evidence["sourceContext"]] == [
+        (commit, path, path + commit)
+        for commit in (BASE, HEAD)
+        for path in ("docs/radio-sources.md", EEPROM)
+    ]

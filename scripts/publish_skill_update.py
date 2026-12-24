@@ -18,10 +18,13 @@ def github(*args):
     return json.loads(data)
 
 
-def pending(repo):
+def pending(repo, source):
     pages = github(f"repos/{repo}/pulls?state=open&base=main&per_page=100", "--paginate", "--slurp")
     return any(
-        pr["head"]["ref"].startswith(PREFIX)
+        (
+            pr["head"]["ref"].startswith(f"{PREFIX}{source}/")
+            or re.fullmatch(rf"{PREFIX}\d+-\d+", pr["head"]["ref"])
+        )
         and pr["head"]["repo"]
         and pr["head"]["repo"]["full_name"] == repo
         for page in pages
@@ -94,20 +97,21 @@ def publish():
     repo = os.environ["GITHUB_REPOSITORY"]
     base = os.environ["GITHUB_SHA"]
     run = os.environ["GITHUB_RUN_ID"]
-    branch = PREFIX + run + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
+    source = os.environ["SKILL_SOURCE"]
+    branch = f"{PREFIX}{source}/{run}-{os.environ['GITHUB_RUN_ATTEMPT']}"
     if os.environ["GITHUB_REF"] != "refs/heads/main" or git("rev-parse", "HEAD") != base:
         raise ValueError("Only the checked main commit can publish")
-    if pending(repo):
+    if pending(repo, source):
         print("An earlier skill update is still open for review.")
         return
     report = json.loads((ROOT / ARTIFACTS / "skill-sources.json").read_bytes())
-    updates = changes(report, json.loads((ROOT / INVENTORY).read_bytes()))
-    tree = stage()
+    updates = changes(report, json.loads((ROOT / INVENTORY).read_bytes()), source)
+    tree = stage(source)
     if tree != os.environ["REVIEWED_TREE"]:
         raise ValueError("Staged tree differs from the reviewed tree")
-    title = "Refresh product skill guidance and upstream revisions"
+    title = f"Refresh skill guidance for {source}"
     if git("diff", "--cached", "--name-only") == INVENTORY:
-        title = "Record reviewed upstream revisions for product skills"
+        title = f"Record reviewed revisions of {source} for product skills"
     sign(title)
     if git("rev-parse", "HEAD^{tree}") != tree or git("rev-parse", "HEAD^") != base:
         raise ValueError("Unexpected commit contents or parent")
