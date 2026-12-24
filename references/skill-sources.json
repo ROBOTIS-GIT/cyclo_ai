@@ -869,7 +869,7 @@
     {
       "repository": "ROBOTIS-GIT/cyclo_firmware",
       "branch": "main",
-      "baselineCommit": "21c697db1446f0a1d8fa2eeca2b9a77d8bfc1e10",
+      "baselineCommit": "f6097e9eabc79728de6452b3d39f0828f9a17829",
       "watchPaths": [
         "/"
       ],
