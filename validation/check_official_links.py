@@ -4,22 +4,20 @@ python3 validation/check_official_links.py --live
 Records retrieval evidence only, never promotes content to reviewed status.
 """
 
-import argparse, json, hashlib, concurrent.futures, urllib.request, urllib.parse
+import argparse, json, hashlib, concurrent.futures, re, urllib.request, urllib.parse
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWED = {
-    "docs.robotis.com",
-    "github.com",
-    "zenoh.io",
-    "control.ros.org",
+DOCS = "docs.robotis.com"
+SHOPS = {
     "shop-kr.robotis.com",
     "shop-global.robotis.com",
     "robotis.us",
     "e-shop.robotis.co.jp",
 }
+ALLOWED = SHOPS | {DOCS, "github.com", "zenoh.io", "control.ros.org"}
 MAX_BYTES = 2 * 1024 * 1024
 
 
@@ -29,7 +27,7 @@ def official_url(url):
         return (
             p.scheme == "https"
             and p.hostname in ALLOWED
-            and not p.username
+            and p.username is None
             and p.port in (None, 443)
             and (p.hostname != "github.com" or p.path.startswith("/ROBOTIS-GIT/"))
         )
@@ -37,10 +35,32 @@ def official_url(url):
         return False
 
 
+def manual_links(root):
+    """Collect ROBOTIS manual URLs directly cited by packaged Markdown."""
+    for file in json.loads((root / "release-files.json").read_bytes()):
+        if not (file.startswith(("skills/", "references/")) and file.endswith(".md")):
+            continue
+        text = (root / file).read_text(encoding="utf-8")
+        for url in re.findall(r"""https?://[^\s<>"'`\])]+""", text, re.I):
+            host = urllib.parse.urlsplit(url).hostname or ""
+            if host in SHOPS or not re.search(r"(^|\.)robotis\.com(\.|$)", host):
+                continue
+            if host != DOCS or not official_url(url):
+                raise ValueError(f"Unexpected ROBOTIS manual URL in {file}: {url}")
+            yield url
+
+
+def check_destination(source, destination):
+    if not official_url(destination) or (
+        urllib.parse.urlsplit(source).hostname == DOCS
+        and urllib.parse.urlsplit(destination).hostname != DOCS
+    ):
+        raise ValueError("Redirect leaves verified public source routes")
+
+
 class OfficialRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not official_url(newurl):
-            raise ValueError("Redirect leaves verified public source routes")
+        check_destination(req.full_url, newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -65,6 +85,7 @@ def check(url):
             url, headers={"User-Agent": "CycloPluginSourceCheck/0.4.0"}
         )
         with urllib.request.build_opener(OfficialRedirect()).open(request, timeout=12) as r:
+            check_destination(url, r.url)
             data = r.read(MAX_BYTES + 1)
             if len(data) > MAX_BYTES:
                 raise ValueError("Response exceeds bounded complete-page retrieval")
@@ -98,7 +119,9 @@ if __name__ == "__main__":
     index = json.loads((ROOT / "references/robotis-sources.json").read_text())
     migration = json.loads((ROOT / "validation/official-docs-migration.json").read_text())
     urls = sorted(
-        {s["url"] for s in index["sources"]} | {s["url"] for s in migration["verifiedAnchors"]}
+        {s["url"] for s in index["sources"]}
+        | {s["url"] for s in migration["verifiedAnchors"]}
+        | set(manual_links(ROOT))
     )
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
         results = list(executor.map(check, urls))

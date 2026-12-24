@@ -97,6 +97,8 @@ Device access requires a compatible local connection and an explicit request for
 | [Host installation](references/hosts.md) | Codex and Claude Code setup, invocation and environment configuration |
 | [First connection](references/first-run.md) | Device discovery, automatic registration and configuration |
 | [Skill catalog](references/skills.md) | All product and task skills |
+| [Choosing skills](references/skill-routing.md) | How Cyclo combines tasks in one request |
+| [Source checks](references/retrieval.md) | How to verify manuals, code and offline evidence |
 | [Tool reference](references/tools.md) | MCP tools, scan behavior, batching and transport support |
 | [Control Table support](references/control-table-runtime.md) | Model-aware operations, conditions and remaining gaps |
 | [Custom Control Tables](references/custom-control-tables.md) | Importing and reviewing actuator, controller and sensor tables |

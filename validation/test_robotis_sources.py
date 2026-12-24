@@ -1,6 +1,6 @@
 """Official-source discovery, replacement provenance and bounded link validation."""
 
-import unittest, importlib.util, json
+import unittest, importlib.util, json, re, tempfile
 from http.client import HTTPResponse
 from io import BytesIO
 from pathlib import Path
@@ -28,6 +28,64 @@ class Sources(unittest.TestCase):
                 if b"emanual.robotis.com" in (ROOT / name).read_bytes().lower():
                     self.fail(f"Retired manual host in {name}")
 
+    def test_manual_links_match_packaged_guides_and_product_index(self):
+        manuals = set(links.manual_links(ROOT))
+        products = json.loads((ROOT / "references/dhi-products.json").read_bytes())
+        for entry in products["manuals"]:
+            self.assertIn(entry["url"], manuals)
+        sources = json.loads((ROOT / "references/robotis-sources.json").read_bytes())
+        for entry in sources["sources"]:
+            url = entry["url"]
+            self.assertTrue(links.official_url(url), url)
+            final = entry.get("lastRetrieval", {}).get("finalUrl")
+            if final:
+                links.check_destination(url, final)
+
+    def test_manual_links_reject_other_robotis_hosts_and_cross_host_redirects(self):
+        url = "https://docs.robotis.com/docs/systems/omy/"
+        shop = "https://shop-kr.robotis.com/shop/"
+        with self.assertRaises(ValueError):
+            links.check_destination(url, shop)
+        links.check_destination(url, url + "introduction/")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "release-files.json").write_text('["skills/test.md"]')
+            (root / "skills").mkdir()
+            doc = root / "skills/test.md"
+            doc.write_text(f"[store]({shop}) [manual]({url})")
+            self.assertEqual(list(links.manual_links(root)), [url])
+            for bad in [
+                "https://ai.robotis.com/manual",
+                "http://docs.robotis.com/manual",
+                "https://docs.robotis.com.invalid/manual",
+            ]:
+                doc.write_text(f"[manual]({bad})")
+                with self.assertRaises(ValueError):
+                    list(links.manual_links(root))
+
+    def test_packaged_skill_routes_and_local_references(self):
+        files = set(json.loads((ROOT / "release-files.json").read_bytes()))
+        routing = (ROOT / "references/skill-routing.md").read_text(encoding="utf-8")
+        targets = set(re.findall(r"\(\.\./skills/([^/]+)/SKILL\.md\)", routing))
+        expected = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
+        self.assertEqual(targets, expected - {"cyclo"})
+        # Include callers of the previous retrieval path and specialist anchors.
+        for name in files:
+            if not (name.startswith(("skills/", "references/")) and name.endswith(".md")):
+                continue
+            source = ROOT / name
+            for link in re.findall(r"\]\(([^)]+)\)", source.read_text(encoding="utf-8")):
+                if not link.startswith(("../", "./")) and ":" in link:
+                    continue
+                path, _, anchor = link.partition("#")
+                target = (source.parent / path).resolve() if path else source
+                rel = target.relative_to(ROOT).as_posix()
+                self.assertIn(rel, files, f"{name} -> {link}")
+                if anchor and rel.startswith(("skills/", "references/")) and rel.endswith(".md"):
+                    headings = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf-8"), re.M)
+                    slugs = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+                    self.assertIn(anchor, slugs, f"{name} -> {link}")
+
     def test_skills_do_not_request_removed_source_tool(self):
         for path in (ROOT / "skills").rglob("*.md"):
             self.assertNotIn("robotis_source", path.read_text(encoding="utf-8"), str(path))
@@ -42,6 +100,7 @@ class Sources(unittest.TestCase):
             "routing": 10,
             "exception": 10,
             "hardware": 10,
+            "core": 12,
         }
         expected = {f"{k}-{i:02d}" for k, n in counts.items() for i in range(1, n + 1)}
         for name in ("prompts.json", "criteria.json"):

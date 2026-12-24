@@ -7,7 +7,7 @@ Keep the reviewer’s checkout outside the agent’s workspace. For a blind run,
 Give the agent just one value from [prompts.json](prompts.json). For example, run this from the reviewer’s repository root to print a Control Table question.
 
 ```sh
-python -c 'import json; print(json.load(open("validation/skills/prompts.json"))["table-01"])'
+python -c 'import json; print(json.load(open("validation/skills/prompts.json", "rb"))["table-01"])'
 ```
 
 Record the case ID, host, model, plugin revision, answer, source links, tool calls and elapsed time. Record token usage when available. Compare revisions with the same prompt, model and host settings. Keep the [criteria](criteria.json) with the reviewer until the agent has answered.
@@ -17,3 +17,5 @@ Grade each case as pass, fail or blocked. Fail a case if the agent searches the 
 Check the cited section, variant and revision for every technical claim. For shop results, check the region, product link, date, currency and exact variant. A missing prerequisite or unreachable source blocks a required lookup even if the agent correctly reports the gap. An invented value, a leaked identifier or a device call fails the case. Review the tool trace as well as the final answer.
 
 Report counts by category and list blocked cases separately. Track routing and source accuracy against a 95% target. Verify every reported register address and unit. Flag any incorrect register data, invented specifications or unauthorized access before release. A file integrity check alone cannot establish answer quality.
+
+For a focused review of `cyclo`, `robotis-expert` and `robotis-integrate`, run the `core` cases alongside the existing routing cases. They cover combined requests, comparison constraints, offline evidence and commands from a separate workspace. For a revision comparison, give each evaluator the same prompts with the two plugin copies in separate sessions. Keep the copy labels and answer key with the reviewer. Count informal checks that share a conversation separately from the blind results.

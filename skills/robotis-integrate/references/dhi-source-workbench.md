@@ -45,10 +45,13 @@ Citations should use the source result's full commit/path/line anchors. For a co
 
 ## Offline artifact inspector
 
-For explicitly selected local files, use the deterministic helper (Python with the existing PyYAML prerequisite):
+Use the absolute path of the loaded [SKILL.md](../SKILL.md). Remove the trailing `skills/robotis-integrate/SKILL.md` to get the plugin root. Verify that `scripts/inspect_ros2_control.py` exists inside that installation. Ignore the working directory and any shell variable named `PLUGIN_ROOT`. If the path or helper is unavailable, inspect the supplied files as text and report the limitation.
+
+Use an existing Python 3.10+ environment with PyYAML or the matching offline bundle's interpreter. On Windows, replace `python3` with the verified launcher (for example, `py -3`) and use Windows paths. Substitute the actual absolute paths for all placeholders and keep each path quoted. Check `--help` first. Use only the selected expanded URDF and controller YAML. Replace the Jazzy example with the actual source profile and ROS distribution, omitting unknown options.
 
 ```sh
-python3 scripts/inspect_ros2_control.py --urdf /chosen/expanded.urdf --controllers /chosen/controllers.yaml --profile jazzy --ros-distro jazzy
+python3 -I -B "<absolute-plugin-root>/scripts/inspect_ros2_control.py" --help
+python3 -I -B "<absolute-plugin-root>/scripts/inspect_ros2_control.py" --urdf "<absolute-urdf-path>" --controllers "<absolute-yaml-path>" --profile jazzy --ros-distro jazzy
 ```
 
 The helper does not import ROS, execute launch/xacro, contact a device or modify inputs. It inventories parameters/interfaces/controller selectors, maps declared interfaces using the selected source snapshot, checks basic dimensions and flags ambiguity. It preserves namespaces, repeated selector blocks and YAML document order without inventing ROS-version-specific merge precedence, and does not infer a controller is active. Unknown profiles retain observations but disable source-derived behavior. It cannot prove launch expansion, binary compatibility, matrix invertibility/calibration, legal device mode/ranges or real timing. Treat duplicate joint names across components as unresolved controller-manager association, not last-wins mapping. Use source tools for complete trace reasoning after the report.

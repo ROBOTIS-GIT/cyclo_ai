@@ -71,6 +71,45 @@ async def smoke(root, cwd, env):
                 print(f"{manifest} passed")
 
 
+def verify_inspector(root, cwd, env):
+    """Check installed helpers from an unrelated workspace with spaces in its path."""
+    skill = root / "skills/robotis-integrate/SKILL.md"
+    helper = skill.resolve(strict=True).parents[2] / "scripts/inspect_ros2_control.py"
+    urdf = cwd / "expanded arm.urdf"
+    yaml = cwd / "controller config.yaml"
+    urdf.write_text('<robot name="example"/>', encoding="utf-8")
+    yaml.write_text(
+        "controller_manager:\n  ros__parameters:\n    update_rate: 100\n", encoding="utf-8"
+    )
+    if (root / "vendor").is_dir():
+        python = [sys.executable, "-I", "-S", "-B"]
+    else:
+        python = ["uv", "run", "--locked", "--no-dev", "--project", str(root), "python", "-I", "-B"]
+    result = subprocess.run(
+        [
+            *python,
+            str(helper),
+            "--urdf",
+            str(urdf),
+            "--controllers",
+            str(yaml),
+            "--profile",
+            "jazzy",
+            "--ros-distro",
+            "jazzy",
+        ],
+        cwd=cwd,
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    report = json.loads(result.stdout)
+    assert report["sourceProfile"]["resolved"] == "jazzy"
+    assert not report["sourceProfile"]["installedBinaryVerified"]
+
+
 def verify(archive, result_dir=None):
     archive = Path(archive).resolve()
     with tempfile.TemporaryDirectory(prefix="cyclo installed cache with spaces ") as tmp:
@@ -107,6 +146,7 @@ def verify(archive, result_dir=None):
         if (root / "vendor").is_dir():
             env["PATH"] = str(Path(sys.executable).parent)
         asyncio.run(smoke(root, tmp, env))
+        verify_inspector(root, Path(tmp), env)
         verify_files(root)
         evidence = dict(
             artifact=archive.name,

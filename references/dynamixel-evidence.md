@@ -2,7 +2,7 @@
 
 ## Find the exact model
 
-Follow the [ROBOTIS manual rules](../skills/robotis-expert/references/retrieval.md#robotis-manuals). Use the host's file and web tools. For a family such as XM430, filter `models` in the [document index](dynamixel-docs.json) by title, ID or aliases. Read only matching entries. For each candidate check `kind`, `generation`, `sidebarLabel`, `canonicalCandidateUrl` and `sourceUrl`. Verify candidates against [All Models](https://docs.robotis.com/docs/dxl/model_reference/) or search `site:docs.robotis.com/docs/dxl/model_reference/ <model>`. Open the exact manual before citing specifications. Public searches need only the product and topic.
+Follow the [ROBOTIS manual rules](retrieval.md#robotis-manuals). Use the host's file and web tools. For a family such as XM430, filter `models` in the [document index](dynamixel-docs.json) by title, ID or aliases. Read only matching entries. For each candidate check `kind`, `generation`, `sidebarLabel`, `canonicalCandidateUrl` and `sourceUrl`. Verify candidates against [All Models](https://docs.robotis.com/docs/dxl/model_reference/) or search `site:docs.robotis.com/docs/dxl/model_reference/ <model>`. Open the exact manual before citing specifications. Public searches need only the product and topic.
 
 Keep suffixes, protocols and firmware generations separate. For example, original MX and MX with Protocol 2.0 firmware have separate manuals, as do PRO R and R(A). If the distinction affects the answer, show the matching variants and ask which applies or explain each separately. DYD entries describe mechanical reducers. A missing index entry cannot establish that a product does not exist, and a published page cannot establish current availability.
 

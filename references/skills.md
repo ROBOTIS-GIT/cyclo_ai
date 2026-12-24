@@ -1,6 +1,6 @@
 # Skill catalog
 
-Start with `$cyclo` in Codex or `/cyclo-ai:cyclo` in Claude Code. Cyclo routes your request to the relevant product or task skill. The names below use Codex syntax; see [host setup](hosts.md) for Claude Code invocation.
+Start with `$cyclo` in Codex or `/cyclo-ai:cyclo` in Claude Code. Cyclo uses the [routing guide](skill-routing.md) to select the skills your request needs. The names below use Codex syntax; see [host setup](hosts.md) for Claude Code invocation.
 
 For documentation, prices and code, skills use the host’s [retrieval tools and local references](tools.md#migrate-source-lookups). Device access and robot or training execution depend on the local environment and the requested operation.
 
@@ -20,7 +20,7 @@ For documentation, prices and code, skills use the host’s [retrieval tools and
 | [`$ai-worker-learning`](../skills/ai-worker-learning/SKILL.md) | Use when collecting AI Worker demonstrations, reviewing or converting datasets, training imitation policies, evaluating checkpoints, or preparing model inference with Cyclo Intelligence. |
 | [`$ai-worker-setup`](../skills/ai-worker-setup/SKILL.md) | Use when installing ROBOTIS AI Worker software, connecting by network or SSH, setting up Docker or Cyclo Manager, or configuring external-PC Zenoh communication. |
 | [`$ai-worker-teleop`](../skills/ai-worker-teleop/SKILL.md) | Use when setting up or troubleshooting AI Worker teleoperation with an A1, A2 or LG2 Leader, or a VR headset and ROBOTIS Vuer. |
-| [`$cyclo`](../skills/cyclo/SKILL.md) | Choose a ROBOTIS product, find official manuals and code, or start a DYNAMIXEL, OMY, OMX, AI Worker or AI Sapiens workflow. |
+| [`$cyclo`](../skills/cyclo/SKILL.md) | Use when starting a ROBOTIS project, choosing a Cyclo AI skill, or combining product research, DYNAMIXEL settings, source code and robot workflows. |
 | [`$dynamixel-expert`](../skills/dynamixel-expert/SKILL.md) | Compare DYNAMIXEL models, check specifications and Control Tables, interpret units and firmware conditions, or discover, read and configure authorized devices including custom models. |
 | [`$omx`](../skills/omx/SKILL.md) | Use when asking about ROBOTIS OMX models, specifications, official manuals, ROS 2 versus native LeRobot workflows, or which OMX task skill to use. |
 | [`$omx-control`](../skills/omx-control/SKILL.md) | Use when diagnosing OMX ROS 2 controllers or joint state, preparing standalone bringup, or using OMX MoveIt 2, GUI and Cyclo Control motion interfaces. |
@@ -33,4 +33,4 @@ For documentation, prices and code, skills use the host’s [retrieval tools and
 | [`$omy-setup`](../skills/omy-setup/SKILL.md) | Use when installing OMY software, identifying hardware and camera connections, preparing SSH or Docker access, setting up Cyclo Manager, or connecting an external PC through Zenoh. |
 | [`$omy-teleop`](../skills/omy-teleop/SKILL.md) | Use when setting up or troubleshooting OMY-L100 and OMY-F3M Leader-Follower teleoperation, preparing its camera streams, or using OMY keyboard teleoperation. |
 | [`$robotis-expert`](../skills/robotis-expert/SKILL.md) | Find official ROBOTIS manuals, compare products, check compatibility and regional prices, or troubleshoot current and legacy products. |
-| [`$robotis-integrate`](../skills/robotis-integrate/SKILL.md) | Find ROBOTIS source code and trace SDK calls, DYNAMIXEL Hardware Interface (DHI), TableSync and ROS 2 controllers. Diagnose build, Zenoh and integration failures against the selected release. |
+| [`$robotis-integrate`](../skills/robotis-integrate/SKILL.md) | Find ROBOTIS source code, compare releases and trace SDK calls, DYNAMIXEL Hardware Interface (DHI), TableSync and ROS 2 controllers. Diagnose build, Zenoh and integration failures against the selected release. |
