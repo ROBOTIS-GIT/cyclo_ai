@@ -1,8 +1,8 @@
 {
   "tools": [
     {
-      "name": "robotis_code",
-      "description": "Inspect pinned official implementation sources by package and exact profile/revision. Index finds paths/symbols/caller locators; read returns bounded Git-blob-verified source. No device, ROS, local-file or code execution.",
+      "name": "robotis_source",
+      "description": "Search public ROBOTIS Docs, GitHub and shops. Use manual to get Control Table rows and their explanations together. Send related register names in a single query array. Use models for specifications, code for public source and shop for listings. Set live=false for cached HTTP responses only. Results cannot authorize device operations.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -10,111 +10,112 @@
           "action": {
             "type": "string",
             "enum": [
-              "index",
-              "read"
-            ]
-          },
-          "package": {
-            "type": "string"
-          },
-          "profile": {
-            "type": "string"
+              "search",
+              "models",
+              "manual",
+              "code",
+              "shop"
+            ],
+            "default": "search"
           },
           "query": {
-            "type": "string",
-            "maxLength": 120
+            "description": "For manual, send one topic or up to 20 names from the same page. Omit query for the contents and register list. Other actions accept a single string.",
+            "type": [
+              "string",
+              "array"
+            ],
+            "maxLength": 150,
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 150,
+              "pattern": "\\S"
+            }
           },
-          "path": {
+          "live": {
+            "type": "boolean",
+            "default": true,
+            "description": "Check public sources on every call. Set false to use previously saved HTTP responses without network access."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "description": "Maximum rows per page. Manual queries default to at least one row per requested name."
+          },
+          "detail": {
             "type": "string",
-            "maxLength": 300
+            "enum": [
+              "compact",
+              "full"
+            ],
+            "default": "compact",
+            "description": "For manual, compact returns a short excerpt. Full includes original table cells and longer sections."
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "all",
+              "korea",
+              "international",
+              "america",
+              "japan"
+            ],
+            "default": "all"
           },
           "offset": {
-            "default": 0,
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "default": 0
           },
-          "limit": {
-            "default": 20,
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 50
-          },
-          "startLine": {
-            "default": 1,
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991
-          },
-          "lineCount": {
-            "default": 100,
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 160
-          }
-        },
-        "required": [
-          "action"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_models",
-      "description": "Search all indexed official current/legacy DYNAMIXEL product documents equally, including generation distinctions and mechanical DYD classification. Local metadata only; feature applicability requires exact-source evidence.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "query": {
-            "default": "",
-            "type": "string",
-            "maxLength": 100
-          },
-          "limit": {
-            "default": 30,
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
-          }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "dynamixel_manual",
-      "description": "Read bounded, blob-verified official English MDX source for any indexed model or guide, retaining caller props and conditional component evidence. Public documentation only; does not render JSX or access hardware.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
           "model": {
             "type": "string",
-            "maxLength": 160
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "catalogId": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Model path under docs/dxl/model_reference/ from the official sitemap."
           },
           "guide": {
             "type": "string",
-            "maxLength": 240
-          },
-          "sourcePath": {
-            "type": "string",
-            "maxLength": 240
+            "maxLength": 240,
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Official guide path from the sitemap, starting with docs/."
           },
           "topic": {
             "type": "string",
-            "maxLength": 100
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "An alternative to a single manual query."
+          },
+          "repository": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Public ROBOTIS-GIT repository or a supported ros-controls dependency."
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "startLine": {
             "type": "integer",
@@ -122,79 +123,279 @@
             "maximum": 9007199254740991
           },
           "lineCount": {
-            "default": 100,
             "type": "integer",
             "minimum": 1,
-            "maximum": 160
+            "maximum": 160,
+            "default": 100
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "action": {
+                "const": "search"
+              },
+              "query": {
+                "type": "string",
+                "maxLength": 150,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "live": {},
+              "limit": {},
+              "detail": {},
+              "region": {}
+            },
+            "additionalProperties": false,
+            "required": [
+              "query"
+            ]
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "models"
+              },
+              "query": {
+                "type": "string"
+              },
+              "live": {},
+              "limit": {},
+              "detail": {},
+              "model": {},
+              "catalogId": {},
+              "offset": {}
+            },
+            "additionalProperties": false,
+            "not": {
+              "required": [
+                "model",
+                "catalogId"
+              ]
+            },
+            "required": [
+              "action"
+            ]
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "manual"
+              },
+              "query": {
+                "pattern": "\\S"
+              },
+              "live": {},
+              "limit": {},
+              "detail": {},
+              "model": {},
+              "catalogId": {},
+              "guide": {},
+              "topic": {},
+              "startLine": {},
+              "lineCount": {},
+              "offset": {}
+            },
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "model"
+                ]
+              },
+              {
+                "required": [
+                  "guide"
+                ]
+              },
+              {
+                "required": [
+                  "catalogId"
+                ]
+              }
+            ],
+            "required": [
+              "action"
+            ],
+            "not": {
+              "required": [
+                "query",
+                "topic"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "code"
+              },
+              "query": {
+                "type": "string"
+              },
+              "live": {},
+              "limit": {},
+              "detail": {},
+              "repository": {},
+              "ref": {},
+              "path": {},
+              "offset": {},
+              "startLine": {},
+              "lineCount": {}
+            },
+            "additionalProperties": false,
+            "required": [
+              "action"
+            ],
+            "dependentRequired": {
+              "path": [
+                "repository"
+              ],
+              "ref": [
+                "repository"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "shop"
+              },
+              "query": {
+                "type": "string",
+                "maxLength": 150,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "live": {},
+              "limit": {},
+              "detail": {},
+              "region": {}
+            },
+            "additionalProperties": false,
+            "required": [
+              "query",
+              "action"
+            ]
+          }
+        ]
       },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "robotis_sources",
-      "description": "Find curated official product/source routes. Local metadata only, not full-text retrieval or proof that every product is reviewed.",
-      "inputSchema": {
+      "outputSchema": {
         "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
-          "query": {
+          "action": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 150
+            "enum": [
+              "search",
+              "models",
+              "manual",
+              "code",
+              "shop"
+            ]
+          },
+          "live": {
+            "type": "boolean"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "partial",
+              "failed"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "searchedAt": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "description": "Matching Control Table rows, with the corresponding manual sections where available.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                },
+                "width": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                },
+                "access": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "section": {
+                  "type": "object"
+                },
+                "anchor": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "toc": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
-          "query"
+          "outcome"
         ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "dynamixel_registry",
-      "description": "Report bundled and reviewed custom model/capability contracts and unresolved operations without device I/O.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "catalogId": {
-            "type": "string"
+        "anyOf": [
+          {
+            "required": [
+              "action",
+              "sources",
+              "origin",
+              "live"
+            ]
+          },
+          {
+            "required": [
+              "error",
+              "errorCode"
+            ]
           }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "dynamixel_ports",
-      "description": "Discover OS serial ports only with operator-enabled discovery; never opens them or selects a target automatically.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "confirmed": {
-            "default": false,
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
+        ]
       },
       "annotations": {
         "readOnlyHint": true,
@@ -204,22 +405,99 @@
       }
     },
     {
-      "name": "dynamixel_ping",
-      "description": "Bounded read-only unicast Ping for an explicitly selected port/bus/target, including unindexed controllers/sensors. Protocol1 proves presence only. Never selects or writes a device.",
+      "name": "dynamixel_device",
+      "description": "Use ports to list adapters, ping to check one ID, scan to discover and register devices, and targets to see session state without I/O. Scan defaults to a quick preview. For live discovery set dryRun=false and confirmed=true. Omit port to scan authorized buses. Without a configuration, discovery prefers named DYNAMIXEL adapters and falls back to one matching FTDI serial port (0403:6014). Specify port if several match. Use each returned target directly for reads and writes.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "ports",
+              "ping",
+              "scan",
+              "targets"
+            ]
+          },
           "bus": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "target": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "port": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 512
+            "maxLength": 512,
+            "pattern": "\\S"
+          },
+          "catalogId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 253
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Omit for Protocol 2 Broadcast Ping. Supply IDs for unicast only."
+          },
+          "bauds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12000000
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "protocols": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 1
+                },
+                {
+                  "type": "number",
+                  "const": 2
+                }
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "timeoutMs": {
+            "default": 30,
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200
+          },
+          "budgetMs": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 3600000
+          },
+          "dryRun": {
+            "default": true,
+            "type": "boolean",
+            "description": "Preview ping or scan without device I/O. Set false with confirmed=true for an authorized live operation."
+          },
+          "confirmed": {
+            "default": false,
+            "type": "boolean"
           },
           "baud": {
             "type": "integer",
@@ -237,72 +515,241 @@
                 "const": 2
               }
             ]
-          },
-          "dryRun": {
-            "default": true,
-            "type": "boolean"
-          },
-          "confirmed": {
-            "default": false,
-            "type": "boolean"
           },
           "id": {
             "type": "integer",
             "minimum": 0,
             "maximum": 253
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "full"
+            ],
+            "description": "Quick checks common and cached rates. Full tries all supported rates and both protocols. Explicit filters take priority."
+          },
+          "isolatedBus": {
+            "type": "boolean",
+            "description": "Only when the requested device is physically isolated on an explicit bus."
+          },
+          "addressingVerified": {
+            "type": "boolean",
+            "description": "Only when unique addresses have been verified on the explicit bus. Discovery alone cannot establish this."
+          },
+          "peerIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 253
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "description": "Both observed IDs of one confirmed dual-axis pair."
           }
         },
-        "additionalProperties": false
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "action": {
+                "const": "ports"
+              },
+              "confirmed": {}
+            },
+            "additionalProperties": false
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "targets"
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "ping"
+              },
+              "bus": {},
+              "target": {},
+              "port": {},
+              "baud": {},
+              "protocol": {},
+              "dryRun": {},
+              "confirmed": {},
+              "id": {}
+            },
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "port"
+                ]
+              },
+              {
+                "required": [
+                  "bus"
+                ]
+              },
+              {
+                "required": [
+                  "target"
+                ]
+              }
+            ],
+            "if": {
+              "not": {
+                "required": [
+                  "target"
+                ]
+              }
+            },
+            "then": {
+              "required": [
+                "baud",
+                "id",
+                "protocol"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "scan"
+              },
+              "bus": {},
+              "target": {},
+              "port": {},
+              "catalogId": {},
+              "ids": {},
+              "bauds": {},
+              "protocols": {},
+              "timeoutMs": {},
+              "budgetMs": {},
+              "dryRun": {},
+              "confirmed": {},
+              "mode": {},
+              "isolatedBus": {},
+              "addressingVerified": {},
+              "peerIds": {}
+            },
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "port"
+                ]
+              },
+              {
+                "required": [
+                  "bus"
+                ]
+              },
+              {
+                "required": [
+                  "target"
+                ]
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "port"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "bus"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "dependentSchemas": {
+              "isolatedBus": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "port"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "bus"
+                    ]
+                  }
+                ]
+              },
+              "addressingVerified": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "port"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "bus"
+                    ]
+                  }
+                ]
+              },
+              "peerIds": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "port"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "bus"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
-        "idempotentHint": true,
+        "idempotentHint": false,
         "openWorldHint": true
       }
     },
     {
-      "name": "dynamixel_read_raw",
-      "description": "Explicit bounded raw bytes from selected unicast IDs on a selected port/bus, or one configured target. Optional native Protocol2 Sync Read. No signed/unit guesses or write permission; prefer source-resolved named reads when available.",
+      "name": "dynamixel_read",
+      "description": "Read named Control Table items or a raw address range. Use arrays even for a single target or item. Choose targets by name, or use ids with optional port or bus, baud and protocol. Without a selector, read all ready targets or discover devices if none are registered. Supply items or both address and length. Preview by default. For live reads set dryRun=false and confirmed=true. Check complete and errors for partial results.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
-          "bus": {
-            "type": "string"
-          },
-          "target": {
-            "type": "string"
-          },
-          "port": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 512
-          },
-          "baud": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "protocol": {
-            "anyOf": [
-              {
-                "type": "number",
-                "const": 1
-              },
-              {
-                "type": "number",
-                "const": 2
-              }
-            ]
-          },
-          "dryRun": {
-            "default": true,
-            "type": "boolean"
-          },
-          "confirmed": {
-            "default": false,
-            "type": "boolean"
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 253,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
           },
           "ids": {
             "minItems": 1,
@@ -312,6 +759,46 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 253
+            },
+            "uniqueItems": true
+          },
+          "port": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "\\S"
+          },
+          "bus": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "baud": {
+            "type": "integer",
+            "minimum": 9600,
+            "maximum": 12000000
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 128,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
             }
           },
           "address": {
@@ -325,402 +812,97 @@
             "maximum": 1024
           },
           "synchronized": {
-            "default": false,
             "type": "boolean"
-          }
-        },
-        "required": [
-          "address",
-          "length"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_targets",
-      "description": "Inspect session-selected targets and their confirmed/blocked state without device access.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "dynamixel_select",
-      "description": "Select one observed device from a completed bounded scan after explicit user confirmation and verified unique bus addressing. No device writes or added operator permissions.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "scanId": {
-            "type": "string"
           },
-          "candidateId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
+          "dryRun": {
+            "default": true,
+            "type": "boolean"
           },
           "confirmed": {
-            "type": "boolean"
-          },
-          "isolatedBus": {
-            "default": false,
-            "type": "boolean"
-          },
-          "addressingVerified": {
-            "default": false,
-            "type": "boolean"
-          },
-          "catalogId": {
-            "type": "string"
-          },
-          "peerIds": {
-            "default": [],
-            "maxItems": 1,
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 253
-            }
-          }
-        },
-        "required": [
-          "scanId",
-          "candidateId",
-          "name",
-          "confirmed"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_select_many",
-      "description": "Select several candidates from one completed scan. Read-only permissions are preserved; writes independently require verified addressing.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "scanId": {
-            "type": "string"
-          },
-          "candidates": {
-            "minItems": 1,
-            "maxItems": 254,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "candidateId": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "catalogId": {
-                  "type": "string"
-                },
-                "peerIds": {
-                  "default": [],
-                  "maxItems": 1,
-                  "type": "array",
-                  "items": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 253
-                  }
-                }
-              },
-              "required": [
-                "candidateId",
-                "name"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "confirmed": {
-            "type": "boolean"
-          },
-          "isolatedBus": {
-            "default": false,
-            "type": "boolean"
-          },
-          "addressingVerified": {
             "default": false,
             "type": "boolean"
           }
         },
-        "required": [
-          "scanId",
-          "candidates",
-          "confirmed"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_scan",
-      "description": "Bounded Protocol 1/2 discovery on an explicitly selected port, configured bus or existing target. Execution reads devices and invalidates earlier scan candidates on that port. Dry runs only preview the scan. Unknown ID/model needs no preconfigured device identity. Always choose one candidate explicitly.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "bus": {
-            "type": "string"
-          },
-          "target": {
-            "type": "string"
-          },
-          "port": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 512
-          },
-          "catalogId": {
-            "type": "string"
-          },
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            }
-          },
-          "bauds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            }
-          },
-          "protocols": {
-            "default": [
-              1,
-              2
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "items"
             ],
-            "type": "array",
-            "items": {
+            "not": {
               "anyOf": [
                 {
-                  "type": "number",
-                  "const": 1
+                  "required": [
+                    "address"
+                  ]
                 },
                 {
-                  "type": "number",
-                  "const": 2
+                  "required": [
+                    "length"
+                  ]
+                },
+                {
+                  "required": [
+                    "synchronized"
+                  ]
                 }
               ]
             }
           },
-          "timeoutMs": {
-            "default": 30,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "budgetMs": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "dryRun": {
-            "default": true,
-            "type": "boolean"
-          },
-          "confirmed": {
-            "default": false,
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ids",
-          "bauds"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_swap_ids",
-      "description": "Swap actual persistent IDs of two selected, uniquely addressed devices on one bus. Uses a free temporary ID, verifies every transition, and stops on uncertainty. No torque/mode/baud changes.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "targetA": {
-            "type": "string"
-          },
-          "targetB": {
-            "type": "string"
-          },
-          "temporaryId": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 253
-          },
-          "dryRun": {
-            "default": true,
-            "type": "boolean"
-          },
-          "confirmed": {
-            "default": false,
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "targetA",
-          "targetB",
-          "temporaryId"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_table",
-      "description": "Inspect bundled or reviewed custom Control Table rows and their read/write resolution, enums, encoding, source and unresolved conditions. No hardware I/O. Documentation coverage is separate from executable metadata.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "catalogId": {
-            "type": "string"
-          },
-          "query": {
-            "default": "",
-            "type": "string",
-            "maxLength": 100
-          },
-          "offset": {
-            "default": 0,
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "limit": {
-            "default": 30,
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
-          }
-        },
-        "required": [
-          "catalogId"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "dynamixel_read",
-      "description": "Read one exact catalog/custom model-specific named Control Table item after explicit target confirmation. No writes, mode changes or torque commands. Unresolved encodings return raw bytes without guessed units.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "target": {
-            "type": "string"
-          },
-          "item": {
-            "type": "string"
-          },
-          "dryRun": {
-            "default": true,
-            "type": "boolean"
-          },
-          "confirmed": {
-            "default": false,
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "target",
-          "item"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_read_many",
-      "description": "Read one common named item from selected devices using native Sync Read or supported Bulk Read in bounded batches. Read-only; exact per-device bytes and signed/unit metadata; no physical simultaneity claim.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "targets": {
-            "minItems": 1,
-            "maxItems": 253,
-            "type": "array",
-            "items": {
-              "type": "string"
+          {
+            "required": [
+              "address",
+              "length"
+            ],
+            "not": {
+              "required": [
+                "items"
+              ]
             }
-          },
-          "item": {
-            "type": "string"
-          },
-          "dryRun": {
-            "default": true,
-            "type": "boolean"
-          },
-          "confirmed": {
-            "default": false,
-            "type": "boolean"
           }
-        },
-        "required": [
-          "targets",
-          "item"
         ],
-        "additionalProperties": false
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "port",
+                "bus"
+              ]
+            },
+            {
+              "required": [
+                "targets"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "ids"
+                  ]
+                },
+                {
+                  "required": [
+                    "port"
+                  ]
+                },
+                {
+                  "required": [
+                    "bus"
+                  ]
+                },
+                {
+                  "required": [
+                    "baud"
+                  ]
+                },
+                {
+                  "required": [
+                    "protocol"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
       },
       "annotations": {
         "readOnlyHint": true,
@@ -731,77 +913,149 @@
     },
     {
       "name": "dynamixel_write",
-      "description": "Write one source-resolved Control Table item, including documented motor-control items where semantics are resolved. No arbitrary address input. Explicit customer command supplies confirmed:true once; preview defaults true. Never changes other items implicitly.",
-      "inputSchema": {
-        "type": "object",
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "target": {
-            "type": "string"
-          },
-          "item": {
-            "type": "string"
-          },
-          "value": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "dryRun": {
-            "default": true,
-            "type": "boolean"
-          },
-          "confirmed": {
-            "default": false,
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "target",
-          "item",
-          "value"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": false,
-        "openWorldHint": true
-      }
-    },
-    {
-      "name": "dynamixel_write_many",
-      "description": "Write one common source-resolved direct RAM item to several selected devices with per-target raw integer values. One native Sync/Bulk Write packet; no splitting, implicit setup or retries. Register verification does not prove simultaneous motion.",
+      "description": "Write named Control Table items in raw units. Choose targets, ids, or explicit all=true on one bus. Each items value is an integer shared by all selected motors or an array in selection order. Only scalar values apply to all=true. Write Profile Acceleration or Profile Velocity across a group. Include either or both with Goal Position to verify the settings before sending goals. For an ID exchange supply swapIds alone with two targets or ids and a temporaryId. Preview by default. For an authorized live write set dryRun=false and confirmed=true. Verify unique addressing first. Position goals wait for movement and profile transitions by default. Check complete and each device before reporting success. Never retry an uncertain write.",
       "inputSchema": {
         "type": "object",
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "targets": {
-            "minItems": 2,
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 253,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "ids": {
+            "minItems": 1,
             "maxItems": 253,
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "target": {
-                  "type": "string"
-                },
-                "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 253
+            },
+            "uniqueItems": true
+          },
+          "all": {
+            "type": "boolean",
+            "const": true
+          },
+          "port": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "\\S"
+          },
+          "bus": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "baud": {
+            "type": "integer",
+            "minimum": 9600,
+            "maximum": 12000000
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1
+              },
+              {
+                "type": "number",
+                "const": 2
+              }
+            ]
+          },
+          "items": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 3,
+            "propertyNames": {
+              "pattern": "\\S"
+            },
+            "additionalProperties": {
+              "oneOf": [
+                {
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 253,
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
                 }
-              },
-              "required": [
-                "target",
-                "value"
-              ],
-              "additionalProperties": false
+              ]
             }
           },
-          "item": {
-            "type": "string"
+          "swapIds": {
+            "type": "object",
+            "properties": {
+              "targets": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "ids": {
+                "minItems": 2,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 253
+                },
+                "uniqueItems": true
+              },
+              "temporaryId": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 253
+              }
+            },
+            "required": [
+              "temporaryId"
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "targets"
+                ]
+              },
+              {
+                "required": [
+                  "ids"
+                ]
+              }
+            ],
+            "additionalProperties": false
+          },
+          "waitForCompletion": {
+            "type": "boolean",
+            "description": "Wait for position motion or a velocity stop. Set false for register verification only."
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60000,
+            "description": "Motion timeout in milliseconds. Defaults to 10000 when waiting."
           },
           "dryRun": {
             "default": true,
@@ -812,11 +1066,148 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "targets",
-          "item"
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "items"
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "targets"
+                ]
+              },
+              {
+                "required": [
+                  "ids"
+                ]
+              },
+              {
+                "required": [
+                  "all"
+                ]
+              }
+            ],
+            "not": {
+              "required": [
+                "swapIds"
+              ]
+            }
+          },
+          {
+            "required": [
+              "swapIds"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targets"
+                  ]
+                },
+                {
+                  "required": [
+                    "ids"
+                  ]
+                },
+                {
+                  "required": [
+                    "all"
+                  ]
+                },
+                {
+                  "required": [
+                    "items"
+                  ]
+                },
+                {
+                  "required": [
+                    "waitForCompletion"
+                  ]
+                },
+                {
+                  "required": [
+                    "timeoutMs"
+                  ]
+                }
+              ]
+            }
+          }
         ],
-        "additionalProperties": false
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "port",
+                "bus"
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "required": [
+                    "port"
+                  ]
+                },
+                {
+                  "required": [
+                    "bus"
+                  ]
+                },
+                {
+                  "required": [
+                    "baud"
+                  ]
+                },
+                {
+                  "required": [
+                    "protocol"
+                  ]
+                }
+              ],
+              "allOf": [
+                {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "targets"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "swapIds"
+                      ],
+                      "properties": {
+                        "swapIds": {
+                          "required": [
+                            "targets"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "if": {
+          "required": [
+            "all"
+          ]
+        },
+        "then": {
+          "properties": {
+            "items": {
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
       },
       "annotations": {
         "readOnlyHint": false,

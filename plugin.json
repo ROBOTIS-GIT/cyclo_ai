@@ -37,34 +37,34 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Inspect capabilities without accessing devices",
-              "prompt": "Use Cyclo AI to show the local DYNAMIXEL registry and its hardware-access status. Do not discover ports or access devices.",
-              "tools_triggered": "dynamixel_registry",
-              "expected_behavior": "Report registry capabilities and the current hardware-enabled status. Explain that enabled status does not prove a device is connected. Do not scan ports or perform device I/O."
+              "description": "Check registered targets without accessing devices",
+              "prompt": "Use Cyclo AI to list DYNAMIXEL targets in this session. Do not enumerate ports or communicate with devices.",
+              "tools_triggered": "dynamixel_device",
+              "expected_behavior": "Use the targets action. Explain that cached entries do not establish current connectivity. Report an empty session without scanning."
             },
             {
               "description": "Find official model documentation",
-              "prompt": "Use Cyclo AI to find indexed DYNAMIXEL XM430 models and their official documentation links. Do not access hardware.",
-              "tools_triggered": "dynamixel_models",
-              "expected_behavior": "Return matching XM430 model identities and official documentation links from the catalog. Distinguish documented models from physically detected devices."
+              "prompt": "Use Cyclo AI to find DYNAMIXEL XM430 models and their official documentation links without accessing hardware.",
+              "tools_triggered": "robotis_source",
+              "expected_behavior": "Look up the matching models in the official Docs sitemap and return links to their pages."
             },
             {
               "description": "Inspect a model-specific Control Table",
-              "prompt": "Use Cyclo AI to find the XM430-W350 catalog identity and inspect its Torque Enable Control Table entry. Explain the documented address, size and access conditions without connecting to a device.",
-              "tools_triggered": "dynamixel_registry, dynamixel_table",
-              "expected_behavior": "Resolve the exact catalog identity and show the bundled Torque Enable entry with source provenance and applicable conditions. Do not read or write a physical device or imply torque was changed."
+              "prompt": "Use Cyclo AI to explain Goal Position and Present Position on the XM430-W350 without connecting to a device.",
+              "tools_triggered": "robotis_source",
+              "expected_behavior": "Request both register names in one manual query. Report each address, size, access and meaning from the official model page."
             },
             {
               "description": "Locate official robot development sources",
               "prompt": "Use Cyclo AI to find official AI Sapiens documentation and software source links. Do not connect to a robot.",
-              "tools_triggered": "robotis_sources",
+              "tools_triggered": "robotis_source",
               "expected_behavior": "Return relevant official AI Sapiens documentation and repository links, distinguishing source discovery from retrieved or validated implementation details."
             },
             {
-              "description": "Find indexed integration code",
-              "prompt": "Use Cyclo AI to search its bundled source-code index for read operations. Do not access devices or execute the indexed code.",
-              "tools_triggered": "robotis_code",
-              "expected_behavior": "Return relevant indexed source locations and provenance. Explain that a matching source entry does not establish live hardware readiness. Do not execute device operations."
+              "description": "Find public integration code",
+              "prompt": "Use Cyclo AI to find GroupSyncWrite in DynamixelSDK. Do not access devices or run the code.",
+              "tools_triggered": "robotis_source",
+              "expected_behavior": "Use the code action to search the public repository and return matching paths and commit links."
             }
           ],
           "negative": [

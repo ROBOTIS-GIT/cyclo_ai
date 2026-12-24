@@ -1,7 +1,7 @@
 """Named Control Table operations, independent of the MCP host."""
 
 from .cancellation import checkpoint
-from .discovery import identity, observation
+from .discovery import identity
 from .group import binding
 from .registry import item_for, write_request
 from .sdk import CommunicationError
@@ -52,40 +52,6 @@ def read_secondary(reg, connection, peer):
     return int.from_bytes(data, "little")
 
 
-def read_items(reg, link, t, keys):
-    m = reg.model(t)
-    items = [item_for(m, k) for k in keys]
-    if (
-        not items
-        or len({i["key"] for i in items}) != len(items)
-        or any(i["readStatus"] != "resolved-raw" for i in items)
-    ):
-        raise ValueError("Choose unique source-resolved items from this device table")
-    if any(
-        t["firmware"] < i.get("minimumFirmware", 0)
-        or m["protocol"] not in i.get("protocols", [m["protocol"]])
-        for i in items
-    ):
-        raise ValueError("Item is unavailable for the observed firmware/protocol")
-    r = dict(outcome="read", items=[])
-    try:
-        c = link.open(t["baud"], m["protocol"])
-        identity(reg, c, t, m)
-        for item in items:
-            checkpoint()
-            value = observation(item, c.read(t["id"], item["address"], item["width"]))
-            value["interpretation"] = (
-                "raw bytes only; signed/unit semantics unresolved"
-                if item["encoding"] == "unresolved"
-                else "documented raw value"
-            )
-            r["items"].append(value)
-        identity(reg, c, t, m)
-    except Exception as exc:
-        r.update(outcome="failed", error=str(exc))
-    return link.finish(r, read=True)
-
-
 def alias_plan(c, t, m, origin, value):
     item, offset, address, mappings = resolve_alias(m["items"], origin, c, t["id"])
     data = list(c.read(t["id"], item["address"], item["width"]))
@@ -120,8 +86,8 @@ class Write:
         self.attempted = False
         self.before_protocol = None
 
-    def open(self, protocol):
-        self.c = self.link.open(self.t["baud"], protocol)
+    def open(self, protocol, connection=None):
+        self.c = connection if connection is not None else self.link.open(self.t["baud"], protocol)
         self.m = dict(self.m, protocol=protocol)
         self.ping_only = identity(self.reg, self.c, self.t, self.m, True).get(
             "readbackUnavailable", False
@@ -142,9 +108,9 @@ class Write:
     def snapshot(self, fields):
         return {k: self.read(k) for k in fields if k in self.rows}
 
-    def prepare(self):
+    def prepare(self, connection=None):
         r = self.r
-        self.open(self.m["protocol"])
+        self.open(self.m["protocol"], connection)
         r["identityVerifiedBefore"] = True
         self.b = binding(self.t, self.m, self.origin)
         if self.origin["write"]["kind"] == "indirect-data":
@@ -154,6 +120,7 @@ class Write:
             r.update(
                 effectiveItem=self.item["key"],
                 effectiveValue=self.requested,
+                effectiveByteOffset=self.origin["address"] - self.address,
                 mappingEvidence=evidence,
             )
             self.b["expectedAliasMappings"] = evidence
@@ -292,10 +259,10 @@ class Write:
                 meaning="Register state/equivalent documented representation verified; not physical behavior or trajectory completion",
             )
 
-    def run(self):
+    def run(self, connection=None):
         r = self.r
         try:
-            self.prepare()
+            self.prepare(connection)
             change = None
             if self.kind == "id-transition" and self.requested != self.t["id"]:
                 change = ("id", self.requested)
@@ -321,6 +288,7 @@ class Write:
                             "requested",
                             "effectiveItem",
                             "effectiveValue",
+                            "effectiveByteOffset",
                         )
                         if k in r
                     }
@@ -350,4 +318,4 @@ class Write:
             self.verify()
         except Exception as exc:
             r.update(outcome="uncertain" if self.attempted else "not_written", error=str(exc))
-        return self.link.finish(r, self.attempted)
+        return r if connection is not None else self.link.finish(r, self.attempted)

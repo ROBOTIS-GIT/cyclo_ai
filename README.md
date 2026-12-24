@@ -17,12 +17,15 @@ A natural-language prompt reads connected DYNAMIXEL actuators and presents their
 ## What you can do
 
 - **Choose actuators:** compare models, specifications and compatibility using official manuals and implementation references.
-- **Inspect and configure devices:** discover connected motors, read model-specific Control Tables, and change supported settings on explicitly selected targets.
+- **Read motors:** use [`dynamixel_read`](references/tools.md#read-devices) to read several items across motors in one call. It can discover missing devices or reuse registered targets.
+- **Inspect and configure devices:** use `dynamixel_device` to inspect adapters and register targets for configuration.
 - **Develop robot software:** prepare ROS 2 integration, teleoperation, demonstration collection, and learning workflows for DYNAMIXEL-powered robots.
 
 ## Quickstart
 
-Cyclo AI runs one Python MCP server on Windows, Linux or macOS. It uses the official MCP Python SDK and a pinned copy of the ROBOTIS DynamixelSDK. You can search the local catalog without a robot, ROS 2, CYCLO Core or a background service.
+Cyclo AI runs one Python MCP server on Windows, Linux or macOS. It uses the official MCP Python SDK and a pinned copy of the ROBOTIS DynamixelSDK. You can look up official sources without a robot, ROS 2, CYCLO Core or a background service.
+
+[Search ROBOTIS sources and shops](references/tools.md#search-robotis-sources-and-shops) with `robotis_source`. The default search sends public keywords to ROBOTIS Docs, GitHub and regional shops as needed. Each live request checks the official sites. For Control Table rows and their explanations, use `{"action":"manual","model":"XM430-W350","query":["goal_position","present_position"]}`. Set `live: false` to reuse saved HTTP responses offline. The first lookup requires a network connection.
 
 ### 1. Prepare the package
 
@@ -90,7 +93,7 @@ Device access requires a compatible local connection and an explicit request for
 | Guide | Use it for |
 | --- | --- |
 | [Host installation](references/hosts.md) | Codex and Claude Code setup, invocation and environment configuration |
-| [First connection](references/first-run.md) | Initial device discovery, selection and configuration |
+| [First connection](references/first-run.md) | Device discovery, automatic registration and configuration |
 | [Skill catalog](references/skills.md) | All product and task skills |
 | [Tool reference](references/tools.md) | MCP tools, scan behavior, batching and transport support |
 | [Control Table support](references/control-table-runtime.md) | Model-aware operations, conditions and remaining gaps |

@@ -43,14 +43,30 @@ async def smoke(root, cwd, env):
                     actual.model_dump(by_alias=True, exclude_none=True, exclude_unset=True)
                     == expected
                 )
-                result = await client.call_tool("dynamixel_registry", {})
-                assert (
-                    len(result.structured_content["models"]) == 89
-                    and not result.structured_content["hardwareEnabled"]
+                targets = await client.call_tool("dynamixel_device", {"action": "targets"})
+                assert targets.structured_content["targets"] == []
+                ports = await client.call_tool(
+                    "dynamixel_device", {"action": "ports", "confirmed": True}
                 )
-                assert (await client.call_tool("dynamixel_ports", {"confirmed": True})).is_error
-                sources = await client.call_tool("robotis_sources", {"query": "XM430"})
-                assert sources.structured_content["sources"]
+                assert ports.is_error
+                preview = await client.call_tool("dynamixel_device", {"action": "scan"})
+                assert preview.structured_content["executed"] is False
+                read = await client.call_tool(
+                    "dynamixel_read", {"items": ["Present Position", "Present Temperature"]}
+                )
+                assert not read.is_error and read.structured_content["executed"] is False
+                raw = await client.call_tool(
+                    "dynamixel_read", {"ids": [1], "address": 132, "length": 4}
+                )
+                assert not raw.is_error and raw.structured_content["executed"] is False
+                write = await client.call_tool(
+                    "dynamixel_write", {"ids": [1, 2], "items": {"LED": [1, 0]}}
+                )
+                assert not write.is_error and write.structured_content["executed"] is False
+                sources = await client.call_tool(
+                    "robotis_source", {"query": "XM430", "live": False}
+                )
+                assert sources.is_error and sources.structured_content["errorCode"] == "CACHE_MISS"
                 print(f"{manifest} passed")
 
 
@@ -83,6 +99,7 @@ def verify(archive, result_dir=None):
         }
         env.update(
             CYCLO_OFFLINE="1",
+            CYCLO_SOURCE_CACHE=str(Path(tmp) / "empty-source-cache"),
             PYTHONDONTWRITEBYTECODE="1",
             UV_PROJECT_ENVIRONMENT=str(Path(tmp) / "isolated"),
             UV_PYTHON=sys.executable,

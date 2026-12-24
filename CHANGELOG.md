@@ -1,6 +1,15 @@
 Unreleased
 ----------
-* Moved the 18 MCP tools to a Python server that calls the ROBOTIS SDK directly.
+* Moved the MCP tools to a Python server that calls the ROBOTIS SDK directly.
+* Combined single, group and raw reads in `dynamixel_read`. Use arrays for
+  `targets` and `items`, or supply `address` and `length` for raw bytes.
+  Refresh the tool list and update callers of the two retired read tools.
+* Combined single writes, group writes and ID swaps in `dynamixel_write`.
+  Use `items` with `targets`, `ids` or `all:true`, or supply `swapIds`.
+  Group requests now send one write packet per profile setting and
+  verify every motor before sending position goals.
+  Position goals now wait for movement and profile status transitions.
+  Present values provide telemetry only.
 * Added a locked uv installation and platform-specific offline packages.
 * Kept bus reservations active while interrupted device operations finish.
 

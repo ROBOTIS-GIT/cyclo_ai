@@ -1,6 +1,6 @@
 import pytest
 from device import Device, MockLease
-from test_policy import LIVE, call, select, setup
+from test_policy import LIVE, call, register, setup
 
 from cyclo_ai.dynamixel.bus import Link
 from cyclo_ai.dynamixel.control import Write
@@ -66,9 +66,10 @@ def test_raw_batched_and_unknown():
     args = dict(port="mock", baud=57600, protocol=2, **LIVE)
     d.target["model"] = 65001
     r = call(
-        tools, "read_raw", **args, ids=list(range(1, 55)), address=0, length=512, synchronized=True
+        tools, "read", **args, ids=list(range(1, 55)), address=0, length=512, synchronized=True
     )
-    assert r["batchCount"] == 7 and len(r["items"]) == 54
+    assert r["batchCount"] == 7 and len(r["devices"]) == 54
+    assert all(len(row["items"]["raw"]["bytes"]) == 512 for row in r["devices"])
     assert call(tools, "ping", **args, id=1)["identities"][0]["modelNumber"] == 65001
     assert not tools.session.targets
 
@@ -83,21 +84,19 @@ def test_custom(tmp_path):
     for i in (1, 2):
         d.set("Firmware Version", 6, i)
     tools.connect = d.connect
-    assert len(select(tools, bauds=[6000000])) == 2
-    assert call(tools, "table", catalogId="custom/synthetic")["totalMatched"] == 8
-    args = dict(target="m1", item="Homing Offset", value=-433, **LIVE)
+    assert len(register(tools, bauds=[6000000])) == 2
+    assert len(tools.reg.items["custom/synthetic"]) == 8
+    args = dict(targets=["motor1"], items={"Homing Offset": -433}, **LIVE)
     assert call(tools, "write", **args)["observed"] == -433
-    assert (
-        call(tools, "read_many", targets=["m1", "m2"], item="Homing Offset", **LIVE)["items"][0][
-            "value"
-        ]
-        == -433
-    )
+    result = call(tools, "read", targets=["motor1", "motor2"], items=["Homing Offset"], **LIVE)
+    assert result["devices"][0]["items"]["Homing Offset"]["value"] == -433
     d.set("Torque Enable", 1)
     assert call(tools, "write", **args)["outcome"] == "not_written"
     d.set("Torque Enable", 0)
     assert (
-        call(tools, "swap_ids", targetA="m1", targetB="m2", temporaryId=3, **LIVE)["outcome"]
+        call(tools, "write", swapIds=dict(targets=["motor1", "motor2"], temporaryId=3), **LIVE)[
+            "outcome"
+        ]
         == "verified"
     )
 
@@ -182,10 +181,12 @@ def test_raw_read_spans_packets(monkeypatch, protocol, length, sync):
         "length": length,
         "synchronized": sync,
     }
-    assert not call(tools, "read_raw", **args)["executed"]
-    r = call(tools, "read_raw", **args, **LIVE)
+    assert not call(tools, "read", **args)["executed"]
+    r = call(tools, "read", **args, **LIVE)
     assert r["outcome"] == "read", r
-    assert r["items"] == [{"id": 1, "bytes": [i % 256 for i in range(length)]}]
+    assert len(r["devices"]) == 1
+    raw = r["devices"][0]["items"]["raw"]
+    assert raw["id"] == 1 and raw["bytes"] == [i % 256 for i in range(length)]
 
 
 def test_read_checks_length_after_removing_stuffing(monkeypatch):
@@ -208,3 +209,43 @@ def test_read_checks_length_after_removing_stuffing(monkeypatch):
             c.read(1, 0, 5)
     finally:
         c.close()
+
+
+def test_read_contiguous_fields_in_one_protocol2_packet(monkeypatch):
+    from test_sdk_packets import FakePort, api
+
+    ports = []
+
+    class GroupPort(FakePort):
+        def __init__(self, name):
+            super().__init__(name)
+            self.model = 1020
+            self.values[6] = [self.firmware]
+            ports.append(self)
+
+        def writePort(self, packet):
+            if packet[7] != 0x82:
+                assert packet[7] in (1, 2)
+                return super().writePort(packet)
+            self.sent.append(list(packet))
+            for device_id in packet[12:-2]:
+                values = [device_id, 0, 2, 0, 0, 0, device_id, 8, 0, 0]
+                reply = [255, 255, 253, 0, device_id, len(values) + 4, 0, 85, 0, *values]
+                crc = api.PacketHandler(2).updateCRC(0, reply, len(reply))
+                self.buffer.extend([*reply, crc & 255, crc >> 8])
+            return len(packet)
+
+    monkeypatch.setattr(api, "PortHandler", GroupPort)
+    tools = Tools({}, lease=MockLease)
+    register(tools)
+    ports.clear()
+    fields = ["Present Position", "Present Current", "Present Velocity"]
+    result = call(tools, "read", targets=["motor1", "motor2"], items=fields, **LIVE)
+    assert result["complete"] and result["batchCount"] == 1
+    assert len(ports) == 1 and not ports[0].is_open
+    assert [p[7:-2] for p in ports[0].sent if p[4] == 254] == [[0x82, 126, 0, 10, 0, 1, 2]]
+    for row in result["devices"]:
+        values = row["items"]
+        assert values["Present Current"]["bytes"] == [row["id"], 0]
+        assert values["Present Velocity"]["rawUnsigned"] == 2
+        assert values["Present Position"]["rawUnsigned"] == 2048 + row["id"]

@@ -23,97 +23,121 @@
   },
   "cases": [
     [
-      "dynamixel_registry",
-      {},
-      false,
-      "24e4b803a158c016c88ba4b65dd4d30d0528b1fa092495b5b403c3b29c758f87"
-    ],
-    [
-      "dynamixel_registry",
+      "dynamixel_device",
       {
-        "catalogId": "x_series/xl_series/xl330-m288"
+        "action": "targets"
       },
       false,
-      "3a763a45443d899831e942eab33221dee43f2309314a7498537202d426f82b28"
+      "17053a0c2ad3495965d1f35bdc1f67284f412dee6e1d201f3211723ec2642566"
     ],
     [
-      "dynamixel_table",
+      "dynamixel_device",
       {
+        "action": "scan",
+        "mode": "full"
+      },
+      false,
+      "aae17e96844f9550f13ccd40f1e9c2053139eecb91fbd37e59b0f1e58a8295ec"
+    ],
+    [
+      "robotis_source",
+      {
+        "action": "manual",
+        "live": false,
         "catalogId": "x_series/xl_series/xl330-m288",
-        "query": "LED"
+        "query": [
+          "LED",
+          "Torque Enable"
+        ]
       },
-      false,
-      "b2d0488929eac56a04fe8f50895c6c210cf869df11ea42a7552317176f847996"
+      true,
+      "914a90bec13cb6c29ea5e11c4bb9599a719ec3ff40e3c230dad93a81b2fa91e2"
     ],
     [
-      "dynamixel_table",
+      "robotis_source",
       {
+        "action": "manual",
+        "live": false,
         "catalogId": "foo"
       },
       true,
-      "3ec28da7155b7be99a8926f1f604b0a781d06a2381c0590b5cdc2d323305c4fd"
+      "914a90bec13cb6c29ea5e11c4bb9599a719ec3ff40e3c230dad93a81b2fa91e2"
     ],
     [
-      "dynamixel_models",
+      "robotis_source",
       {
+        "action": "models",
+        "live": false,
         "query": "DYD"
       },
-      false,
-      "cfebb68bb27b7360bfe409ae8e4312c59127003c32a41da4c382bb63dae79e71"
+      true,
+      "4e590f9be41130617ffd1bce4087ce0f8fbeb74efffdf8c754527116db96d52d"
     ],
     [
-      "dynamixel_manual",
+      "robotis_source",
       {
+        "action": "manual",
+        "live": false,
         "model": "no-such-model"
       },
       true,
-      "89532e63ede756d0173bd0cda82fe43a5d55dc7825934407e011eb07f5446307"
+      "914a90bec13cb6c29ea5e11c4bb9599a719ec3ff40e3c230dad93a81b2fa91e2"
     ],
     [
-      "robotis_code",
+      "robotis_source",
       {
-        "action": "read"
+        "action": "code",
+        "live": false,
+        "path": "README.md"
       },
       true,
-      "374547c821ccabda4cdc5925b3199516686b180d671bdad0270ef5d9c15aa084"
+      "e7cbf6089ee685935c3c47c3bc400a810d3b2b015bb424f2f86a92acbc0d2554"
     ],
     [
-      "robotis_sources",
+      "robotis_source",
       {
+        "action": "search",
+        "live": false,
         "query": "DYNAMIXEL"
       },
-      false,
-      "f730bef72ef1640d89d271bcb0cdf0b0b1f0922cf37a9c0e12098766f359e400"
+      true,
+      "f22f949e45b7f6436e4294869bd4bd3d1caea532afc21a3df52980225c3626e1"
     ],
     [
-      "robotis_sources",
+      "robotis_source",
       {
+        "action": "search",
+        "live": false,
         "query": "AI Worker"
       },
-      false,
-      "aa2b3975aaeabf6793086a76366f91db7a509103854c78f4ef047fc5abeb16c3"
+      true,
+      "f22f949e45b7f6436e4294869bd4bd3d1caea532afc21a3df52980225c3626e1"
     ],
     [
-      "robotis_sources",
+      "robotis_source",
       {
+        "action": "search",
+        "live": false,
         "query": "Robotis OM-Y"
       },
-      false,
-      "4107b3ab017ce8f894434de07c873513da7adbb9b957c373a8e4d531caac0621"
+      true,
+      "f22f949e45b7f6436e4294869bd4bd3d1caea532afc21a3df52980225c3626e1"
     ],
     [
-      "robotis_code",
+      "robotis_source",
       {
-        "action": "index",
+        "action": "code",
+        "live": false,
         "query": "read",
         "limit": 25
       },
-      false,
-      "3526bbc7ae73248d774ac167dcda3767a6be6a20682855e531d0f3359ace0339"
+      true,
+      "52e11e521f8e4a838f66a2d5efc6d0dbc2f3a48204dd0bcaf9ef69203ae1274d"
     ],
     [
-      "dynamixel_scan",
+      "dynamixel_device",
       {
+        "action": "scan",
         "target": "m1",
         "ids": [
           1
@@ -126,11 +150,12 @@
         ]
       },
       false,
-      "c1a617b2a9a8f26d572279dedad7b7aacbd55a1f2119fc2529a528c5803301a4"
+      "48ec774e0eb92b9e994d3936e7636e6a2246b9421c2ecfe44241a33b3b4f3b9e"
     ],
     [
-      "dynamixel_scan",
+      "dynamixel_device",
       {
+        "action": "scan",
         "port": "MOCK",
         "ids": [
           1
@@ -143,83 +168,89 @@
       "17c3b99dbd7f3510c69c46b621123b99cc9fbfa157b17449ea4ffc826eeb67a4"
     ],
     [
-      "dynamixel_select_many",
+      "dynamixel_device",
       {
-        "scanId": "fake",
-        "candidates": [
-          {
-            "candidateId": "1",
-            "name": "m"
-          }
-        ],
-        "confirmed": true
+        "action": "scan",
+        "isolatedBus": true
       },
       true,
-      "d1e214555a72f1529cd246fa368ef2d9109c2e13f0e9dca408b8ef6895ce267e"
+      "45fc327b4416ec8c29e4003d786b859a5263cf1fa992b128bdaa81a398a4a465"
     ],
     [
-      "dynamixel_read_many",
+      "dynamixel_read",
       {
         "targets": [
           "m1",
           "m2"
         ],
-        "item": "LED"
+        "items": [
+          "LED"
+        ]
       },
       false,
-      "38819808182a4851cfe9cd0ca58af354e0524bce197a78635de6dfd8437a997c"
+      "485bb714dea379cd3ea78c73e0826982bd49f21001aead61598efceb7a623884"
     ],
     [
-      "dynamixel_write_many",
+      "dynamixel_write",
       {
         "targets": [
-          {
-            "target": "m1",
-            "value": 1
-          },
-          {
-            "target": "m2",
-            "value": 0
-          }
+          "m1",
+          "m2"
         ],
-        "item": "LED"
+        "items": {
+          "LED": [
+            1,
+            0
+          ]
+        }
       },
       false,
-      "d2dc4ca35047e3052c8f19ca5b41d719d40fc5f7ae3e5eda770a9353039fe900"
+      "9b9da8bf16a8db7ae6110241f9fda47c1b0cf1a44347d1c4f36cb9e0f654308c"
     ],
     [
-      "dynamixel_swap_ids",
+      "dynamixel_write",
       {
-        "targetA": "m1",
-        "targetB": "m2",
-        "temporaryId": 3
+        "swapIds": {
+          "targets": [
+            "m1",
+            "m2"
+          ],
+          "temporaryId": 3
+        }
       },
       false,
       "c03abe17422b839da7341d51c2ace175f43bbdc3c36f5647b4b0d4a3eb9edebe"
     ],
     [
-      "dynamixel_ping",
+      "dynamixel_device",
       {
+        "action": "ping",
         "target": "m1"
       },
       false,
       "fef399f8758f6fa26cff8c15a0e3d9d83bf369329bcbfe0d7c0bd6cceb8815d0"
     ],
     [
-      "dynamixel_read_raw",
+      "dynamixel_read",
       {
-        "target": "m1",
+        "targets": [
+          "m1"
+        ],
         "length": 4,
         "address": 0
       },
       false,
-      "8ff3c4e1670ca31693b8f398a98904dfc8a5eb1fe45ef7866a65db5152f04c30"
+      "405c9a1009a81f00e8baf1e7698d75487ad92ea1475d51efcb22f4d986024111"
     ],
     [
       "dynamixel_read",
       {
-        "target": "m1",
-        "item": "LED",
+        "targets": [
+          "m1"
+        ],
+        "items": [
+          "LED"
+        ],
         "dryRun": false
       },
       true,
@@ -228,9 +259,12 @@
     [
       "dynamixel_write",
       {
-        "target": "m1",
-        "item": "Model Number",
-        "value": 0
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "Model Number": 0
+        }
       },
       true,
       "fb1a9eafa698f67dbef6be783cd7dc93c6adb69356efc573d38309408b58c4d3"
@@ -238,41 +272,53 @@
     [
       "dynamixel_write",
       {
-        "target": "m1",
-        "item": "ID",
-        "value": 2
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "ID": 2
+        }
       },
       false,
-      "9f9e82259a1e64b8b48e8fdb49df90ef70a9ef6a38e67a03dbf7141822f30cdf"
+      "d23410b3e06ef7f3a6c70f0a57629989a141d65e0ecbc69bb2242f5616e79a83"
     ],
     [
       "dynamixel_write",
       {
-        "target": "m1",
-        "item": "Baud Rate",
-        "value": 3
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "Baud Rate": 3
+        }
       },
       false,
-      "752db9a1a78ab0b9b1d7cd672135d424ecae654db6e780a9a31594fa3a3c79b6"
+      "e730a8000584996ce12db3cee84e86e9dce545c75c6d7edb842c39c871ffc8c4"
     ],
     [
       "dynamixel_write",
       {
-        "target": "m1",
-        "item": "Operating Mode",
-        "value": 3
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "Operating Mode": 3
+        }
       },
       false,
-      "3e812be1eb5516e83594d44968135107158b4f8bcfd3eecb64c50b210d92c414"
+      "75fd90daf495ce8430225173dbc7037448365dad4a2060d37d9d6a394dec666b"
     ],
     [
       "dynamixel_write",
       {
-        "target": "m1",
-        "item": "LED",
-        "value": 1,
         "dryRun": false,
-        "confirmed": true
+        "confirmed": true,
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "LED": 1
+        }
       },
       true,
       "59ef409d763a1f185b5e4c8b097856b3c68fe94d9b00000c66c4119539dc9c5e"
@@ -280,25 +326,34 @@
     [
       "dynamixel_read",
       {
-        "target": "m1",
-        "item": "foo"
+        "targets": [
+          "m1"
+        ],
+        "items": [
+          "foo"
+        ]
       },
       true,
-      "9885a45c36f837de7c9cccfcbab4017daccb0fd841d94ce2b62f418429cfc748"
+      "bacd36374f62e843c13c29ef0d71512367989b7267c1cdba1eacfbf13ecccf8f"
     ],
     [
       "dynamixel_read",
       {
-        "target": "m1",
-        "item": "LED",
+        "targets": [
+          "m1"
+        ],
+        "items": [
+          "LED"
+        ],
         "bad": 1
       },
       true,
       "d1f4f18b69e0225b151bc41fa9e44d0c381d074915f791c8adec22ff1fdecf70"
     ],
     [
-      "dynamixel_scan",
+      "dynamixel_device",
       {
+        "action": "scan",
         "target": "m1",
         "ids": [
           1
@@ -311,111 +366,127 @@
         ]
       },
       true,
-      "5e74ae14efbb514ed2ddcbd3c019561a6b5e20767b30e1155fe7d4446cc25850"
+      "abce8d868fc82c92360134749e6583119268f575c8d121e5e0adfef1de19ded1"
     ],
     [
-      "dynamixel_read_raw",
+      "dynamixel_read",
       {
-        "target": "m1",
+        "targets": [
+          "m1"
+        ],
         "length": -1,
         "address": 0
       },
       true,
-      "4ffee5d39d7f16be45ab4de1dba8301bd57a51c63b76757d58e640ff71583f43"
+      "6dc2c8bc641cdba7f352ccd3bba072d7408ddde830211122a4f28fec8feb0114"
     ],
     [
-      "dynamixel_models",
+      "robotis_source",
       {
+        "action": "models",
+        "live": false,
         "limit": 101
       },
       true,
-      "14809d87c18f224f6c9d5167f291176233ec26fdd50fe7570b0072d60bac2937"
+      "fc66c6f2a65031708a85ff54a473db1be420aa0c5548c1ffd13e34f00ac62024"
     ],
     [
-      "dynamixel_models",
+      "robotis_source",
       {
+        "action": "models",
+        "live": false,
         "limit": 1.5
       },
       true,
-      "40cc54b44e7b239aec26f5ab3c8afc1987d76a588b537073de072ad350ae7450"
+      "52743397a0306a7645bd14c182bc12e18b3a838f6a750369c7619fed1aca3292"
     ],
     [
-      "dynamixel_models",
+      "robotis_source",
       {
-        "query": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "action": "models",
+        "live": false,
+        "query": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       },
       true,
-      "0966c04dc16176d91e522958d471d0d867ef6fce57310b7d89c29c163ce58cb3"
+      "c35b7cfef00217e97b260598c95e79d7c00f396d5f59b23d1fb4de37d18703e6"
     ],
     [
-      "robotis_code",
+      "robotis_source",
       {
-        "action": "bad"
+        "action": "bad",
+        "live": false
       },
       true,
-      "2a4cba182dd0df4fdff6d69368140104c26ba5964d38a556e31353fc8d3654a3"
+      "7f713e001d664418f0c3d11516a03bab40e58c3df78c9c5c4690ca402134d050"
     ],
     [
-      "dynamixel_select_many",
+      "dynamixel_device",
       {
-        "scanId": "fake",
-        "candidates": [],
-        "confirmed": true
+        "action": "scan",
+        "ids": []
       },
       true,
-      "9ec1878aae7d8afdb2e106d96dc7206d2a463b8746e972cbf580cd6c203ac594"
+      "e6083a36ecc844bd0dd6adb9cd2e646e66e388fa527e187b780aea015c9acc83"
     ],
     [
-      "dynamixel_write_many",
+      "dynamixel_write",
       {
-        "targets": [
-          {
-            "target": "m1",
-            "value": 1
-          }
-        ],
-        "item": "LED"
+        "targets": [],
+        "items": {
+          "LED": [
+            1
+          ]
+        }
       },
       true,
-      "77ce5df72db96eb665c88c49ee52679a6d94c663bf58fea970a3fddddf3df2fb"
+      "5132be4a9ea150be059cd5fb8d41b28e05862aa1fd86e17765f4346a67379f42"
     ],
     [
-      "dynamixel_targets",
+      "dynamixel_device",
       {
+        "action": "targets",
         "bad": 1,
         "other": 2
       },
       true,
-      "634ab23de278743461af6b5e7590197ddf3ea91b79495bf51e946f8d3486e779"
+      "61f459bab908b87a1bd0b5ae0eec245bd923d183d9749436b214f994d777d9cf"
     ],
     [
       "dynamixel_write",
       {
-        "target": "m1",
-        "item": "LED"
+        "targets": [
+          "m1"
+        ],
+        "items": {}
       },
       true,
-      "80448c1412ff1c925031b451f90c76da72b24e54bbaa6ffb66368b76cd0ef29f"
+      "f138b518d95dadef9a9bcca2a6f285b982e74c8bf4cf85504b75a8d3744a1c95"
     ],
     [
       "dynamixel_write",
       {
-        "target": "m1",
-        "item": "LED",
-        "value": "1"
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "LED": "1"
+        }
       },
       true,
-      "286e916d4c794c36ac2ba5a4f9dbba6f31b92eea8e6d71556ad5ec049a002675"
+      "b2cd3c86f12dcf9816667932708604ba070822e3f954cb1e3085f33079c57698"
     ],
     [
-      "robotis_code",
-      {},
-      true,
-      "2a4cba182dd0df4fdff6d69368140104c26ba5964d38a556e31353fc8d3654a3"
-    ],
-    [
-      "dynamixel_scan",
+      "robotis_source",
       {
+        "live": false
+      },
+      true,
+      "e7cbf6089ee685935c3c47c3bc400a810d3b2b015bb424f2f86a92acbc0d2554"
+    ],
+    [
+      "dynamixel_device",
+      {
+        "action": "scan",
         "ids": [
           1
         ],
@@ -425,36 +496,38 @@
         "port": ""
       },
       true,
-      "0d3db75e468f1d881e50e4c4fa06bff4c3a4886ef6fa04a3230217a0ef589d1b"
+      "843302fad91c3dc0e1db83d2565adb776788740a9f31d3bfb3c90c9bf9d9ebd0"
     ],
     [
       "dynamixel_write",
       {
-        "target": "m1",
-        "item": "LED",
-        "value": 9007199254741000
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "LED": 9007199254741000
+        }
       },
       true,
-      "984b59b0b2c7ec42875bc4eb1babc657b3b033b5610acedd9555294cf65ffed0"
+      "b2cd3c86f12dcf9816667932708604ba070822e3f954cb1e3085f33079c57698"
     ],
     [
-      "dynamixel_write_many",
+      "dynamixel_write",
       {
         "targets": [
-          {
-            "target": "m1",
-            "value": 0
-          },
-          {
-            "target": "m2",
-            "value": 1,
-            "x": 0
-          }
+          "m1",
+          "m2"
         ],
-        "item": "LED"
+        "items": {
+          "LED": [
+            0,
+            1
+          ]
+        },
+        "x": 0
       },
       true,
-      "10e52fadd893935bda7cd216a71d22d718ddb3c4961c5e3f2fd506cb49c6dbcb"
+      "52548b711558e8ac2bcf84fc72b6975e79307fa77c93285c3af423ded4a0ca44"
     ]
   ]
 }

@@ -23,7 +23,7 @@ def test_stdio():
         ),
         ("notifications/initialized", {}),
         ("tools/list", {}),
-        ("tools/call", dict(name="dynamixel_targets", arguments={})),
+        ("tools/call", dict(name="dynamixel_device", arguments={"action": "targets"})),
     ]
     lines = "".join(
         json.dumps(dict(jsonrpc="2.0", method=name, params=params, **({} if i == 1 else {"id": i})))
@@ -58,31 +58,19 @@ def test_schema_errors():
         assert result.content[0].text == expected["content"][0]["text"]
 
 
-def test_node_baseline():
-    scan = {}
+def test_device_journey(tmp_path):
     from device import Device, MockLease
 
     from cyclo_ai.tools import Tools
 
-    tools = Tools({"CYCLO_OFFLINE": "1"})
+    tools = Tools({"CYCLO_OFFLINE": "1", "CYCLO_SOURCE_CACHE": str(tmp_path)})
     for n, (name, args, expected) in enumerate(JOURNEY):
         if n == 11:
             d = Device(tools.reg, tools.reg.candidates(1200)[0])
             tools = Tools({}, connect=d.connect, lease=MockLease)
-        if n == 12:
-            args = dict(
-                args, scanId=scan["scanId"], candidateId=scan["candidates"][0]["candidateId"]
-            )
         response = asyncio.run(invoke(tools.call, name, args))
         assert response.is_error == expected.get("isError", False), (n, response)
         actual = response.structured_content
-        if n == 11:
-            scan = actual
-            for k in ("expiresAt", "scanId"):
-                expected["structuredContent"][k] = actual[k]
-            expected["structuredContent"]["candidates"][0]["candidateId"] = actual["candidates"][0][
-                "candidateId"
-            ]
         assert actual == expected.get("structuredContent"), n
         if response.is_error:
             assert response.content[0].text == expected["content"][0]["text"]
@@ -99,7 +87,13 @@ def test_offline_responses(tmp_path):
     baseline = json.loads((BASE / "offline.json").read_bytes())
     path = tmp_path / "policy.json"
     path.write_text(json.dumps(baseline["policy"]))
-    tools = Tools({"CYCLO_OFFLINE": "1", "CYCLO_PRODUCTS_CONFIG": str(path)})
+    tools = Tools(
+        {
+            "CYCLO_OFFLINE": "1",
+            "CYCLO_PRODUCTS_CONFIG": str(path),
+            "CYCLO_SOURCE_CACHE": str(tmp_path),
+        }
+    )
     for name, args, failed, digest in baseline["cases"]:
         response = asyncio.run(invoke(tools.call, name, args))
         assert response.is_error == failed
@@ -124,12 +118,20 @@ def test_mcp_cancel_notification():
 
     started, stopped = Event(), Event()
 
+    after_cancel = {
+        "action": "models",
+        "origin": "local",
+        "outcome": "completed",
+        "live": False,
+        "sources": [],
+    }
+
     def dispatch(name, args):
-        if name == "dynamixel_targets":
+        if name == "dynamixel_device":
             started.set()
             if current.get()[0].wait(3):
                 stopped.set()
-        return {"ok": True}
+        return after_cancel
 
     async def run():
         app = create_server(dispatch)
@@ -138,17 +140,116 @@ def test_mcp_cancel_notification():
             try:
                 async with ClientSession(*client, read_timeout_seconds=5) as session:
                     await session.initialize()
-                    pending = asyncio.create_task(session.call_tool("dynamixel_targets", {}))
+                    pending = asyncio.create_task(
+                        session.call_tool("dynamixel_device", {"action": "targets"})
+                    )
                     assert await asyncio.to_thread(started.wait, 2)
                     pending.cancel()
                     with suppress(asyncio.CancelledError):
                         await pending
                     assert await asyncio.to_thread(stopped.wait, 2)
-                    result = await session.call_tool("dynamixel_models", {})
-                    assert result.structured_content == {"ok": True}
+                    result = await session.call_tool(
+                        "robotis_source", {"action": "models", "live": False}
+                    )
+                    assert result.structured_content == after_cancel
             finally:
                 task.cancel()
                 with suppress(asyncio.CancelledError):
                     await task
 
     asyncio.run(run())
+
+
+def test_read_schema_in_stdio_contract():
+    from cyclo_ai.server import SCHEMAS, validate
+
+    schema = SCHEMAS["dynamixel_read"]
+    schema.check_schema(schema.schema)
+    for args in (
+        {"items": ["Present Position", "Present Velocity"]},
+        {"targets": ["motor1"], "items": ["LED"]},
+        {"ids": [1, 2], "items": ["Present Current"]},
+        {"bus": "arm", "address": 132, "length": 4},
+        {"port": "COM7", "baud": 57600, "protocol": 2, "ids": [1], "address": 0, "length": 2},
+        {"targets": ["motor1", "motor2"], "address": 0, "length": 1, "synchronized": True},
+    ):
+        normalized = validate("dynamixel_read", args)
+        assert normalized == {**args, "dryRun": True, "confirmed": False}
+        assert validate("dynamixel_read", normalized) == normalized
+
+
+def test_invalid_read_requests_never_dispatch():
+    def forbidden(*_):
+        raise AssertionError("Invalid request reached the device layer")
+
+    named = {"items": ["LED"]}
+    for args in (
+        {},
+        {"target": "a", "item": "LED"},
+        {"items": "LED"},
+        {"items": []},
+        {"items": ["LED", "LED"]},
+        {"items": [" "]},
+        {"items": [f"x{i}" for i in range(129)]},
+        {**named, "targets": []},
+        {**named, "targets": ["a", "a"]},
+        {**named, "ids": [1, 1]},
+        {**named, "ids": [True]},
+        {**named, "ids": [254]},
+        {**named, "port": "COM7", "bus": "arm"},
+        {**named, "address": 65},
+        {**named, "address": 65, "length": 1},
+        {**named, "synchronized": True},
+        {"address": 65},
+        {"length": 1},
+        {"address": 0, "length": 1025},
+        {"address": 0, "length": 0},
+        {"address": -1, "length": 1},
+        *(
+            {**named, "targets": ["motor1"], field: value}
+            for field, value in (
+                ("port", "COM4"),
+                ("ids", [1]),
+                ("bus", "arm"),
+                ("baud", 57600),
+                ("protocol", 2),
+            )
+        ),
+    ):
+        response = asyncio.run(invoke(forbidden, "dynamixel_read", args))
+        assert response.is_error and response.structured_content is None, args
+        assert "Input validation error" in response.content[0].text
+    for name in ("dynamixel_read_raw", "dynamixel_read_many"):
+        response = asyncio.run(invoke(forbidden, name, {}))
+        assert response.is_error and "Unknown tool" in response.content[0].text
+
+
+def test_write_contract():
+    import pytest
+
+    from cyclo_ai.server import validate
+
+    args = {"ids": [2.0, 1.0], "items": {"LED": [1.0, 0.0]}}
+    normalized = validate("dynamixel_write", args)
+    assert normalized == {**args, "dryRun": True, "confirmed": False}
+    assert all(type(v) is int for v in normalized["items"]["LED"])
+    for name in ("dynamixel_write_many", "dynamixel_swap_ids"):
+        with pytest.raises(ValueError, match="Unknown tool"):
+            validate(name, args)
+    swap = {"targets": ["motor1", "motor2"], "temporaryId": 3}
+    for bad in (
+        {"target": "motor1", "item": "LED", "value": 1},
+        dict(args, action="write"),
+        dict(args, all=True),
+        dict(args, port="COM1", bus="bus"),
+        dict(args, targets=["motor1"]),
+        dict(args, address=65),
+        dict(args, items={"LED": True}),
+        dict(args, timeoutMs=60001),
+        dict(args, swapIds=swap),
+        {"swapIds": swap, "port": "COM1"},
+        {"swapIds": dict(swap, ids=[1, 2])},
+        {"swapIds": dict(swap, targets=["motor1", "motor1"])},
+    ):
+        with pytest.raises(ValueError, match="Input validation error"):
+            validate("dynamixel_write", bad)

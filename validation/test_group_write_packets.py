@@ -1,8 +1,9 @@
 """Group transactions through the real SDK using an in-memory multi-device bus."""
 
 import unittest
-from test_sdk_packets import PacketFixture, api
+
 from table_packet_fixture import fixture
+from test_sdk_packets import PacketFixture, api
 
 
 class GroupPackets(unittest.TestCase):
@@ -52,14 +53,20 @@ class GroupPackets(unittest.TestCase):
                             address = params[offset] | params[offset + 1] << 8
                             size = params[offset + 2] | params[offset + 3] << 8
                             offset += 4
-                        if not state["mismatch"] or i != len(devices):
+                        if i != len(devices) or not (
+                            state["mismatch"] or state.get("drop_address") == address
+                        ):
                             for n, value in enumerate(params[offset : offset + size]):
                                 devices[i - 1]["state"]["memory"][address + n] = value
                         offset += size
                     return len(packet)
-                if instruction == 0x92:
+                if instruction in (0x82, 0x92):
                     entries = []
-                    if protocol == 1:
+                    if instruction == 0x82:
+                        address = int.from_bytes(params[:2], "little")
+                        size = int.from_bytes(params[2:4], "little")
+                        entries = [(i, address, size) for i in params[4:]]
+                    elif protocol == 1:
                         for off in range(1, len(params), 3):
                             size, i, address = params[off : off + 3]
                             entries.append((i, address, size))

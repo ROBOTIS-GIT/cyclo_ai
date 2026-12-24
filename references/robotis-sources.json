@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "reviewedOn": "2026-10-24",
   "completePortfolio": false,
-  "scope": "Observed official ROBOTIS Docs navigation plus curated focused references; linked products are not all reviewed or executable. Lifecycle requires a separate official notice.",
+  "scope": "Official ROBOTIS Docs navigation, focused references and regional shops. Check each entry for review status. Product lifecycle requires a separate official notice.",
   "sources": [
     {
       "id": "nav-50be4b522c9c",
@@ -6097,6 +6097,128 @@
       "execution": "none",
       "lastRetrieval": {
         "checkedOn": "2026-10-24",
+        "status": "retrieved",
+        "detail": "HTTP 200"
+      }
+    },
+    {
+      "id": "shop-korea",
+      "title": "ROBOTIS Shop Korea",
+      "url": "https://shop-kr.robotis.com/shop/",
+      "family": "shop",
+      "region": "korea",
+      "tags": [
+        "store",
+        "로보티즈",
+        "쇼핑몰",
+        "쇼핑",
+        "스토어",
+        "로보티즈샵",
+        "구매",
+        "KR",
+        "한국",
+        "국내",
+        "한국몰"
+      ],
+      "coverage": "discovered-only",
+      "reviewedOn": null,
+      "discoveredOn": "2026-12-22",
+      "lifecycle": "unknown",
+      "execution": "none",
+      "lastRetrieval": {
+        "checkedOn": "2026-12-22",
+        "status": "retrieved",
+        "detail": "HTTP 200"
+      }
+    },
+    {
+      "id": "shop-international",
+      "title": "ROBOTIS Shop International",
+      "url": "https://shop-global.robotis.com/shop/",
+      "family": "shop",
+      "region": "international",
+      "tags": [
+        "store",
+        "로보티즈",
+        "쇼핑몰",
+        "쇼핑",
+        "스토어",
+        "로보티즈샵",
+        "구매",
+        "global",
+        "INTL",
+        "국제",
+        "글로벌",
+        "해외"
+      ],
+      "coverage": "discovered-only",
+      "reviewedOn": null,
+      "discoveredOn": "2026-12-22",
+      "lifecycle": "unknown",
+      "execution": "none",
+      "lastRetrieval": {
+        "checkedOn": "2026-12-22",
+        "status": "retrieved",
+        "detail": "HTTP 200"
+      }
+    },
+    {
+      "id": "shop-america",
+      "title": "ROBOTIS Shop America",
+      "url": "https://robotis.us/",
+      "family": "shop",
+      "region": "america",
+      "tags": [
+        "store",
+        "로보티즈",
+        "쇼핑몰",
+        "쇼핑",
+        "스토어",
+        "로보티즈샵",
+        "구매",
+        "Americas",
+        "USA",
+        "미국",
+        "미주"
+      ],
+      "coverage": "discovered-only",
+      "reviewedOn": null,
+      "discoveredOn": "2026-12-22",
+      "lifecycle": "unknown",
+      "execution": "none",
+      "lastRetrieval": {
+        "checkedOn": "2026-12-22",
+        "status": "retrieved",
+        "detail": "HTTP 200"
+      }
+    },
+    {
+      "id": "shop-japan",
+      "title": "ROBOTIS Shop Japan",
+      "url": "https://e-shop.robotis.co.jp/",
+      "family": "shop",
+      "region": "japan",
+      "tags": [
+        "store",
+        "로보티즈",
+        "쇼핑몰",
+        "쇼핑",
+        "스토어",
+        "로보티즈샵",
+        "구매",
+        "JP",
+        "日本",
+        "ロボティズ",
+        "ショップ",
+        "일본"
+      ],
+      "coverage": "discovered-only",
+      "reviewedOn": null,
+      "discoveredOn": "2026-12-22",
+      "lifecycle": "unknown",
+      "execution": "none",
+      "lastRetrieval": {
+        "checkedOn": "2026-12-22",
         "status": "retrieved",
         "detail": "HTTP 200"
       }

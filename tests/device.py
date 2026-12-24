@@ -31,6 +31,7 @@ class Device:
         self.fail_close = False
         self.ack_lost = False
         self.disconnect = False
+        self.broadcasts = []
         self.opens = 0
         self.closes = 0
         self.rate = baud
@@ -80,6 +81,13 @@ class Device:
         self.closes += 1
         if self.fail_close:
             raise OSError("close failed")
+
+    def broadcast_ping(self, deadline):
+        self.broadcasts.append(self.wire)
+        assert self.wire[1] == 2
+        if self.wire != (self.rate, self.protocol):
+            return {}
+        return {i: [self.target["model"], self.target["firmware"]] for i in self.memory}
 
     def ping(self, i):
         if (

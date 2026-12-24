@@ -1,10 +1,7 @@
 """In-memory grants and observations. Caller holds the session lock during mutations."""
 
-import re
-from datetime import datetime, timezone
+from collections import Counter
 from threading import RLock
-from time import time
-from uuid import uuid4
 
 SECONDARY_IDS = ("Secondary ID", "Secondary(Shadow) ID")
 
@@ -15,16 +12,77 @@ def same_bus(a, b):
     return a["port"] == b["port"] or a.get("_busKey", a["port"]) == b.get("_busKey", b["port"])
 
 
+def same_endpoint(a, b):
+    if a["port"].startswith(("tcp://", "udp://")):
+        return a["port"] == b["port"]
+    return same_bus(a, b)
+
+
+def address(target):
+    return target["id"], target["baud"], target["protocol"]
+
+
+def in_scope(t, scope):
+    ids = scope["protocol1Ids"] if t["protocol"] == 1 else scope["ids"]
+    return (
+        t["protocol"] in scope["protocols"]
+        and t["baud"] in scope["bauds"]
+        and (ids is None or t["id"] in ids)
+        and ("catalogId" not in scope or t["catalogId"] == scope["catalogId"])
+    )
+
+
+def available_name(device_id, targets):
+    base = f"motor{device_id}"
+    name, suffix = base, 2
+    while name in targets:
+        name = f"{base}_{suffix}"
+        suffix += 1
+    return name
+
+
+def verified_prior(old):
+    if old.get("status") != "ready" or "verify" not in old:
+        return {}
+    try:
+        old["verify"]()
+    except (OSError, RuntimeError):
+        # A new adapter can reuse the same port, ID and model.
+        return {}
+    return old
+
+
+def dual_peer(row, devices, pair):
+    peers = [i for i in pair if i != row["id"]]
+    matches = [
+        d
+        for d in devices
+        if d["id"] in peers and d["baud"] == row["baud"] and d["protocol"] == row["protocol"]
+    ]
+    if (
+        len(pair) != 2
+        or len(peers) != 1
+        or len(matches) != 1
+        or not matches[0]["identityComplete"]
+        or any(
+            matches[0].get(k) != row[k]
+            for k in ("modelNumber", "firmwareVersion", "catalogCandidates")
+        )
+    ):
+        raise ValueError("Confirm both observed IDs of this dual-axis device with peerIds")
+    return peers
+
+
 class Session:
-    def __init__(self, registry, config, dynamic=True, clock=time):
+    def __init__(self, registry, config, dynamic=True):
         self.registry = registry
         self.dynamic = dynamic
-        self.clock = clock
+        self.configured = frozenset(config["targets"])
         self.targets = {
             k: dict(t, status="ready", revision=0) for k, t in config["targets"].items()
         }
         self.buses = config["buses"]
-        self.scans = {}
+        self.unresolved_read_ids = set()
         self.lock = RLock()
 
     def resolve(self, args):
@@ -49,148 +107,171 @@ class Session:
             raise ValueError("Unknown bus/target; configure a port-only bus for discovery")
         return t
 
-    def clear(self, bus):
-        self.scans = {k: v for k, v in self.scans.items() if not same_bus(v["bus"], bus)}
-
-    def record(self, bus, result, verify):
+    def register(self, bus, result, verify, args):
+        """Publish a complete scan atomically. Never treat discovery as a write grant."""
+        devices = result["devices"]
+        registered = []
+        summary = {"registeredTargets": registered, "inactiveTargets": []}
+        labels = {m["catalogId"]: m["name"] for m in self.registry.models}
+        for row in devices:
+            candidates = row.get("catalogCandidates", [])
+            catalog_id = candidates[0] if len(candidates) == 1 else None
+            row.update(
+                port=bus["port"],
+                target=None,
+                model=labels.get(catalog_id),
+                catalogId=catalog_id,
+                status="incomplete",
+                configurationSupported=False,
+            )
         if not all(
             result.get(k) for k in ("complete", "closureConfirmed", "busReservationReleased")
         ):
-            return {}
-        self.clear(bus)
-        key = str(uuid4())
-        expires = self.clock() + 300
-        candidates = [dict(d, candidateId=str(uuid4())) for d in result["devices"]]
-        self.scans[key] = dict(
-            bus=bus.copy(), candidates=candidates, expires=expires, verify=verify
-        )
-        if len(self.scans) > 32:
-            del self.scans[next(iter(self.scans))]
-        return dict(
-            scanId=key,
-            candidates=candidates,
-            expiresAt=datetime.fromtimestamp(expires, timezone.utc)
-            .isoformat(timespec="milliseconds")
-            .replace("+00:00", "Z"),
-        )
+            return summary
 
-    def select_many(self, args):
-        previous = self.targets.copy()
-        try:
-            for candidate in args["candidates"]:
-                self.select({**args, **candidate})
-            return [self.describe(c["name"]) for c in args["candidates"]]
-        except Exception:
-            self.targets = previous
-            raise
+        verify()
+        counts = Counter(address(d) for d in devices)
+        assertions = args if "port" in args or "bus" in args else {}
+        updated = self.targets.copy()
+        for row in devices:
+            if counts[address(row)] != 1:
+                row["status"] = "ambiguous"
+                continue
+            if not row["identityComplete"]:
+                row["status"] = "unverified"
+                continue
+            if not row["catalogId"]:
+                row["status"] = "ambiguous"
+                continue
+            try:
+                name, target = self.observed(bus, row, devices, verify, assertions, updated)
+            except ValueError as exc:
+                row.update(status="restricted", reason=str(exc))
+                continue
+            updated[name] = target
+            registered.append(name)
+            row.update(
+                target=name,
+                status="ready",
+                peerIds=target.get("peerIds", []),
+                isolatedBus=target.get("isolatedBus", False),
+                addressingVerified=target.get("addressingVerified", False),
+                configurationSupported=target["allowConfigure"]
+                and (target.get("addressingVerified", False) or target.get("isolatedBus", False)),
+            )
 
-    def select(self, args):
-        if args["confirmed"] is not True:
-            raise ValueError("Explicit target confirmation is required")
-        name = args["name"]
-        if not re.fullmatch("[a-zA-Z0-9_-]{1,48}", name):
-            raise ValueError(
-                "Use a short target name containing letters, digits, underscore or hyphen"
-            )
-        if self.targets.get(name, {}).get("status") == "ready":
-            raise ValueError("Target name already exists; reuse it or choose a different name")
-        record = self.scans.get(args["scanId"])
-        if not record or record["expires"] <= self.clock():
-            raise ValueError(
-                "Scan observation expired or belongs to another session; scan again before selection"
-            )
-        candidate = next(
-            (c for c in record["candidates"] if c["candidateId"] == args["candidateId"]), None
-        )
-        if not candidate:
-            raise ValueError("Candidate is not part of this completed scan")
-        if not candidate["identityComplete"]:
-            raise ValueError(
-                "Presence observed but identity is incomplete: resolve identity reads before selection; no Status Return Level writes"
-            )
-        bus = record["bus"]
+        summary["inactiveTargets"] = self.deactivate_missing(bus, result, registered, updated)
+        self.targets = updated
+        return summary
+
+    def deactivate_missing(self, bus, result, registered, updated):
+        inactive = []
+        # An explicit catalog choice can resolve a model number shared by two
+        # variants. Never leave two writable names for the same wire address.
+        claimed = {address(d) for d in result["devices"] if d["target"]}
+        for name, old in self.targets.items():
+            if name in self.configured or name in registered or old["status"] == "inactive":
+                continue
+            if same_endpoint(old, bus) and (
+                address(old) in claimed or in_scope(old, result["scope"])
+            ):
+                updated[name] = dict(
+                    old,
+                    status="inactive",
+                    reason="No matching verified identity in the latest scan",
+                    revision=old["revision"] + 1,
+                )
+                inactive.append(name)
+        return inactive
+
+    def observed(self, bus, row, devices, verify, args, updated):
         t = dict(
             port=bus["port"],
             _busKey=bus.get("_busKey", bus["port"]),
-            model=candidate["modelNumber"],
-            firmware=candidate["firmwareVersion"],
-            protocol=candidate["protocol"],
-            id=candidate["id"],
-            baud=candidate["baud"],
-            catalogId=args.get("catalogId"),
-            peerIds=args.get("peerIds", []),
+            canonicalPort=bus.get("canonicalPort", bus["port"]),
+            model=row["modelNumber"],
+            firmware=row["firmwareVersion"],
+            protocol=row["protocol"],
+            id=row["id"],
+            baud=row["baud"],
+            catalogId=row["catalogId"],
         )
-        model = self.registry.model(t)
-        t["catalogId"] = model["catalogId"]
-        same = [
-            c
-            for c in record["candidates"]
-            if c["baud"] == t["baud"] and c["protocol"] == t["protocol"]
-        ]
-        if sum(c["id"] == t["id"] for c in same) != 1:
-            raise ValueError("Ambiguous responder address; resolve duplicate IDs before selection")
-        peers = [c for c in same if c["id"] in t["peerIds"]]
-        if model["dualAxis"]:
-            if (
-                len(t["peerIds"]) != 1
-                or t["id"] in t["peerIds"]
-                or len(peers) != 1
-                or not peers[0]["identityComplete"]
-                or any(peers[0].get(k) != candidate[k] for k in ("modelNumber", "firmwareVersion"))
-            ):
-                raise ValueError(
-                    "Dual-axis selection requires the explicitly observed peer endpoint"
-                )
-        elif t["peerIds"]:
-            raise ValueError("Peer endpoints are only applicable to a verified dual-axis unit")
-        if "model" in bus:
-            if any(bus[k] != v for k, v in t.items() if k in bus):
-                raise ValueError(
-                    "A target-specific grant cannot authorize a different device identity or rate; use a separately authorized port-only bus"
-                )
-            if bus.get("peerIds", []) != t["peerIds"]:
-                raise ValueError(
-                    "Target-specific axis cohort changed; use a separately authorized port-only bus"
-                )
-        record["verify"]()
-        if self.scans.get(args["scanId"]) is not record or record["expires"] <= self.clock():
-            raise ValueError("Observation changed during selection; scan again")
-        if any(
-            old["status"] == "ready"
-            and same_bus(old, t)
-            and all(old.get(k, t[k]) == t[k] for k in ("id", "baud", "protocol"))
-            for old in self.targets.values()
-        ):
-            raise ValueError("This address is already selected; reuse its existing target")
-        isolated = args.get("isolatedBus", False)
-        self.targets[name] = dict(
-            t,
-            isolatedBus=isolated,
-            addressingVerified=isolated or args.get("addressingVerified", False),
-            allowScan=bus["allowScan"],
-            allowConfigure=bus["allowConfigure"],
+        m = self.registry.model(t)
+        name, old, allow_configure = self.match_target(bus, t)
+        if name in self.configured:
+            target = dict(old, status="ready", revision=old["revision"] + 1)
+            target.pop("reason", None)
+            return name, target
+        if not name:
+            name = available_name(t["id"], updated)
+        prior = verified_prior(old)
+        pair = args.get("peerIds", [t["id"], *prior.get("peerIds", [])])
+        peers = dual_peer(row, devices, pair) if m["dualAxis"] else []
+        isolated = len(devices) == 1 and args.get("isolatedBus", prior.get("isolatedBus", False))
+        verified = args.get("addressingVerified", prior.get("addressingVerified", False))
+        t.update(
             status="ready",
-            revision=0,
-            verify=record["verify"],
+            verify=verify,
+            peerIds=peers,
+            revision=old.get("revision", -1) + 1,
+            isolatedBus=isolated,
+            addressingVerified=verified,
+            allowScan=bus["allowScan"],
+            allowConfigure=allow_configure,
         )
-        return self.describe(name)
+        if "secondaryId" in prior:
+            t["secondaryId"] = prior["secondaryId"]
+        return name, t
+
+    def match_target(self, bus, t):
+        if "model" in bus and not self.same_identity(bus, t):
+            raise ValueError(
+                "A target-specific grant cannot authorize a different identity or rate"
+            )
+        occupants = [
+            (name, old)
+            for name, old in self.targets.items()
+            if same_endpoint(old, t)
+            and old["id"] == t["id"]
+            and old["baud"] == t["baud"]
+            and old.get("protocol", t["protocol"]) == t["protocol"]
+        ]
+        matches = [(name, old) for name, old in occupants if self.same_identity(old, t)]
+        if len(matches) > 1:
+            raise ValueError("Several existing targets share this address")
+        name, old = matches[0] if matches else (None, {})
+        if any(k in self.configured and k != name for k, _ in occupants):
+            raise ValueError("Observed identity differs from the operator configuration")
+        if not bus["allowScan"] or not all(o["allowScan"] for _, o in occupants):
+            raise ValueError("Operator policy does not allow scanning this target")
+        allow_configure = bus["allowConfigure"] and all(o["allowConfigure"] for _, o in occupants)
+        return name, old, allow_configure
+
+    def same_identity(self, old, observed):
+        if "protocol" not in old or "catalogId" not in old:
+            model = self.registry.model(old)
+            if any(model[k] != observed[k] for k in ("protocol", "catalogId")):
+                return False
+        return all(
+            old.get(k, observed[k]) == observed[k]
+            for k in ("id", "baud", "protocol", "model", "firmware", "catalogId", "_busKey")
+        )
 
     def target(self, name):
         t = self.targets.get(name)
         if not t:
-            raise ValueError("Select one target from a completed scan or operator config")
+            raise ValueError("Use a target returned by a completed scan or operator config")
         if t["status"] == "read-disabled-by-command":
             raise ValueError(
                 "The last explicit Status Return Level0 command disabled READ replies. This is a device observability constraint, not a plugin permission; re-identify through a manufacturer-supported method before further writes."
             )
         if t["status"] != "ready":
             raise ValueError(
-                "Target requires reconciliation: confirm closure/exclusive bus ownership, then scan and explicitly select again; no blind write retry"
+                "Target requires reconciliation: confirm closure/exclusive bus ownership, then scan again before retrying"
             )
         return t
 
     def retire(self, bus, reason, exclude=None):
-        self.clear(bus)
         for name, t in self.targets.items():
             if name != exclude and same_bus(t, bus):
                 t.update(status="reconciliation-required", reason=reason)
@@ -220,7 +301,7 @@ class Session:
         ]
 
     def observe_read(self, targets, result):
-        if result["outcome"] != "read" or not (
+        if result["outcome"] not in ("read", "partial") or not (
             result["closureConfirmed"] and result["busReservationReleased"]
         ):
             return
@@ -252,7 +333,7 @@ class Session:
                 "protocol": self.registry.model(t)["protocol"],
             }
             if previous != r["location"]:
-                self.retire(t, "communication identity changed; select again", name)
+                self.retire(t, "communication identity changed, scan again", name)
             t.update(r["location"], revision=t["revision"] + 1)
             if outcome == "verified":
                 t.pop("observability", None)

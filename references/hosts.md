@@ -9,7 +9,7 @@ The portable root `plugin.json` and `mcp.json` retain Codex support. Claude Code
 | Codex | Use its supported local/private plugin flow and declared onboarding Skill | `$cyclo`, `$robotis-expert`, `$dynamixel-expert`, `$ai-sapiens-walking` |
 | Claude Code | Load this directory for the current session; then invoke the shared Cyclo Skill | `/cyclo-ai:cyclo`, `/cyclo-ai:robotis-expert`, `/cyclo-ai:dynamixel-expert`, `/cyclo-ai:ai-sapiens-walking` |
 
-References to a Skill by name or relative file link in shared instructions mean that packaged Skill, not a host-specific command to execute blindly. Use the active host's invocation syntax. Tool names such as `robotis_sources` are logical MCP names; use the tool identifiers actually discovered in that host. Do not invent a `mcp__...` prefix, a Codex URI or a cross-host install URL. When a host lacks web/source tools, use the reviewed local references and report the missing retrieval capability. No remote docs MCP or executor is created by this package.
+References to a Skill by name or relative file link in shared instructions mean that packaged Skill, not a host-specific command to execute blindly. Use the active host's invocation syntax. Tool names such as `robotis_source` are logical MCP names; use the tool identifiers actually discovered in that host. Do not invent a `mcp__...` prefix, a Codex URI or a cross-host install URL. When a host lacks web/source tools, use the reviewed local references and report the missing retrieval capability. No remote docs MCP or executor is created by this package.
 
 ## Local Claude Code session
 

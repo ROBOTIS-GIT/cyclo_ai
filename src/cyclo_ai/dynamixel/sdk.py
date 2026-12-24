@@ -1,9 +1,11 @@
 """One direct, synchronous connection to the pinned ROBOTIS packet handlers."""
 
 import os
+from functools import lru_cache
+from time import monotonic, sleep
 
 from .cancellation import checkpoint
-from .registry import Registry
+from .registry import Registry, write_request
 from .transports import TransportClosureError, port_class
 from .validation import packet_layout, require_group_item, validate_write
 
@@ -82,94 +84,7 @@ def raw_ping(handler, port, device_id, protocol):
     return out
 
 
-class Connection:
-    def __init__(self, api=None, registry=None):
-        self.api = api or sdk()
-        self.registry = registry or Registry(os.environ.get("CYCLO_PRODUCTS_CUSTOM_TABLES"))
-        self.custom = self.registry.custom
-        self.port = self.handler = self.protocol = self.bound = self._last_write_item = None
-
-    def open(self, port, baud, timeout, protocol):
-        checkpoint()
-        if self.port is not None:
-            raise ValueError("Close the existing transport first")
-
-        if protocol not in [1, 2]:
-            raise ValueError("Explicit Protocol 1 or 2 is required; SDK fallback is prohibited")
-
-        if not 10 <= timeout <= 200:
-            raise ValueError("Invalid bounded packet timeout")
-        api = self.api
-
-        class BoundedPort(port_class(api, port)):
-            write_attempted = False
-
-            def writePort(self, packet):
-                # A validation read also calls writePort. Only count the WRITE itself.
-                if packet[4 if protocol == 1 else 7] in WRITE_INSTRUCTIONS:
-                    checkpoint()
-                    self.write_attempted = True
-                return super().writePort(packet)
-
-            def setPacketTimeout(self, packet_length):
-                # Large group replies share one SDK timeout. Include wire time
-                # and worst-case stuffing without extending short scan probes.
-                if packet_length > 16:
-                    wire_ms = (packet_length * 4 // 3) * 10000 / baud
-                    self.setPacketTimeoutMillis(max(timeout, wire_ms + 20))
-                else:
-                    self.setPacketTimeoutMillis(timeout)
-
-        self.port = BoundedPort(port)
-        self.handler = api.PacketHandler(protocol)
-        if protocol == 2:
-            # This pinned SDK's txPacket ignores addStuffing's returned buffer.
-            # Preserve the SDK algorithm while making its result visible in place.
-            sdk_add_stuffing = self.handler.addStuffing
-
-            def add_stuffing_in_place(packet):
-                packet[:] = sdk_add_stuffing(packet)
-                return packet
-
-            self.handler.addStuffing = add_stuffing_in_place
-        self.protocol = protocol
-        try:
-            if not self.port.setBaudRate(baud):
-                raise RuntimeError("Official SDK does not support this host baud")
-        except Exception:
-            self.close()
-            raise
-        return self
-
-    def can_baud(self, baud):
-        return self.port.getCFlagBaud(baud) > 0
-
-    def ping(self, device_id):
-        checkpoint()
-        return raw_ping(self.handler, self.port, device_id, self.protocol)
-
-    def sync_read(self, ids, address, size):
-        checkpoint()
-        if (
-            self.protocol != 2
-            or not isinstance(ids, list)
-            or not 1 <= len(ids) <= 16
-            or len(set(ids)) != len(ids)
-            or any(type(i) is not int or not 0 <= i <= 252 for i in ids)
-            or type(size) is not int
-            or not 1 <= size <= MAX_PAYLOAD[self.protocol]
-            or size * len(ids) > 4096
-            or type(address) is not int
-            or not 0 <= address <= 65536 - size
-        ):
-            raise ValueError("Invalid bounded Protocol2 Sync Read")
-        self.check(self.handler.syncReadTx(self.port, address, size, ids, len(ids), False), 0)
-        responses = []
-        for device_id in ids:
-            data = self._read_status(device_id, size)
-            responses.append({"id": device_id, "bytes": data})
-        return responses
-
+class _Binding:
     def bind(self, r):
         checkpoint()
         self.bound = None
@@ -215,6 +130,167 @@ class Connection:
                 raise ValueError("Binding identity mismatch")
         self.bound = (m, r)
         return {"bound": True}
+
+
+class Verification(_Binding):
+    """Read-only checks for one motor, within one validation pass."""
+
+    def __init__(self, connection):
+        self.registry = connection.registry
+        self.port = connection.port
+        self.protocol = connection.protocol
+        self.read = lru_cache(maxsize=32)(connection.read)
+        self.ping = lru_cache(maxsize=2)(connection.ping)
+
+
+class Connection(_Binding):
+    def __init__(self, api=None, registry=None):
+        self.api = api or sdk()
+        self.registry = registry or Registry(os.environ.get("CYCLO_PRODUCTS_CUSTOM_TABLES"))
+        self.custom = self.registry.custom
+        self.port = self.handler = self.protocol = self.bound = self._last_write_item = None
+
+    def open(self, port, baud, timeout, protocol):
+        checkpoint()
+        if self.port is not None:
+            raise ValueError("Close the existing transport first")
+
+        if protocol not in [1, 2]:
+            raise ValueError("Explicit Protocol 1 or 2 is required; SDK fallback is prohibited")
+
+        if not 10 <= timeout <= 200:
+            raise ValueError("Invalid bounded packet timeout")
+        api = self.api
+
+        class BoundedPort(port_class(api, port)):
+            write_attempted = False
+            broadcast_deadline = None
+
+            def getBaudRate(self):
+                return baud
+
+            def setPacketTimeoutMillis(self, ms):
+                if self.broadcast_deadline is not None:
+                    self.window_end = monotonic() + ms / 1000
+                return super().setPacketTimeoutMillis(ms)
+
+            def isPacketTimeout(self):
+                if self.broadcast_deadline is not None:
+                    checkpoint()
+                    if monotonic() >= self.broadcast_deadline:
+                        raise TimeoutError("Broadcast Ping exceeded the scan budget")
+                    if monotonic() >= self.window_end:
+                        return True
+                return super().isPacketTimeout()
+
+            def readPort(self, length):
+                data = super().readPort(length)
+                if self.broadcast_deadline is not None:
+                    self.broadcast_data.extend(data)
+                    # The SDK stops reading at 252 frames, even though ID 0 is valid.
+                    if len(self.broadcast_data) >= 252 * 14:
+                        raise RuntimeError(
+                            "Broadcast Ping response buffer full. Scan explicit IDs."
+                        )
+                    if not data:
+                        sleep(0.001)
+                return data
+
+            def writePort(self, packet):
+                # A validation read also calls writePort. Only count the WRITE itself.
+                if packet[4 if protocol == 1 else 7] in WRITE_INSTRUCTIONS:
+                    checkpoint()
+                    self.write_attempted = True
+                return super().writePort(packet)
+
+            def setPacketTimeout(self, packet_length):
+                # Large group replies share one SDK timeout. Include wire time
+                # and worst-case stuffing without extending short scan probes.
+                if packet_length > 16:
+                    wire_ms = (packet_length * 4 // 3) * 10000 / baud
+                    self.setPacketTimeoutMillis(max(timeout, wire_ms + 20))
+                else:
+                    self.setPacketTimeoutMillis(timeout)
+
+        self.port = BoundedPort(port)
+        self.handler = api.PacketHandler(protocol)
+        if protocol == 2:
+            # This pinned SDK's txPacket ignores addStuffing's returned buffer.
+            # Preserve the SDK algorithm while making its result visible in place.
+            sdk_add_stuffing = self.handler.addStuffing
+
+            def add_stuffing_in_place(packet):
+                packet[:] = sdk_add_stuffing(packet)
+                return packet
+
+            self.handler.addStuffing = add_stuffing_in_place
+        self.protocol = protocol
+        try:
+            if not self.port.setBaudRate(baud):
+                raise RuntimeError("Official SDK does not support this host baud")
+        except Exception:
+            self.close()
+            raise
+        return self
+
+    def can_baud(self, baud):
+        return self.port.getCFlagBaud(baud) > 0
+
+    def ping(self, device_id):
+        checkpoint()
+        return raw_ping(self.handler, self.port, device_id, self.protocol)
+
+    def broadcast_ping(self, deadline):
+        """Use the SDK to transmit and validate CRCs, then check discarded status fields."""
+        checkpoint()
+        if self.protocol != 2:
+            raise ValueError("Broadcast Ping requires Protocol 2")
+        if monotonic() >= deadline:
+            raise TimeoutError("Scan budget exhausted before Broadcast Ping")
+        port = self.port
+        data = port.broadcast_data = bytearray()
+        port.broadcast_deadline = deadline
+        try:
+            replies, result = self.handler.broadcastPing(port)
+        finally:
+            port.broadcast_deadline = None
+            port.is_using = False
+        checkpoint()
+        if result == -3001 and not data:
+            return {}
+        self.check(result, 0)
+        # The SDK returns a dict keyed by ID. Duplicate replies and damaged
+        # frames can disappear from that dict even when it reports success.
+        if len(data) != 14 * len(replies):
+            raise RuntimeError("Duplicate or malformed Broadcast Ping replies")
+        for offset in range(0, len(data), 14):
+            frame = data[offset : offset + 14]
+            if frame[:4] != b"\xff\xff\xfd\x00" or frame[4] > 252 or frame[5:8] != b"\x07\x00\x55":
+                raise RuntimeError("Invalid Broadcast Ping status packet")
+            self.check(0, frame[8])
+        return replies
+
+    def sync_read(self, ids, address, size):
+        checkpoint()
+        if (
+            self.protocol != 2
+            or not isinstance(ids, list)
+            or not 1 <= len(ids) <= 16
+            or len(set(ids)) != len(ids)
+            or any(type(i) is not int or not 0 <= i <= 252 for i in ids)
+            or type(size) is not int
+            or not 1 <= size <= MAX_PAYLOAD[self.protocol]
+            or size * len(ids) > 4096
+            or type(address) is not int
+            or not 0 <= address <= 65536 - size
+        ):
+            raise ValueError("Invalid bounded Protocol2 Sync Read")
+        self.check(self.handler.syncReadTx(self.port, address, size, ids, len(ids), False), 0)
+        responses = []
+        for device_id in ids:
+            data = self._read_status(device_id, size)
+            responses.append({"id": device_id, "bytes": data})
+        return responses
 
     @property
     def write_attempted(self):
@@ -293,15 +369,9 @@ class Connection:
                 )
                 item = next((x for x in inventory["items"] if x["key"] == e["tableItem"]), None)
                 require_group_item(item)
-                data = list(
-                    e["value"].to_bytes(
-                        item["width"],
-                        "little",
-                        signed=item["write"]["encoding"] == "twos-complement",
-                    )
-                )
+                model = dict(m, observedFirmware=e["firmware"], protocol=self.protocol)
+                data = write_request(model, item, e["value"])
                 payload = {"id": e["id"], "address": item["address"], "data": data}
-                validate_write(self, payload)
                 before = self.read(e["id"], item["address"], item["width"])
                 plans.append((e, item, payload))
                 result["items"].append(
@@ -330,10 +400,12 @@ class Connection:
                 )
                 if not added:
                     raise ValueError("SDK rejected group parameters")
-            # Recheck all bindings and prerequisites after assembling the complete group.
+            # Fresh checks after all snapshots and packet assembly. The binding
+            # and item rules may read the same identity fields within this pass.
             for e, _, payload in plans:
-                self.bind(e)
-                validate_write(self, payload)
+                checks = Verification(self)
+                checks.bind(e)
+                validate_write(checks, payload)
             checkpoint()
             result["identityVerifiedBefore"] = True
             result["instruction"] = instruction

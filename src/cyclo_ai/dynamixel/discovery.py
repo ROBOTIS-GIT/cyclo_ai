@@ -3,12 +3,13 @@ from time import monotonic
 
 from .cancellation import checkpoint
 from .registry import read_value
-from .sdk import RAW_CHUNK
+from .transports import HOST_BAUDS
 
 
-def identify(registry, c, device_id, protocol, catalog_id=None, ping_only=False):
+def identify(registry, c, device_id, protocol, catalog_id=None, ping_only=False, *, ping=None):
     checkpoint()
-    ping = c.ping(device_id)
+    if ping is None:
+        ping = c.ping(device_id)
     if not ping:
         return None
     info = dict(ping, id=device_id, protocol=protocol, present=True, identityComplete=False)
@@ -86,38 +87,71 @@ def identity(reg, c, t, m, ping_only=False):
     return proof
 
 
-def scan_plan(reg, args):
-    ids, bauds, protocols, timeout = (
-        args["ids"],
-        args["bauds"],
-        args.get("protocols", [1, 2]),
-        args.get("timeoutMs", 30),
-    )
-    if (
+def scan_rates(reg, args, mode):
+    skipped = []
+    if "bauds" in args:
+        bauds = args["bauds"]
+    elif mode == "full":
+        bauds = sorted(reg.bauds & HOST_BAUDS)
+        skipped = sorted(reg.bauds - HOST_BAUDS)
+    else:
+        preferred = (
+            b for b in args.get("_preferredBauds", []) if b in reg.bauds and b in HOST_BAUDS
+        )
+        bauds = list(dict.fromkeys([*preferred, 57600, 1000000]))
+    if not bauds or len(set(bauds)) != len(bauds) or not set(bauds) <= reg.bauds:
+        raise ValueError("Unsupported or duplicate documented scan baud")
+    return bauds, skipped
+
+
+def validate_probes(ids, protocols, timeout):
+    if ids is not None and (
         not ids
         or len(set(ids)) != len(ids)
         or any(type(i) != int or not 0 <= i <= 253 for i in ids)
     ):
         raise ValueError("Provide unique bounded unicast IDs (0..253; ID253 is Protocol1 only)")
-    if not bauds or len(set(bauds)) != len(bauds) or not set(bauds) <= reg.bauds:
-        raise ValueError("Unsupported or duplicate documented scan baud")
     if not protocols or len(set(protocols)) != len(protocols) or not set(protocols) <= {1, 2}:
         raise ValueError("Choose bounded Protocol 1 and/or 2")
-    if 253 in ids and 2 in protocols:
+    if ids and 253 in ids and 2 in protocols:
         raise ValueError(
-            "ID253 is only a valid Protocol1 packet address; choose Protocol1 explicitly"
+            "ID253 is only a valid Protocol1 packet address. Choose Protocol1 explicitly."
         )
     if not 10 <= timeout <= 200:
         raise ValueError("Invalid packet timeout")
-    probes = len(ids) * len(bauds) * len(protocols)
+
+
+def scan_plan(reg, args):
+    mode = args.get("mode", "quick")
+    if mode not in ("quick", "full"):
+        raise ValueError("Choose quick or full discovery")
+    ids = args.get("ids")
+    protocols = args.get("protocols", [2, 1])
+    timeout = args.get("timeoutMs", 30)
+    bauds, skipped = scan_rates(reg, args, mode)
+    validate_probes(ids, protocols, timeout)
+    broadcast = ids is None and 2 in protocols
+    p1 = []
+    if 1 in protocols:
+        p1 = ids or list(range(254) if mode == "full" else range(1, 6))
+    p2 = 0
+    if 2 in protocols:
+        p2 = 1 if broadcast else len(ids)
+    probes = len(bauds) * (len(p1) + p2)
     estimate = probes * timeout * 3 + len(bauds) * len(protocols) * 1000
+    if broadcast:
+        estimate += sum(772 + 35280000 // rate for rate in bauds)
     budget = args.get("budgetMs", max(5000, estimate))
     if not 100 <= budget <= 3600000:
         raise ValueError("Invalid scan budget")
     plan = dict(
+        mode=mode,
         ids=ids,
         bauds=bauds,
         protocols=protocols,
+        protocol1Ids=p1,
+        broadcastPing=broadcast,
+        skippedBauds=skipped,
         timeoutMs=timeout,
         budgetMs=budget,
         probes=probes,
@@ -136,15 +170,31 @@ def scan(reg, link, plan, clock=monotonic):
     devices, errors = [], []
     completed = 0
     for baud, protocol in product(plan["bauds"], plan["protocols"]):
-        if clock() >= deadline or link.uncertain:
+        checkpoint()
+        if link.uncertain:
+            break
+        if clock() >= deadline:
+            if not errors:
+                errors.append(dict(baud=baud, protocol=protocol, error="Scan budget exhausted"))
             break
         try:
             c = link.open(baud, protocol, plan["timeoutMs"])
-            for i in plan["ids"]:
+            broadcast = protocol == 2 and plan["broadcastPing"]
+            ids = plan["protocol1Ids"] if protocol == 1 else plan["ids"]
+            if broadcast:
+                replies = c.broadcast_ping(deadline)
+                ids = sorted(replies)
+            for i in ids:
+                checkpoint()
                 if clock() >= deadline:
-                    break
-                info = identify(reg, c, i, protocol, plan.get("catalogId"), True)
-                completed += 1
+                    raise TimeoutError("Scan budget exhausted")
+                ping = None
+                if broadcast:
+                    number, firmware = replies[i]
+                    ping = {"id": i, "modelNumber": number, "firmwareVersion": firmware}
+                info = identify(reg, c, i, protocol, plan.get("catalogId"), True, ping=ping)
+                if not broadcast:
+                    completed += 1
                 if info:
                     devices.append(
                         dict(
@@ -155,6 +205,10 @@ def scan(reg, link, plan, clock=monotonic):
                             capabilityCheckRequired=True,
                         )
                     )
+            if clock() >= deadline:
+                raise TimeoutError("Scan budget exhausted")
+            if broadcast:
+                completed += 1
         except Exception as exc:
             errors.append(dict(baud=baud, protocol=protocol, error=str(exc)))
         finally:
@@ -165,7 +219,7 @@ def scan(reg, link, plan, clock=monotonic):
                     dict(
                         baud=baud,
                         protocol=protocol,
-                        error="Closure unconfirmed; no further connection opened",
+                        error="Closure unconfirmed. No further connection opened.",
                     )
                 )
         checkpoint()
@@ -176,16 +230,36 @@ def scan(reg, link, plan, clock=monotonic):
         complete=completed == plan["probes"] and not errors,
         errors=errors,
         closureConfirmed=not link.uncertain,
-        selectionRequired=len(devices) != 1,
-        warning="A scan cannot prove uniqueness, exclude duplicate IDs or discover every unscanned protocol/rate. Identity-read failures preserve observed presence; no Status Return Level changes.",
+        scope={
+            k: plan[k]
+            for k in (
+                "ids",
+                "bauds",
+                "protocols",
+                "protocol1Ids",
+                "broadcastPing",
+                "skippedBauds",
+                "catalogId",
+            )
+            if k in plan
+        },
+        warning="A scan cannot rule out duplicate IDs or devices outside the scanned rates, protocols and addresses. No Status Return Level changes.",
     )
+
+
+def inspection_protocol(reg, t, args):
+    granted = t.get("protocol")
+    if granted is None and "model" in t and ("protocol" not in args or "address" not in args):
+        granted = reg.model(t)["protocol"]
+    protocol = args.get("protocol", granted)
+    if args.get("target") and granted is not None and protocol != granted:
+        raise ValueError("A target-specific grant cannot inspect another ID, rate or protocol")
+    return protocol
 
 
 def inspect_plan(reg, t, args):
     baud = args.get("baud", t.get("baud"))
-    protocol = args.get("protocol", t.get("protocol"))
-    if protocol is None and "model" in t:
-        protocol = reg.model(t)["protocol"]
+    protocol = inspection_protocol(reg, t, args)
     if type(baud) != int or not 9600 <= baud <= 12000000 or protocol not in (1, 2):
         raise ValueError("Specify the host baud and packet protocol")
     ids = args.get("ids", [args.get("id", t.get("id"))])
@@ -195,9 +269,7 @@ def inspect_plan(reg, t, args):
         or any(type(i) != int or not 0 <= i <= (253 if protocol == 1 else 252) for i in ids)
     ):
         raise ValueError("Choose unique valid unicast IDs")
-    if args.get("target") and (
-        ids != [t["id"]] or baud != t["baud"] or protocol != t.get("protocol", protocol)
-    ):
+    if args.get("target") and (ids != [t["id"]] or baud != t["baud"]):
         raise ValueError("A target-specific grant cannot inspect another ID, rate or protocol")
     if "address" in args and (
         not 1 <= args["length"] <= 1024
@@ -259,37 +331,6 @@ def inspect_bytes(reg, link, plan, expected):
     try:
         c = link.open(plan["baud"], protocol)
         r["identities"] = check()
-        if "address" in plan:
-            address, length = plan["address"], plan["length"]
-            chunk_size = RAW_CHUNK[protocol]
-            data = {i: [] for i in ids}
-            count = 0
-            for offset in range(0, length, chunk_size):
-                checkpoint()
-                size = min(chunk_size, length - offset)
-                if plan.get("synchronized"):
-                    for batch in batches(ids, size):
-                        checkpoint()
-                        rows = c.sync_read(batch, address + offset, size)
-                        if len(rows) != len(batch) or {x["id"] for x in rows} != set(batch):
-                            raise ValueError("Read ID mismatch")
-                        for row in rows:
-                            if len(row["bytes"]) != size:
-                                raise ValueError("Read width mismatch")
-                            data[row["id"]].extend(row["bytes"])
-                        count += 1
-                else:
-                    for i in ids:
-                        checkpoint()
-                        part = c.read(i, address + offset, size)
-                        if len(part) != size:
-                            raise ValueError("Read width mismatch")
-                        data[i].extend(part)
-            if count:
-                r["batchCount"] = count
-            r["items"] = [{"id": i, "bytes": data[i]} for i in ids]
-            if check() != r["identities"]:
-                raise ValueError("Responder identity changed during read")
     except Exception as exc:
         r.update(outcome="failed", error=str(exc))
     return link.finish(r, read=True)

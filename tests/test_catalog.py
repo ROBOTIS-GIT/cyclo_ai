@@ -1,8 +1,9 @@
 import pytest
 from device import Device
 
+from cyclo_ai.dynamixel import reading
 from cyclo_ai.dynamixel.bus import Link
-from cyclo_ai.dynamixel.control import Write, read_items
+from cyclo_ai.dynamixel.control import Write
 from cyclo_ai.dynamixel.registry import Registry, read_value
 
 REG = Registry()
@@ -44,9 +45,16 @@ def test_all_table_rows(model):
         and d.protocol in i.get("protocols", [d.protocol])
         and i.get("minimumFirmware", 0) <= 52
     ]
-    result = read_items(REG, link, d.target, keys)
-    assert result["outcome"] == "read", result.get("error")
-    assert len(result["items"]) == len(keys)
+    for offset in range(0, len(keys), 128):
+        batch = keys[offset : offset + 128]
+        req = reading.request(REG, "motor1", d.target, {"items": batch})
+        result = reading.execute(REG, link, [req], None)
+        assert result["outcome"] == "read", result["errors"]
+        observed = result["devices"][0]["items"]
+        assert set(observed) == set(batch)
+        for key, item in observed.items():
+            row = req.fields[key]
+            assert item["bytes"] == d.read(1, row["address"], row["width"])
     for i in rows:
         if i["access"] == "R" or i["write"]["status"] != "resolved":
             with pytest.raises(ValueError):

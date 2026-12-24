@@ -50,7 +50,7 @@ def doctor():
             if not Path(module.__file__).resolve().is_relative_to(vendor):
                 raise RuntimeError("Dependency loaded outside the offline package")
     tools = Tools()
-    assert sdk().PacketHandler(2) and len(TOOLS.tools) == 18
+    assert sdk().PacketHandler(2) and len(TOOLS.tools) == 4
     print(
         f"cyclo-mcp ready. {len(tools.reg.models)} models and {len(TOOLS.tools)} tools. No device access.",
         file=sys.stderr,
