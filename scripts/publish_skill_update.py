@@ -10,7 +10,8 @@ from tempfile import TemporaryDirectory
 
 from skill_update import ARTIFACTS, INVENTORY, ROOT, changes, git, stage
 
-PREFIX = "feature-skill-refresh-"
+TARGET = "feature-skill-update-trial"
+PREFIX = "feature-skill-refresh-trial-"
 
 
 def github(*args):
@@ -19,7 +20,9 @@ def github(*args):
 
 
 def pending(repo):
-    pages = github(f"repos/{repo}/pulls?state=open&base=main&per_page=100", "--paginate", "--slurp")
+    pages = github(
+        f"repos/{repo}/pulls?state=open&base={TARGET}&per_page=100", "--paginate", "--slurp"
+    )
     return any(
         pr["head"]["ref"].startswith(PREFIX)
         and pr["head"]["repo"]
@@ -76,8 +79,8 @@ def verify_remote(repo, commit):
 
 def body(updates, repo, run):
     lines = [
-        "The automated review and offline tests passed. Review the affected guides before merging.",
-        "Check any hardware commands, version assumptions and safety conditions against the source.",
+        "**Do not merge.** This draft tests the skill update workflow on an isolated branch.",
+        "The automated review and offline tests passed.",
         "",
         f"[Check report and review](https://github.com/{repo}/actions/runs/{run})",
         "",
@@ -95,8 +98,8 @@ def publish():
     base = os.environ["GITHUB_SHA"]
     run = os.environ["GITHUB_RUN_ID"]
     branch = PREFIX + run + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
-    if os.environ["GITHUB_REF"] != "refs/heads/main" or git("rev-parse", "HEAD") != base:
-        raise ValueError("Only the checked main commit can publish")
+    if os.environ["GITHUB_REF"] != f"refs/heads/{TARGET}" or git("rev-parse", "HEAD") != base:
+        raise ValueError("Only the checked trial commit can publish")
     if pending(repo):
         print("An earlier skill update is still open for review.")
         return
@@ -111,21 +114,21 @@ def publish():
     sign(title)
     if git("rev-parse", "HEAD^{tree}") != tree or git("rev-parse", "HEAD^") != base:
         raise ValueError("Unexpected commit contents or parent")
-    if github(f"repos/{repo}/git/ref/heads/main")["object"]["sha"] != base:
-        raise ValueError("Main changed during review. Run the workflow again.")
+    if github(f"repos/{repo}/git/ref/heads/{TARGET}")["object"]["sha"] != base:
+        raise ValueError("Trial branch changed during review. Run the workflow again.")
     commit = git("rev-parse", "HEAD")
     git("push", "origin", f"HEAD:refs/heads/{branch}")
     verify_remote(repo, commit)
     pr = github(
         f"repos/{repo}/pulls",
         "-f",
-        f"title={title}",
+        f"title=[Test only] {title}",
         "-f",
         f"body={body(updates, repo, run)}",
         "-f",
         f"head={branch}",
         "-f",
-        "base=main",
+        f"base={TARGET}",
         "-F",
         "draft=true",
     )

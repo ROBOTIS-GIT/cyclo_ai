@@ -143,7 +143,7 @@ def test_evidence_filters_unwatched_files_and_fails_closed(scenario, monkeypatch
 def runner(scenario, monkeypatch):
     for key, value in {
         "GITHUB_SHA": BASE,
-        "GITHUB_REF": "refs/heads/main",
+        "GITHUB_REF": "refs/heads/feature-skill-update-trial",
         "GITHUB_REPOSITORY": REPO,
         "GITHUB_RUN_ID": "7",
         "GITHUB_RUN_ATTEMPT": "1",
@@ -172,11 +172,15 @@ def test_draft_after_signature_verification(runner):
     git, api, sign = runner
     publish.publish()
     sign.assert_called_once()
-    git.assert_called_with("push", "origin", "HEAD:refs/heads/feature-skill-refresh-7-1")
+    git.assert_called_with("push", "origin", "HEAD:refs/heads/feature-skill-refresh-trial-7-1")
     assert api.call_args_list[-2].args == (f"repos/{REPO}/commits/{HEAD}",)
     args = api.call_args.args
     assert args[0] == f"repos/{REPO}/pulls"
-    assert {"draft=true", "base=main", "head=feature-skill-refresh-7-1"} <= set(args)
+    assert {
+        "draft=true",
+        "base=feature-skill-update-trial",
+        "head=feature-skill-refresh-trial-7-1",
+    } <= set(args)
     assert any("omx-setup" in arg and HEAD in arg for arg in args)
 
 
@@ -260,10 +264,10 @@ def test_signing_and_dco_are_mandatory(monkeypatch, failure):
         assert all(call.args[0] != "push" for call in git.call_args_list)
 
 
-def test_stale_main_blocks_push(runner):
+def test_stale_trial_blocks_push(runner):
     git, api, _ = runner
     api.side_effect = [[], {"object": {"sha": HEAD}}]
-    with pytest.raises(ValueError, match="Main changed"):
+    with pytest.raises(ValueError, match="Trial branch changed"):
         publish.publish()
     assert all(call.args[0] != "push" for call in git.call_args_list)
 
@@ -274,3 +278,12 @@ def test_stage_checks_exact_tracked_paths(scenario, monkeypatch):
     assert update.stage() == TREE
     git.assert_any_call("add", "--", DOC, update.INVENTORY)
     git.assert_any_call("diff", "--cached", "--check")
+
+
+def test_trial_cannot_publish_to_main(runner, monkeypatch):
+    _, api, sign = runner
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    with pytest.raises(ValueError, match="trial commit"):
+        publish.publish()
+    api.assert_not_called()
+    sign.assert_not_called()

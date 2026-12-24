@@ -1,23 +1,22 @@
-name: Check skill sources
+name: Test skill updates before merge
 on:
-  schedule:
-    - cron: '27 22 * * *'
-  workflow_dispatch:
-    inputs:
-      check_only:
-        description: Save the report without running Codex or opening a PR
-        type: boolean
-        default: false
+  push:
+    branches: [feature-skill-update-trial]
 
 permissions:
   contents: read
 
 concurrency:
-  group: skill-source-check
+  group: skill-source-check-trial
   cancel-in-progress: false
 
 jobs:
   check:
+    if: >-
+      github.repository == 'ROBOTIS-GIT/cyclo_ai' &&
+      github.actor == 'routiful' &&
+      github.triggering_actor == 'routiful' &&
+      startsWith(github.event.head_commit.message, '[skill-trial]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -48,7 +47,7 @@ jobs:
 
   propose:
     needs: check
-    if: github.ref == 'refs/heads/main' && needs.check.outputs.changed == 'true' && !inputs.check_only
+    if: github.ref == 'refs/heads/feature-skill-update-trial' && needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -192,7 +191,7 @@ jobs:
 
   publish:
     needs: review
-    if: github.ref == 'refs/heads/main' && needs.review.outputs.tree != ''
+    if: github.ref == 'refs/heads/feature-skill-update-trial' && needs.review.outputs.tree != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
