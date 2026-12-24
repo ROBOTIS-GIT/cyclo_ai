@@ -1,6 +1,7 @@
 """Prepare a pinned upstream review and stage only the approved kinds of changes."""
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -59,6 +60,25 @@ def changes(report, manifest):
     return updates
 
 
+def firmware_context(row):
+    """Supply both sides of the firmware review as text for the isolated trial."""
+    context = []
+    for commit in (row["baselineCommit"], row["headCommit"]):
+        for path in ("docs/radio-sources.md", "libs/stm32_eeprom/src/stm32_eeprom.c"):
+            data = checker.fetch_github(
+                f"/repos/ROBOTIS-GIT/cyclo_firmware/contents/{path}?ref={commit}"
+            )
+            if data["path"] != path or data["type"] != "file" or data["encoding"] != "base64":
+                raise ValueError("Unexpected firmware source")
+            raw = base64.b64decode(data["content"])
+            if len(raw) != data["size"] or not 0 < len(raw) <= 128_000:
+                raise ValueError("Incomplete or oversized firmware source")
+            context.append(
+                {"commit": commit, "path": path, "blob": data["sha"], "text": raw.decode()}
+            )
+    return context
+
+
 def collect_evidence(updates):
     """Only pass watched patches from immutable comparisons to the read-only agents."""
     evidence = []
@@ -97,6 +117,8 @@ def collect_evidence(updates):
                 "files": files,
             }
         )
+        if repo == "ROBOTIS-GIT/cyclo_firmware" and os.environ.get("FIRMWARE_TRIAL") == "1":
+            evidence[-1]["sourceContext"] = firmware_context(row)
     return evidence
 
 
