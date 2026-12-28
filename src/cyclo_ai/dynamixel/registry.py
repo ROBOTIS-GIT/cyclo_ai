@@ -79,7 +79,7 @@ class Registry:
                     "Ambiguous model number: confirm exact catalog identity; never guess connector or marketed variant"
                 )
             raise ValueError(
-                "Unknown identity/protocol or catalog mismatch; documentation lookup remains available"
+                "Unknown identity/protocol or catalog mismatch. Check the model and protocol."
             )
         m = matches[0]
         if fw not in m.get("customFirmwares", [fw]):
@@ -96,7 +96,7 @@ def item_for(model, key):
     matches = [i for i in model["items"] if key in (i["key"], i["name"])]
     if len(matches) != 1:
         raise ValueError(
-            "Unknown or ambiguous item name/key; check robotis_source with action=manual"
+            "Unknown or ambiguous item name/key. Check the Control Table for this model."
         )
     return matches[0]
 

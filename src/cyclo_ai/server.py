@@ -35,7 +35,7 @@ async def invoke(dispatch, name, args, timeout=None):
         )
     stop = Event()
     if timeout is None:
-        timeout = 30 if name == "robotis_source" else 120
+        timeout = 120
         if name == "dynamixel_device" and args["action"] == "scan":
             timeout = 3605
     try:
@@ -79,7 +79,7 @@ def create_server(dispatch):
     async def call_tool(ctx, params):
         return await invoke(dispatch, params.name, params.arguments or {})
 
-    return Server("cyclo-mcp", version="0.2.3", on_list_tools=list_tools, on_call_tool=call_tool)
+    return Server("cyclo-mcp", version="0.3.0", on_list_tools=list_tools, on_call_tool=call_tool)
 
 
 async def serve(dispatch):

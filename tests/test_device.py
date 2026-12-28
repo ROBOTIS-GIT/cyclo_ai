@@ -30,7 +30,6 @@ def mock(ports, env=None):
 def test_device_schema():
     assert {t.name for t in TOOLS.tools} == {
         NAME,
-        "robotis_source",
         "dynamixel_read",
         "dynamixel_write",
     }

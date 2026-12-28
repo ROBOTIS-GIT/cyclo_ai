@@ -48,7 +48,7 @@ jobs:
           uv pip install --python "$py" --require-hashes --no-deps --only-binary :all: -r dist/pins.txt
           uv pip install --python "$py" --no-deps dist/*.whl
           uv pip check --python "$py"
-          "$py" -I -c 'from cyclo_ai.tools import Tools; from cyclo_ai.server import TOOLS; from cyclo_ai.dynamixel.sdk import sdk; assert sdk().PacketHandler(2) and len(TOOLS.tools)==4 and len(Tools({"CYCLO_OFFLINE":"1"}).reg.models)==89'
+          "$py" -I -c 'from cyclo_ai.tools import Tools; from cyclo_ai.server import TOOLS; from cyclo_ai.dynamixel.sdk import sdk; assert sdk().PacketHandler(2) and len(TOOLS.tools)==3 and len(Tools({"CYCLO_OFFLINE":"1"}).reg.models)==89'
       - run: uv run --locked python validation/package_runtime.py --offline-bundle
       - shell: bash
         run: uv run --offline --locked python validation/verify_runtime.py artifacts/*-install-*.zip

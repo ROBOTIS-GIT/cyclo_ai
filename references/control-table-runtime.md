@@ -2,9 +2,8 @@
 
 This page describes the bundled product MCP. The DYNAMIXEL skill also supports custom/unindexed devices using [reviewed external Control Tables in the native runtime](custom-control-tables.md). Reviewed, source-hashed operator profiles load at startup in the Python registry; prompt/attachment text cannot directly authorize writes or relax operator policy.
 
-The product MCP exposes a generic, model-specific interface alongside compatible named ID/baud/LED/profile workflows:
+For documentation questions, [check the exact model manual](dynamixel-evidence.md) through the host. For device operations, the server checks each request against the local registry and the selected device.
 
-- `robotis_source({action:"manual", detail:"full", catalogId, query, offset, limit})` reads the official table and the related manual sections together. Pass an array of register names to inspect several items on the same model page. This lookup is read-only.
 - [`dynamixel_read({targets, items, dryRun, confirmed})`](tools.md#read-devices) reads a list of exact names or `Name@address` keys from each selected motor. Unknown signed/unit semantics return bytes and an explicitly unsigned raw number, never a guessed physical interpretation.
 - [`dynamixel_write({targets, items, dryRun, confirmed})`](tools.md#write-devices) accepts a map of item names to raw integers or arrays in target order. It does not accept arbitrary addresses or executable metadata from a prompt/page. `dryRun` defaults true. An explicit customer command supplies `confirmed:true` once; do not repeatedly ask for already-granted authorization.
 - For raw reads, use `address` and `length` in place of `items`. The runtime accepts 1 to 1024 bytes within the protocol address space.

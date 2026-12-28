@@ -229,12 +229,12 @@ def build(prefix, index):
         "manuals": [
             {
                 "product": "robotis_hand",
-                "url": "https://ai.robotis.com/hands/control_table_hands.html",
+                "url": "https://docs.robotis.com/docs/systems/hx/specifications/control_table/#tablesync-enable-70",
                 "role": "Device/controller TableSync semantics and limitations; compare exact model/firmware and conflicting examples",
             },
             {
                 "product": "open_manipulator",
-                "url": "https://ai.robotis.com/omy/control_table_omy_unit",
+                "url": "https://docs.robotis.com/docs/systems/omy/specifications/control_table/#control-table-structure",
                 "role": "OMY BASE/END distinct layouts and EEPROM power prerequisite",
             },
         ],

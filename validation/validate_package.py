@@ -55,7 +55,12 @@ def check(root):
     assert server["args"] == [
         x.replace("${CLAUDE_PLUGIN_ROOT}", "${PLUGIN_ROOT}") for x in other["args"]
     ]
-    assert len(json.loads((root / "src/cyclo_ai/tools.json").read_bytes())["tools"]) == 4
+    tools = json.loads((root / "src/cyclo_ai/tools.json").read_bytes())["tools"]
+    assert sorted(tool["name"] for tool in tools) == [
+        "dynamixel_device",
+        "dynamixel_read",
+        "dynamixel_write",
+    ]
     items = load_json((root / "references/control-items.json"))
     tables = json.loads((root / "references/control-tables.json").read_text(encoding="utf-8"))
     assert items["version"] == manifest["version"] and items["revision"] == tables["revision"]

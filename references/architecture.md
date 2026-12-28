@@ -1,14 +1,15 @@
 # Runtime architecture
 
-Codex and Claude Code start one Python process for the MCP server. Only the MCP SDK writes to stdout. Diagnostic messages go to stderr. The 28 skills share the same server.
+The 28 skills guide Codex and Claude Code. For product, manual and code questions the host reads local references and, when available, official sources. For device work the host starts one Python MCP server. Only the MCP SDK writes to stdout. Diagnostics go to stderr.
 
 ```text
-Host ──stdio──> cyclo_ai.server ──> Tools.call
-                                    ├── source ─────> official sites and HTTP response cache
-                                    └── session and bus policy
-                                         └── device operations
-                                              └── SDK connection
-                                                   └── serial, TCP or UDP
+Host
+├── Skills ──> local indexes and host web or repository tools
+└── stdio ──> cyclo_ai.server ──> Tools.call
+                                  └── session and bus policy
+                                       └── device operations
+                                            └── SDK connection
+                                                 └── serial, TCP or UDP
 ```
 
 ## Where to make a change
@@ -17,7 +18,7 @@ Paths start at `src/cyclo_ai/`. Device modules live in `dynamixel/` and have no 
 
 | Files | Responsibility |
 | --- | --- |
-| `server.py`, `tool_schema.py`, `tools.json` | Register the four tools, validate arguments, supply defaults and return MCP content and errors |
+| `server.py`, `tool_schema.py`, `tools.json` | Register the three device tools, validate arguments, supply defaults and return MCP content and errors |
 | `config.py`, `tools.py` | Load operator policy, check permission and confirmation, route previews and live requests |
 | `session.py` | Register observed devices and track inherited permissions, revisions and reconciliation |
 | `bus.py`, `cancellation.py` | Reserve the physical bus, check cancellation and confirm closure |
@@ -27,12 +28,9 @@ Paths start at `src/cyclo_ai/`. Device modules live in `dynamixel/` and have no 
 | `registry.py`, `catalog_json.py`, `custom_tables.py` | Resolve models and item metadata from checked catalog shards and operator profiles |
 | `table_conditions.py`, `validation.py` | Apply scalar and live conditions, resolve indirect items and recheck outgoing bytes |
 | `sdk.py`, `transports.py`, `upstream/` | Use the pinned ROBOTIS packet handlers over serial, TCP and UDP |
-| `source.py`, `source_cache.py` | Route source requests, rank results and cache public responses |
-| `knowledge.py` | Verify pinned files for offline maintenance and validation |
-| `source_docs.py`, `web_search.py`, `shop_details.py` | Parse official manuals, reference tables and regional shop listings |
-| `github_source.py` | Search public repositories and read a file at a specific commit |
+| `knowledge.py` | Read local indexes and verify pinned files through a caller-supplied reader for maintenance and validation |
 
-Public lookups access the HTTP cache without starting a device session. The first device request loads the bundled registry. When `CYCLO_PRODUCTS_CUSTOM_TABLES` is set, startup still validates the operator profile and loads the registry.
+Host research cannot change the device registry or grant access to a bus. The first device request loads the bundled registry. When `CYCLO_PRODUCTS_CUSTOM_TABLES` is set, startup still validates the operator profile and loads the registry.
 
 The SDK connection accepts a registry and exposes synchronous packet operations. To test the full policy path, pass a connection factory and a lease factory to `Tools` as shown in [the policy tests](../tests/test_policy.py). To use a device operation directly in Python, supply a registry, an owned `Link` and a verified target as in [the operation tests](../tests/test_operations.py). Direct callers own authorization, bus reservation and session recovery.
 

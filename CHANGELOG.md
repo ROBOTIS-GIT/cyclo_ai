@@ -1,5 +1,13 @@
-Unreleased
-----------
+0.3.0 (unreleased)
+------------------
+* Retired the five lookup tools from 0.2.3 and the development
+  build’s `robotis_source` tool and HTTP cache. Refresh
+  `tools/list` and move searches to your host's web or repository tools.
+  The [migration guide](references/tools.md#migrate-source-lookups) maps
+  each former action to a skill and explains offline limits.
+* The Python validation helpers `dynamixel_manual` and `robotis_code`
+  now require an explicit reader for file contents. Local index queries
+  still work without one.
 * Moved the MCP tools to a Python server that calls the ROBOTIS SDK directly.
 * Combined single, group and raw reads in `dynamixel_read`. Use arrays for
   `targets` and `items`, or supply `address` and `length` for raw bytes.

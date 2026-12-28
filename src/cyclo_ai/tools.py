@@ -6,7 +6,6 @@ from math import ceil
 from threading import Lock
 from time import monotonic
 
-from . import source
 from .config import confirm, hardware_enabled, read_config
 from .dynamixel import read_selection, reading, sdk, writing
 from .dynamixel.bus import (
@@ -23,7 +22,6 @@ from .dynamixel.control import read_secondary
 from .dynamixel.discovery import inspect_bytes, inspect_plan, scan, scan_plan
 from .dynamixel.registry import Registry
 from .dynamixel.session import Session
-from .source_cache import SourceCache
 from .tool_schema import validate
 
 ADAPTER_NAME = re.compile(r"\b(?:U2D2|USB2DYNAMIXEL|DYNAMIXEL)\b", re.IGNORECASE)
@@ -88,7 +86,7 @@ def candidate_paths(ports):
 
 
 class Tools:
-    def __init__(self, env=None, *, connect=None, ports=sdk.ports, lease=Lease, fetch=None):
+    def __init__(self, env=None, *, connect=None, ports=sdk.ports, lease=Lease):
         env = os.environ if env is None else env
         self.enabled = hardware_enabled(env)
         self.config = read_config(env)
@@ -102,8 +100,6 @@ class Tools:
         self.connect = connect or self.sdk_connect
         self.ports = ports
         self.lease = lease
-        self.fetch = fetch
-        self.cache = SourceCache(env)
         self.busy = set()
 
     @property
@@ -217,8 +213,6 @@ class Tools:
         )
 
     def call(self, name, a):
-        if name == "robotis_source":
-            return source.call(self.cache, self.fetch, a)
         if name == "dynamixel_read":
             # A typo in a selector must never trigger automatic port discovery.
             return read_selection.read(self, validate(name, a))

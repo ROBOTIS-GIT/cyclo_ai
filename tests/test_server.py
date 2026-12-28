@@ -23,7 +23,8 @@ def test_stdio():
         ),
         ("notifications/initialized", {}),
         ("tools/list", {}),
-        ("tools/call", dict(name="dynamixel_device", arguments={"action": "targets"})),
+        ("tools/call", {"name": "robotis_source", "arguments": {"query": "XM430", "live": False}}),
+        ("tools/call", {"name": "dynamixel_device", "arguments": {"action": "targets"}}),
     ]
     lines = "".join(
         json.dumps(dict(jsonrpc="2.0", method=name, params=params, **({} if i == 1 else {"id": i})))
@@ -48,24 +49,28 @@ def test_stdio():
         assert p.wait(timeout=10) == 0
     assert results[0]["serverInfo"]["name"] == "cyclo-mcp"
     assert results[2] == json.loads((BASE / "tools.json").read_bytes())
-    assert results[3]["structuredContent"]["targets"] == []
+    assert results[3]["isError"]
+    assert results[3]["content"][0]["text"] == "Unknown tool: robotis_source"
+    assert results[4]["structuredContent"]["targets"] == []
 
 
 def test_schema_errors():
-    for name, args, expected in JOURNEY[9:11]:
+    bad = [row for row in JOURNEY if row[2]["content"][0]["text"].startswith("Input validation")]
+    assert len(bad) == 2
+    for name, args, expected in bad:
         result = asyncio.run(invoke(None, name, args))
         assert result.is_error
         assert result.content[0].text == expected["content"][0]["text"]
 
 
-def test_device_journey(tmp_path):
+def test_device_journey():
     from device import Device, MockLease
 
     from cyclo_ai.tools import Tools
 
-    tools = Tools({"CYCLO_OFFLINE": "1", "CYCLO_SOURCE_CACHE": str(tmp_path)})
+    tools = Tools({"CYCLO_OFFLINE": "1"})
     for n, (name, args, expected) in enumerate(JOURNEY):
-        if n == 11:
+        if args.get("port") == "/MOCK-ONLY":
             d = Device(tools.reg, tools.reg.candidates(1200)[0])
             tools = Tools({}, connect=d.connect, lease=MockLease)
         response = asyncio.run(invoke(tools.call, name, args))
@@ -91,7 +96,6 @@ def test_offline_responses(tmp_path):
         {
             "CYCLO_OFFLINE": "1",
             "CYCLO_PRODUCTS_CONFIG": str(path),
-            "CYCLO_SOURCE_CACHE": str(tmp_path),
         }
     )
     for name, args, failed, digest in baseline["cases"]:
@@ -118,16 +122,10 @@ def test_mcp_cancel_notification():
 
     started, stopped = Event(), Event()
 
-    after_cancel = {
-        "action": "models",
-        "origin": "local",
-        "outcome": "completed",
-        "live": False,
-        "sources": [],
-    }
+    after_cancel = {"targets": [], "persistence": "session only"}
 
     def dispatch(name, args):
-        if name == "dynamixel_device":
+        if name == "dynamixel_read":
             started.set()
             if current.get()[0].wait(3):
                 stopped.set()
@@ -141,16 +139,14 @@ def test_mcp_cancel_notification():
                 async with ClientSession(*client, read_timeout_seconds=5) as session:
                     await session.initialize()
                     pending = asyncio.create_task(
-                        session.call_tool("dynamixel_device", {"action": "targets"})
+                        session.call_tool("dynamixel_read", {"ids": [1], "items": ["LED"]})
                     )
                     assert await asyncio.to_thread(started.wait, 2)
                     pending.cancel()
                     with suppress(asyncio.CancelledError):
                         await pending
                     assert await asyncio.to_thread(stopped.wait, 2)
-                    result = await session.call_tool(
-                        "robotis_source", {"action": "models", "live": False}
-                    )
+                    result = await session.call_tool("dynamixel_device", {"action": "targets"})
                     assert result.structured_content == after_cancel
             finally:
                 task.cancel()

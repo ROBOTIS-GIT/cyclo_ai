@@ -25,7 +25,9 @@ A natural-language prompt reads connected DYNAMIXEL actuators and presents their
 
 Cyclo AI runs one Python MCP server on Windows, Linux or macOS. It uses the official MCP Python SDK and a pinned copy of the ROBOTIS DynamixelSDK. You can look up official sources without a robot, ROS 2, CYCLO Core or a background service.
 
-[Search ROBOTIS sources and shops](references/tools.md#search-robotis-sources-and-shops) with `robotis_source`. The default search sends public keywords to ROBOTIS Docs, GitHub and regional shops as needed. Each live request checks the official sites. For Control Table rows and their explanations, use `{"action":"manual","model":"XM430-W350","query":["goal_position","present_position"]}`. Set `live: false` to reuse saved HTTP responses offline. The first lookup requires a network connection.
+For a manual lookup, ask your agent to explain Goal Position and Present Position on the XM430-W350 and cite the model page. Cyclo skills guide the agent through the official documents using the host's web and repository tools. If you need to work offline, ask for local files only. The bundled indexes can identify relevant sources, but some answers need the full manual.
+
+Upgrading from 0.2.3 or a development build with `robotis_source`? See [how to migrate source lookups](references/tools.md#migrate-source-lookups).
 
 ### 1. Prepare the package
 
@@ -73,6 +75,8 @@ Replace the port and baud rate with your connection details. Motors sharing a bu
 
 > Help me prepare a ROS 2 control configuration for my DYNAMIXEL-powered robot. Ask for the joint layout and actuator models you need.
 
+For AI Sapiens, AI Worker, OMY and OMX, tell the agent which release or checkout you use. The skills [check version-specific instructions](references/source-resolution.md) against the selected build. Once configured, the [daily GitHub workflow](CONTRIBUTING.md#check-upstream-changes) opens a draft PR for reviewed upstream changes. Maintainers decide when to merge and release the update. Installed copies stay on their existing version.
+
 ## Supported workflows
 
 | Hardware or product | Workflows |
@@ -95,6 +99,8 @@ Device access requires a compatible local connection and an explicit request for
 | [Host installation](references/hosts.md) | Codex and Claude Code setup, invocation and environment configuration |
 | [First connection](references/first-run.md) | Device discovery, automatic registration and configuration |
 | [Skill catalog](references/skills.md) | All product and task skills |
+| [Choosing skills](references/skill-routing.md) | How Cyclo combines tasks in one request |
+| [Source checks](references/retrieval.md) | How to verify manuals, code and offline evidence |
 | [Tool reference](references/tools.md) | MCP tools, scan behavior, batching and transport support |
 | [Control Table support](references/control-table-runtime.md) | Model-aware operations, conditions and remaining gaps |
 | [Custom Control Tables](references/custom-control-tables.md) | Importing and reviewing actuator, controller and sensor tables |

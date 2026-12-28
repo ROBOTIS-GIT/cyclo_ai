@@ -5,8 +5,6 @@ import json
 import re
 from functools import lru_cache
 
-import httpx
-
 from .config import REFERENCES
 from .dynamixel.cancellation import checkpoint
 from .dynamixel.catalog_json import load_json
@@ -19,21 +17,6 @@ def index(name):
     return load_json(REFERENCES / (name + ".json"))
 
 
-def fetch(url):
-    data = bytearray()
-    with httpx.stream("GET", url, follow_redirects=False, timeout=15) as response:
-        if not response.is_success:
-            raise ValueError(
-                f"Official source retrieval failed ({response.status_code}); do not infer unsupported features from a network failure"
-            )
-        for chunk in response.iter_bytes(chunk_size=65536):
-            checkpoint()
-            if len(data) + len(chunk) > LIMIT:
-                raise ValueError("Source exceeds bounded reader size")
-            data.extend(chunk)
-    return bytes(data)
-
-
 def verified(repo, revision, path, meta, reader):
     checkpoint()
     if (
@@ -43,6 +26,8 @@ def verified(repo, revision, path, meta, reader):
         or path.startswith("/")
     ):
         raise ValueError("Invalid pinned source location")
+    if reader is None:
+        raise ValueError("Provide a reader for the pinned source file.")
     data = reader(f"https://raw.githubusercontent.com/{repo}/{revision}/{path}")
     checkpoint()
     if len(data) > LIMIT:
@@ -109,7 +94,7 @@ def code_index(data, a):
     )
 
 
-def robotis_code(a, reader=fetch):
+def robotis_code(a, reader=None):
     data = index("dhi-sources")
     if a["action"] == "index":
         return code_index(data, a)
@@ -207,7 +192,7 @@ def resolve_model(data, a):
     return matches[0]
 
 
-def dynamixel_manual(a, reader=fetch):
+def dynamixel_manual(a, reader=None):
     data = index("dynamixel-docs")
     m = resolve_model(data, a)
     path = a.get("sourcePath", m["sourcePath"])

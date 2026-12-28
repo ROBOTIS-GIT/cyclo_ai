@@ -101,11 +101,9 @@ def validate(name, args):
     if name not in SCHEMAS:
         raise ValueError(f"Unknown tool: {name}")
     validator = SCHEMAS[name]
-    if name in {"robotis_source", "dynamixel_device"}:
+    if name == "dynamixel_device":
         error = next(validator.iter_errors(args), None)
         if not error:
-            if name == "robotis_source":
-                return args
             # Apply only defaults that belong to this action.
             action = args["action"]
             fields = next(
