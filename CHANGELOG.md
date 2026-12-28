@@ -1,25 +1,31 @@
-0.3.0 (unreleased)
+0.3.0 (2026-12-28)
 ------------------
-* Retired the five lookup tools from 0.2.3 and the development
-  build’s `robotis_source` tool and HTTP cache. Refresh
-  `tools/list` and move searches to your host's web or repository tools.
+* Moved the MCP server to Python and added a locked uv installation and
+  platform-specific offline packages for Linux, macOS and Windows.
+* Retired the five lookup tools from 0.2.3 and the development build's
+  `robotis_source` tool and HTTP cache. Refresh `tools/list` and use the
+  host's web or repository tools for searches.
   The [migration guide](references/tools.md#migrate-source-lookups) maps
   each former action to a skill and explains offline limits.
 * The Python validation helpers `dynamixel_manual` and `robotis_code`
   now require an explicit reader for file contents. Local index queries
   still work without one.
-* Moved the MCP tools to a Python server that calls the ROBOTIS SDK directly.
+* Combined adapter discovery, ping, scans and target registration in
+  `dynamixel_device`. The server calls the ROBOTIS SDK directly.
 * Combined single, group and raw reads in `dynamixel_read`. Use arrays for
   `targets` and `items`, or supply `address` and `length` for raw bytes.
-  Refresh the tool list and update callers of the two retired read tools.
+  Update callers of the two retired read tools.
 * Combined single writes, group writes and ID swaps in `dynamixel_write`.
   Use `items` with `targets`, `ids` or `all:true`, or supply `swapIds`.
   Group requests now send one write packet per profile setting and
   verify every motor before sending position goals.
   Position goals now wait for movement and profile status transitions.
   Present values provide telemetry only.
-* Added a locked uv installation and platform-specific offline packages.
 * Kept bus reservations active while interrupted device operations finish.
+* Updated AI Sapiens, AI Worker, OMY and OMX guides to account for the
+  requested or installed software version. Daily upstream checks now open
+  separate draft PRs for reviewed changes and flag binary assets for inspection.
+* Contributors: Taehun Lim
 
 0.2.3 (2026-12-11)
 ------------------
