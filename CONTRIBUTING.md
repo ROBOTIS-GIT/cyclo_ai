@@ -57,11 +57,25 @@ Allow GitHub Actions to create pull requests in the repository's workflow permis
 
 Only `main` can start an update. A failed lookup stops the run. After a complete check, the workflow [reviews each changed repository separately](.github/workflows/refresh-skill-source.yml), up to three at a time. It groups branches from the same upstream repository in one draft. An open `feature-skill-refresh-<owner>/<repository>/<run>-<attempt>` PR skips that repository until the PR closes. An older draft named `feature-skill-refresh-<run>-<attempt>` covers all repositories.
 
-1. The proposal job collects watched patches at the reported commits. For `cyclo_firmware`, it also checks the radio dependency list at both commits and includes both versions of the EEPROM implementation when that file changes. A missing patch, including a binary file with zero reported line changes, stops that repository before Codex runs. Other repositories continue even if the workflow reports a failure.
+1. The proposal job collects watched patches at the reported commits. For `cyclo_firmware`, it also checks the radio dependency list at both commits and includes both versions of the EEPROM implementation when that file changes. Each comparison needs at least one text patch outside the asset types listed below. If the workflow cannot obtain a complete text patch, it stops that repository before Codex runs. Other repositories continue even if the workflow reports a failure.
 2. Codex reads the evidence and repository files. Enable it only where this use of repository content is authorized. It proposes exact text edits in existing Markdown files for the affected skills. A separate runner stages those edits, the selected repository's baseline commits and the full check date. It preserves skill metadata, runs the offline suite and package checks, then asks a fresh read-only Codex session to review the staged diff. A baseline-only PR requires an explicit finding that the guides need no changes. Inspect the `skill-proposal-<owner>--<repository>` and `skill-review-<owner>--<repository>` artifacts for the reasoning. Review blocked proposals and rejected updates manually.
 3. Only the publishing job receives write access and the signing key. It reconstructs the reviewed Git tree, checks that `main` still matches, signs the commit with DCO and SSH, and verifies the signature locally and on GitHub. It opens a draft against `main` with the comparison links. The workflow never merges. If GitHub asks for approval to run PR checks, approve those checks before merging.
 
 Review changes against the [version selection rules](references/source-resolution.md). Check the current manual and the relevant launch files, parsers, task registrations or dependency pins. Run the affected [evaluation cases](validation/skills/README.md). For a manual update, edit the relevant `baselineCommit` values after review and set `checkedOn` to the date of the full check. A branch comparison alone cannot detect a new tag on an existing commit, a changed deployment or a manually updated container.
+
+### Review changed assets
+
+GitHub sometimes omits large CSV patches, including motion data. The workflow can reconstruct the diff from the pinned files (up to 512,000 bytes each). It verifies the Git blob IDs and checks the added and deleted line counts against the comparison. When two branches share an identical reconstructed patch, `patchRef` points to the first copy in `evidence.json`.
+
+The workflow records an `assetKind` in `evidence.json` for these files. It keeps any patch GitHub supplies, including Git LFS pointer changes. When GitHub omits the patch, reviewers see only file metadata.
+
+| `assetKind` | Extensions | Check against the affected guides |
+| --- | --- | --- |
+| `image` | PNG, JPG, JPEG, WebP | Instructions and captions in the accompanying documentation |
+| `model` | ONNX, PT, PTH | Loading code, input and output settings, and control configuration |
+| `geometry` | USD, USDC, USDZ, STL, MESH, GLB | Robot descriptions, scene references and simulation settings |
+
+Both Codex sessions must explain each asset's impact using text from the same comparison, even when the guides need no edits. They leave the update for manual review if instructions, compatibility or safety depend on unverified binary contents. For example, a screenshot filename alone cannot establish how to stop a robot. Inspect the assets flagged in the draft PR before merging.
 
 ## Before submitting
 
