@@ -24,6 +24,13 @@ jobs:
       - run: uv run --offline --locked ruff format --check src tests scripts validation
       - run: uv run --offline --locked pytest -q
       - run: uv run --offline --locked python validation/validate_package.py
+      - name: Run tests from the extracted source ZIP
+        if: github.event_name == 'pull_request' && matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          uv run --offline --locked python validation/package_release.py
+          archive=$(jq -er '.artifact' artifacts/package-result.json)
+          uv run --offline --locked python validation/verify_archive.py "artifacts/$archive"
       - name: Check the wheel against the release inventory
         shell: bash
         run: |
