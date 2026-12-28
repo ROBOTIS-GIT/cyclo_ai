@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from skill_update import ARTIFACTS, INVENTORY, ROOT, changes, git, stage
+from skill_update import ARTIFACTS, INVENTORY, ROOT, asset_kind, changes, git, stage
 
 PREFIX = "feature-skill-refresh-"
 
@@ -90,6 +90,13 @@ def body(updates, repo, run):
         url = f"https://github.com/{slug}/compare/{row['baselineCommit']}...{row['headCommit']}"
         skills = ", ".join(row["affectedSkills"])
         lines.append(f"- [{slug} `{row['branch']}`]({url}) — {skills}")
+        kinds = sorted({kind for path in row["files"] if (kind := asset_kind(path))})
+        if kinds:
+            lines.append(
+                f"  - Inspect the changed assets ({', '.join(kinds)}) before merging. "
+                "The automated review did not verify their binary contents. "
+                "See the assetKind entries in `evidence.json` for paths and revisions."
+            )
     return "\n".join(lines)
 
 

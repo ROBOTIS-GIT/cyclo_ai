@@ -2,12 +2,15 @@
 
 import argparse
 import base64
+import difflib
 import hashlib
 import json
 import os
 import re
 import subprocess
 from datetime import datetime, timezone
+from pathlib import PurePosixPath
+from urllib.parse import quote
 
 import check_skill_sources as checker
 
@@ -15,6 +18,23 @@ ROOT = checker.ROOT
 INVENTORY = "references/skill-sources.json"
 ARTIFACTS = "artifacts"
 MAX_EVIDENCE_BYTES = 2_000_000
+LFS_POINTER = re.compile(
+    r"^[+ -](?:version https://git-lfs\.github\.com/spec/v1|oid sha256:[0-9a-f]{64})\r?$",
+    re.MULTILINE,
+)
+ASSET_TYPES = {
+    ext: kind
+    for kind, extensions in {
+        "image": (".png", ".jpg", ".jpeg", ".webp"),
+        "model": (".onnx", ".pt", ".pth"),
+        "geometry": (".usd", ".usdc", ".usdz", ".stl", ".mesh", ".glb"),
+    }.items()
+    for ext in extensions
+}
+
+
+def asset_kind(path):
+    return ASSET_TYPES.get(PurePosixPath(path).suffix.lower())
 
 
 def git(*args):
@@ -56,34 +76,106 @@ def changes(report, manifest, repository):
     return updates
 
 
+def pinned_text(repo, commit, path, limit):
+    """Read a bounded UTF-8 file at an immutable revision and verify its Git blob."""
+    data = checker.fetch_github(f"/repos/{repo}/contents/{quote(path)}?ref={commit}")
+    if data["path"] != path or data["type"] != "file" or data["encoding"] != "base64":
+        raise ValueError("Unexpected source file")
+    raw = base64.b64decode(data["content"].replace("\n", ""), validate=True)
+    if len(raw) != data["size"] or not 0 < len(raw) <= limit or b"\0" in raw:
+        raise ValueError("Incomplete, binary or oversized source")
+    blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False)
+    if blob.hexdigest() != data["sha"]:
+        raise ValueError("Source does not match its Git blob")
+    return {"commit": commit, "path": path, "blob": data["sha"], "text": raw.decode()}
+
+
 def firmware_context(row):
     """Include radio pins and the full EEPROM implementation when it changes."""
     paths = ["docs/radio-sources.md"]
     eeprom = "libs/stm32_eeprom/src/stm32_eeprom.c"
     if eeprom in row["files"]:
         paths.append(eeprom)
-    context = []
-    for commit in (row["baselineCommit"], row["headCommit"]):
-        for path in paths:
-            data = checker.fetch_github(f"/repos/{row['repository']}/contents/{path}?ref={commit}")
-            if data["path"] != path or data["type"] != "file" or data["encoding"] != "base64":
-                raise ValueError("Unexpected firmware source")
-            raw = base64.b64decode(data["content"].replace("\n", ""), validate=True)
-            if len(raw) != data["size"] or not 0 < len(raw) <= 128_000 or b"\0" in raw:
-                raise ValueError("Incomplete, binary or oversized firmware source")
-            blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False)
-            if blob.hexdigest() != data["sha"]:
-                raise ValueError("Firmware source does not match its Git blob")
-            context.append(
-                {"commit": commit, "path": path, "blob": data["sha"], "text": raw.decode()}
-            )
-    return context
+    return [
+        pinned_text(row["repository"], commit, path, 128_000)
+        for commit in (row["baselineCommit"], row["headCommit"])
+        for path in paths
+    ]
+
+
+def patch_matches(patch, item):
+    """Check the line totals when GitHub reports them, including zero-line changes."""
+    if "additions" not in item and "deletions" not in item:
+        return True
+    lines = patch.split("\n")
+    added = sum(line.startswith("+") for line in lines)
+    deleted = sum(line.startswith("-") for line in lines)
+    return (
+        added == item.get("additions")
+        and deleted == item.get("deletions")
+        and added + deleted == item.get("changes")
+    )
+
+
+def csv_patch(row, item):
+    """Recover a suppressed CSV diff only when both the blob and line counts agree."""
+    status = item["status"]
+    name = item["filename"]
+    previous = item.get("previous_filename", name)
+    if status not in ("added", "removed", "modified", "renamed") or "additions" not in item:
+        raise ValueError("Unsupported CSV change")
+    old = new = None
+    if status != "added":
+        old = pinned_text(row["repository"], row["baselineCommit"], previous, 512_000)
+    if status != "removed":
+        new = pinned_text(row["repository"], row["headCommit"], name, 512_000)
+    if (new or old)["blob"] != item["sha"]:
+        raise ValueError("CSV blob differs from the comparison")
+    before = old["text"].splitlines(keepends=True) if old else []
+    after = new["text"].splitlines(keepends=True) if new else []
+    lines = list(difflib.unified_diff(before, after))[2:]
+    return "".join(
+        line if line.endswith("\n") else line + "\n\\ No newline at end of file\n" for line in lines
+    )
+
+
+def file_evidence(row, item):
+    fields = ("filename", "previous_filename", "status", "additions", "deletions", "patch")
+    entry = {k: item[k] for k in fields if k in item}
+    name = item["filename"]
+    previous = item.get("previous_filename", name)
+    kind = asset_kind(name)
+    if kind != asset_kind(previous):
+        raise ValueError("A rename across asset types needs manual review")
+    patch = entry.get("patch", "")
+    if not isinstance(patch, str):
+        raise TypeError("Invalid patch")
+    if kind:
+        if (
+            item.get("status") not in ("added", "removed", "modified", "renamed")
+            or not checker.SHA.fullmatch(item.get("sha") or "")
+            or "additions" not in item
+            or not patch_matches(patch, item)
+        ):
+            raise ValueError(f"Incomplete asset evidence for {name!r}")
+        entry.update(assetKind=kind, sha=item["sha"])
+        return entry
+    if not patch.strip():
+        if not (name.lower().endswith(".csv") and previous.lower().endswith(".csv")):
+            raise ValueError(f"Missing patch for {name!r}. Review the comparison manually.")
+        patch = entry["patch"] = csv_patch(row, item)
+    if not patch or not patch_matches(patch, item):
+        raise ValueError(f"Incomplete text patch for {name!r}")
+    if LFS_POINTER.search(patch):
+        raise ValueError(f"Unsupported Git LFS pointer for {name!r}")
+    return entry
 
 
 def collect_evidence(updates):
     """Collect watched patches and pinned supporting text for one repository."""
     evidence = []
-    size = 0
+    csv_patches = {}
+    size = 2
     for row in updates:
         repo = row["repository"]
         commits = f"{row['baselineCommit']}...{row['headCommit']}"
@@ -95,30 +187,36 @@ def collect_evidence(updates):
         ):
             raise ValueError("Comparison no longer matches the report")
         files = []
+        record = {
+            "compare": f"https://github.com/{repo}/compare/{commits}",
+            "skills": row["affectedSkills"],
+            "files": files,
+        }
+        if repo == "ROBOTIS-GIT/cyclo_firmware":
+            record["sourceContext"] = firmware_context(row)
+        size += len(json.dumps(record))
         for item in comparison["files"]:
             if (
                 item["filename"] not in row["files"]
                 and item.get("previous_filename") not in row["files"]
             ):
                 continue
-            fields = ("filename", "previous_filename", "status", "additions", "deletions", "patch")
-            entry = {k: item[k] for k in fields if k in item}
-            if not entry.get("patch"):
-                raise ValueError(
-                    f"Missing patch for {item['filename']!r}. Review the comparison manually."
-                )
+            entry = file_evidence(row, item)
+            if not item.get("patch", "").strip() and "assetKind" not in entry:
+                # Multiple upstream branches often carry identical large motion CSV diffs.
+                patch = entry["patch"]
+                if patch in csv_patches:
+                    del entry["patch"]
+                    entry["patchRef"] = csv_patches[patch]
+                else:
+                    csv_patches[patch] = f"#/{len(evidence)}/files/{len(files)}/patch"
+            size += len(json.dumps(entry)) + 2
+            if size > MAX_EVIDENCE_BYTES:
+                raise ValueError("Upstream changes exceed the automated review limit")
             files.append(entry)
-        comparison = {
-            "compare": f"https://github.com/{repo}/compare/{commits}",
-            "skills": row["affectedSkills"],
-            "files": files,
-        }
-        if repo == "ROBOTIS-GIT/cyclo_firmware":
-            comparison["sourceContext"] = firmware_context(row)
-        size += len(json.dumps(comparison).encode())
-        if size > MAX_EVIDENCE_BYTES:
-            raise ValueError("Upstream changes exceed the automated review limit")
-        evidence.append(comparison)
+        if not any("assetKind" not in entry for entry in files):
+            raise ValueError("Asset-only changes need manual review")
+        evidence.append(record)
     return evidence
 
 

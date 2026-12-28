@@ -258,6 +258,9 @@ def test_workflow_isolates_review_and_publication():
         assert action["with"]["model"] == "gpt-6.2-sol"
         assert action["with"]["effort"] == "medium"
         assert action["with"]["permission-profile"] == ":read-only"
+        prompt = action["with"]["prompt"]
+        assert "assetKind" in prompt and "Git LFS" in prompt
+        assert "unverified asset" in prompt and "safety" in prompt
         json.loads(action["with"]["output-schema"])
     assert ".approved == true" in jobs["review"]["steps"][-1]["run"]
     assert "OPENAI_API_KEY" not in str(jobs["publish"])
@@ -338,12 +341,89 @@ def test_only_selected_repository_can_change(scenario):
             assert pin == original
 
 
-def test_binary_file_without_patch_blocks_review_even_with_zero_lines(scenario, monkeypatch):
-    report, manifest, _ = scenario
-    fetch = Mock(return_value={"status": "ahead", "files": [{"filename": FILE, "changes": 0}]})
+def asset_evidence(monkeypatch, *, with_text=True, **fields):
+    asset = {
+        "filename": "robot.usd",
+        "status": "modified",
+        "sha": TREE,
+        "changes": 0,
+        "additions": 0,
+        "deletions": 0,
+        **fields,
+    }
+    files = [asset]
+    if with_text:
+        files.append({"filename": FILE, "patch": "@@ -1 +1 @@\n-old\n+new"})
+    row = {
+        "repository": SOURCE,
+        "baselineCommit": BASE,
+        "headCommit": HEAD,
+        "watchPaths": ["/"],
+        "files": update.checker.matched_files({"files": files}, ["/"]),
+        "affectedSkills": ["omx"],
+    }
+    fetch = Mock(return_value={"status": "ahead", "files": files})
     monkeypatch.setattr(update.checker, "fetch_github", fetch)
-    with pytest.raises(ValueError, match="Missing patch"):
-        update.collect_evidence(update.changes(report, manifest, SOURCE))
+    (evidence,) = update.collect_evidence([row])
+    fetch.assert_called_once_with(f"/repos/{SOURCE}/compare/{BASE}...{HEAD}")
+    assert evidence["files"][1:] == files[1:]
+    return evidence["files"][0]
+
+
+@pytest.mark.parametrize(
+    "kind,extensions",
+    [
+        ("image", "png jpg jpeg WebP"),
+        ("model", "ONNX pt pth"),
+        ("geometry", "usd usdc usdz STL mesh glb"),
+    ],
+)
+def test_assets_preserve_metadata_without_downloading_payloads(monkeypatch, kind, extensions):
+    for suffix in extensions.split():
+        name = f"assets/robot.{suffix}"
+        asset = asset_evidence(monkeypatch, filename=name)
+        assert asset["filename"] == name and asset["assetKind"] == kind
+        assert asset["sha"] == TREE and asset["status"] == "modified"
+        assert "patch" not in asset
+
+
+LFS_PATCH = (
+    "@@ -0,0 +1,3 @@\n+version https://git-lfs.github.com/spec/v1\n"
+    f"+oid sha256:{'a' * 64}\n+size 12345"
+)
+
+
+def test_renamed_asset_keeps_both_paths_and_pointer_patch(monkeypatch):
+    asset = asset_evidence(
+        monkeypatch,
+        status="renamed",
+        previous_filename="old.usd",
+        changes=3,
+        additions=3,
+        patch=LFS_PATCH,
+    )
+    assert asset["filename"] == "robot.usd" and asset["previous_filename"] == "old.usd"
+    assert asset["assetKind"] == "geometry" and asset["patch"] == LFS_PATCH
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"filename": "unknown.bin"},
+        {"filename": "unknown.bin", "changes": 3, "additions": 3, "patch": LFS_PATCH},
+        {"filename": "settings.json"},
+        {"changes": 1, "additions": 1},
+        {"status": "unknown"},
+        {"status": "renamed", "previous_filename": "guide.md"},
+        {"status": "renamed", "previous_filename": "policy.pt"},
+        {"sha": "invalid"},
+        {"with_text": False},
+        {"with_text": False, "changes": 3, "additions": 3, "patch": LFS_PATCH},
+    ],
+)
+def test_incomplete_or_asset_only_comparisons_require_manual_review(monkeypatch, fields):
+    with pytest.raises(ValueError):
+        asset_evidence(monkeypatch, **fields)
 
 
 @pytest.mark.parametrize("issue", [None, "blob", "size", "path", "budget"])
@@ -385,3 +465,102 @@ def test_firmware_snapshots_cover_both_commits(monkeypatch, issue):
         for commit in (BASE, HEAD)
         for path in ("docs/radio-sources.md", EEPROM)
     ]
+
+
+def test_draft_flags_asset_types_without_interpolating_upstream_paths(scenario):
+    report, manifest, _ = scenario
+    rows = update.changes(report, manifest, SOURCE)
+    assert "binary contents" not in publish.body(rows, REPO, "1")
+    rows[0]["files"] += ["@user.webp", "policy.onnx", "object.usd", "robot.png"]
+    text = publish.body(rows, REPO, "1")
+    assert "geometry, image, model" in text and "did not verify their binary contents" in text
+    assert "@user" not in text and "evidence.json" in text
+
+
+def test_csv_recovery_uses_pinned_paths_and_shares_only_identical_diffs(monkeypatch):
+    item = {
+        "filename": "motion/face up.csv",
+        "previous_filename": "motion/supine.csv",
+        "status": "renamed",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "sha": TREE,
+    }
+    row = {
+        "repository": "ROBOTIS-GIT/ai_sapiens",
+        "baselineCommit": BASE,
+        "headCommit": HEAD,
+        "watchPaths": ["/"],
+        "files": [item["filename"], item["previous_filename"]],
+        "affectedSkills": ["ai-sapiens-control"],
+    }
+    fetch = Mock(return_value={"status": "ahead", "files": [item]})
+    monkeypatch.setattr(update.checker, "fetch_github", fetch)
+    old = {"text": "1,2\n", "blob": BASE}
+    new = {"text": "1,3\n", "blob": TREE}
+    read = Mock(side_effect=[old, new, old, new, {**old, "text": "0,2\n"}, new])
+    monkeypatch.setattr(update, "pinned_text", read)
+    results = update.collect_evidence(
+        [row, {**row, "baselineCommit": "d" * 40}, {**row, "baselineCommit": "e" * 40}]
+    )
+    assert read.call_args_list[0].args[:3] == (row["repository"], BASE, item["previous_filename"])
+    assert read.call_args_list[1].args[:3] == (row["repository"], HEAD, item["filename"])
+    first, second, third = [result["files"][0] for result in results]
+    assert "-1,2\n+1,3" in first["patch"]
+    assert second["patchRef"] == "#/0/files/0/patch" and "patch" not in second
+    assert "-0,2\n+1,3" in third["patch"]
+
+
+@pytest.mark.parametrize("status", ["added", "removed"])
+def test_suppressed_csv_checks_the_available_revision_and_counts(status, monkeypatch):
+    added = status == "added"
+    item = {
+        "filename": "move #1.csv",
+        "status": status,
+        "sha": TREE,
+        "changes": 1,
+        "additions": int(added),
+        "deletions": int(not added),
+    }
+    row = {"repository": SOURCE, "baselineCommit": BASE, "headCommit": HEAD}
+    read = Mock(return_value={"text": "1,2\n", "blob": TREE})
+    monkeypatch.setattr(update, "pinned_text", read)
+    patch = update.file_evidence(row, item)["patch"]
+    assert patch.endswith("+1,2\n" if added else "-1,2\n")
+    read.assert_called_once_with(SOURCE, HEAD if added else BASE, item["filename"], 512_000)
+    for invalid in ({"sha": BASE}, {"changes": 0}, {"additions": 2, "changes": 2 + int(not added)}):
+        with pytest.raises(ValueError):
+            update.file_evidence(row, {**item, **invalid})
+
+
+def test_csv_source_url_encodes_the_path_and_rejects_binary_data(monkeypatch):
+    name = "move #1?.csv"
+    data = {"path": name, "type": "file", "encoding": "base64", "size": 1, "content": "AA=="}
+    fetch = Mock(return_value=data)
+    monkeypatch.setattr(update.checker, "fetch_github", fetch)
+    with pytest.raises(ValueError, match="binary"):
+        update.pinned_text(SOURCE, HEAD, name, 512_000)
+    fetch.assert_called_once_with(f"/repos/{SOURCE}/contents/move%20%231%3F.csv?ref={HEAD}")
+
+
+def test_partial_text_patch_cannot_justify_an_asset_update():
+    item = {
+        "filename": "policy.csv",
+        "additions": 3,
+        "deletions": 1,
+        "changes": 4,
+        "patch": "@@ -1 +1 @@\n-a\n+b",
+    }
+    with pytest.raises(ValueError, match="Incomplete text patch"):
+        update.file_evidence({}, item)
+
+
+def test_lfs_pointer_detection_checks_whole_lines():
+    item = {
+        "filename": "notes.md",
+        "patch": "+See version https://git-lfs.github.com/spec/v1 for details.",
+    }
+    assert update.file_evidence({}, item) == item
+    with pytest.raises(ValueError, match="Git LFS"):
+        update.file_evidence({}, {"filename": "unknown.bin", "patch": "+oid sha256:" + "1" * 64})
