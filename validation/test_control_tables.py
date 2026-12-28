@@ -58,11 +58,11 @@ class ControlTables(unittest.TestCase):
                 )
             for c in m["capabilities"].values():
                 self.assertIn(c["status"], ["resolved", "unresolved", "unsupported"])
-        upstream = json.loads((ROOT / "modules/dynamixel/SDK-UPSTREAM.json").read_text())
+        upstream = json.loads((ROOT / "src/cyclo_ai/dynamixel/SDK-UPSTREAM.json").read_text())
         for p, digest in upstream["files_sha256"].items():
             self.assertEqual(
                 hashlib.sha256(
-                    (ROOT / "modules/dynamixel/sdk-upstream" / p).read_bytes()
+                    (ROOT / "src/cyclo_ai/dynamixel/upstream" / p).read_bytes()
                 ).hexdigest(),
                 digest,
             )

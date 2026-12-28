@@ -3,7 +3,7 @@
 Does not install dependencies, register a host plugin or access hardware.
 """
 
-import argparse, hashlib, json, os, subprocess, tempfile, zipfile
+import sys, argparse, hashlib, json, os, subprocess, tempfile, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,28 +21,29 @@ def verify(archive):
                     raise ValueError("Archive path escapes extraction root")
             z.extractall(temp)
         source = Path(temp) / "cyclo-ai"
-        # This test-only link is outside the ZIP. Lockfile/dependencies were
-        # separately installed locally; no lifecycle/install script is run here.
-        (source / "node_modules").symlink_to(ROOT / "node_modules", target_is_directory=True)
-        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+        env = {
+            **os.environ,
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONPATH": str(source / "src"),
+            "UV_OFFLINE": "1",
+        }
         result = subprocess.run(
-            ["node", "tests/run.mjs"],
+            [sys.executable, "-m", "pytest", "-q"],
             cwd=source,
             env=env,
             text=True,
             capture_output=True,
-            timeout=120,
+            timeout=240,
         )
+        if result.returncode:
+            print(result.stdout, result.stderr)
         evidence = {
             "archive": archive.name,
             "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
             "version": json.loads((source / "plugin.json").read_text(encoding="utf-8"))["version"],
             "exitCode": result.returncode,
             "log": result.stdout + result.stderr,
-            "scope": "full offline suite from extracted bytes; reused local lockfile-installed Node dependencies; Xacro import path/environment supplied by caller; no installed-host or hardware claim",
-            "suites": json.loads(
-                (source / "validation/current/test-results.json").read_text(encoding="utf-8")
-            ),
+            "scope": "Offline tests from extracted source with locked development dependencies",
         }
     out = ROOT / "artifacts/extracted-test-results.json"
     out.parent.mkdir(exist_ok=True)

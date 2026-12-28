@@ -23,8 +23,10 @@ Shape example; uppercase tokens below must be replaced from actual evidence befo
 }
 ```
 
+Resolve `<absolute-skill-dir>` from the [installed skill](deployment.md#check-the-export-locally). Supply the absolute paths of the selected run and its original export record.
+
 ```bash
-python3 skills/ai-sapiens-sim2real/scripts/asset_audit.py --run /absolute/run --kind velocity --provenance /absolute/export-record.json
+python3 -I -B "<absolute-skill-dir>/scripts/asset_audit.py" --run "<absolute-run-dir>" --kind velocity --provenance "<absolute-export-record>"
 ```
 
 A hash/run/kind mismatch blocks with exit 2. Matching records yield hashes_match_supplied_manifest and authenticity_verified: false. That confirms byte/metadata consistency with the supplied record only. An editable or falsely created manifest can describe a mixed asset; the helper cannot establish original authorship, training provenance, task truth, joint/FPS semantics, ONNX validity or hardware safety. Independently verify the original executor/run record and review compatibility before staging. Without --provenance, only the previous layout/hash inventory runs. Never report either mode as “safe to deploy”.

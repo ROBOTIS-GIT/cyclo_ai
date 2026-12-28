@@ -1,10 +1,10 @@
-import copy, importlib.util, json, os, socket, tempfile, threading, types, unittest
+import copy, importlib.util, json, os, socket, tempfile, threading, unittest
 from pathlib import Path
 from unittest.mock import patch
 from custom_fixture import profile
-from test_sdk_packets import bridge, api, FakePort, SDKPortHandler
-from custom_tables import load_custom
-from transports import port_class
+from test_sdk_packets import bridge, PacketFixture, api, FakePort, SDKPortHandler
+from cyclo_ai.dynamixel.custom_tables import load_custom
+from cyclo_ai.dynamixel.transports import port_class
 
 
 class Custom(unittest.TestCase):
@@ -75,7 +75,7 @@ class Custom(unittest.TestCase):
 
     def motor(self):
         with patch.dict(os.environ, {"CYCLO_PRODUCTS_CUSTOM_TABLES": str(self.path)}):
-            b = bridge.Bridge(api)
+            b = PacketFixture(api)
         p = FakePort()
         p.model = 65000
         p.firmware = 6
@@ -205,7 +205,7 @@ class Transport(unittest.TestCase):
                     self.buffer.extend(response)
                 return len(packet)
 
-        b = bridge.Bridge(api)
+        b = PacketFixture(api)
         p = BatchPort()
         b.port = p
         b.handler = api.PacketHandler(2)
@@ -277,7 +277,7 @@ class Transport(unittest.TestCase):
                 thread.start()
                 scheme = "tcp" if kind == socket.SOCK_STREAM else "udp"
                 endpoint = f"{scheme}://127.0.0.1:{server.getsockname()[1]}"
-                b = bridge.Bridge(api)
+                b = PacketFixture(api)
                 try:
                     b.command(
                         dict(op="open", port=endpoint, baud=6000000, timeoutMs=100, protocol=2)

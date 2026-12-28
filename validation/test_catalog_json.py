@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel"))
-from catalog_json import load_json, write_catalog
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from cyclo_ai.dynamixel.catalog_json import load_json, write_catalog
 
 
 class CatalogJson(unittest.TestCase):

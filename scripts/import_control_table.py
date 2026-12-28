@@ -7,8 +7,8 @@ import argparse, hashlib, json, re, sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel"))
-from custom_tables import load_custom
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from cyclo_ai.dynamixel.custom_tables import load_custom
 
 
 def convert(xml, *, catalog_id, name, model, firmwares, protocol, bauds, review, kind="actuator"):

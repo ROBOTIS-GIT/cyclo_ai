@@ -1,7 +1,7 @@
 """Canonical Control Table writes through the actual SDK over a fake byte port."""
 
 import unittest
-from test_sdk_packets import bridge, api
+from test_sdk_packets import bridge, PacketFixture, api
 from table_packet_fixture import fixture
 
 
@@ -11,7 +11,7 @@ class GenericPackets(unittest.TestCase):
         old = api.PortHandler
         api.PortHandler = f["Port"]
         self.addCleanup(setattr, api, "PortHandler", old)
-        b = bridge.Bridge(api)
+        b = PacketFixture(api)
         b.command(
             {
                 "op": "open",

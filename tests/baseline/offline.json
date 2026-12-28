@@ -1,0 +1,391 @@
+{
+  "policy": {
+    "targets": {
+      "m1": {
+        "port": "/MOCK-ONLY",
+        "id": 1,
+        "model": 1200,
+        "firmware": 52,
+        "baud": 57600,
+        "protocol": 2,
+        "addressingVerified": true
+      },
+      "m2": {
+        "port": "/MOCK-ONLY",
+        "id": 2,
+        "model": 1200,
+        "firmware": 52,
+        "baud": 57600,
+        "protocol": 2,
+        "addressingVerified": true
+      }
+    }
+  },
+  "cases": [
+    [
+      "dynamixel_device",
+      {
+        "action": "targets"
+      },
+      false,
+      "17053a0c2ad3495965d1f35bdc1f67284f412dee6e1d201f3211723ec2642566"
+    ],
+    [
+      "dynamixel_device",
+      {
+        "action": "scan",
+        "mode": "full"
+      },
+      false,
+      "aae17e96844f9550f13ccd40f1e9c2053139eecb91fbd37e59b0f1e58a8295ec"
+    ],
+    [
+      "dynamixel_device",
+      {
+        "action": "scan",
+        "target": "m1",
+        "ids": [
+          1
+        ],
+        "bauds": [
+          57600
+        ],
+        "protocols": [
+          2
+        ]
+      },
+      false,
+      "48ec774e0eb92b9e994d3936e7636e6a2246b9421c2ecfe44241a33b3b4f3b9e"
+    ],
+    [
+      "dynamixel_device",
+      {
+        "action": "scan",
+        "port": "MOCK",
+        "ids": [
+          1
+        ],
+        "bauds": [
+          57600
+        ]
+      },
+      true,
+      "17c3b99dbd7f3510c69c46b621123b99cc9fbfa157b17449ea4ffc826eeb67a4"
+    ],
+    [
+      "dynamixel_device",
+      {
+        "action": "scan",
+        "isolatedBus": true
+      },
+      true,
+      "45fc327b4416ec8c29e4003d786b859a5263cf1fa992b128bdaa81a398a4a465"
+    ],
+    [
+      "dynamixel_read",
+      {
+        "targets": [
+          "m1",
+          "m2"
+        ],
+        "items": [
+          "LED"
+        ]
+      },
+      false,
+      "485bb714dea379cd3ea78c73e0826982bd49f21001aead61598efceb7a623884"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "targets": [
+          "m1",
+          "m2"
+        ],
+        "items": {
+          "LED": [
+            1,
+            0
+          ]
+        }
+      },
+      false,
+      "9b9da8bf16a8db7ae6110241f9fda47c1b0cf1a44347d1c4f36cb9e0f654308c"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "swapIds": {
+          "targets": [
+            "m1",
+            "m2"
+          ],
+          "temporaryId": 3
+        }
+      },
+      false,
+      "c03abe17422b839da7341d51c2ace175f43bbdc3c36f5647b4b0d4a3eb9edebe"
+    ],
+    [
+      "dynamixel_device",
+      {
+        "action": "ping",
+        "target": "m1"
+      },
+      false,
+      "fef399f8758f6fa26cff8c15a0e3d9d83bf369329bcbfe0d7c0bd6cceb8815d0"
+    ],
+    [
+      "dynamixel_read",
+      {
+        "targets": [
+          "m1"
+        ],
+        "length": 4,
+        "address": 0
+      },
+      false,
+      "405c9a1009a81f00e8baf1e7698d75487ad92ea1475d51efcb22f4d986024111"
+    ],
+    [
+      "dynamixel_read",
+      {
+        "targets": [
+          "m1"
+        ],
+        "items": [
+          "LED"
+        ],
+        "dryRun": false
+      },
+      true,
+      "32deb965da366c725675e96409a81cb62fb86a218c06333a4096b5259e8ac07c"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "Model Number": 0
+        }
+      },
+      true,
+      "fb1a9eafa698f67dbef6be783cd7dc93c6adb69356efc573d38309408b58c4d3"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "ID": 2
+        }
+      },
+      false,
+      "d23410b3e06ef7f3a6c70f0a57629989a141d65e0ecbc69bb2242f5616e79a83"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "Baud Rate": 3
+        }
+      },
+      false,
+      "e730a8000584996ce12db3cee84e86e9dce545c75c6d7edb842c39c871ffc8c4"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "Operating Mode": 3
+        }
+      },
+      false,
+      "75fd90daf495ce8430225173dbc7037448365dad4a2060d37d9d6a394dec666b"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "dryRun": false,
+        "confirmed": true,
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "LED": 1
+        }
+      },
+      true,
+      "59ef409d763a1f185b5e4c8b097856b3c68fe94d9b00000c66c4119539dc9c5e"
+    ],
+    [
+      "dynamixel_read",
+      {
+        "targets": [
+          "m1"
+        ],
+        "items": [
+          "foo"
+        ]
+      },
+      true,
+      "59a350a1497ee6c1773e1dd377b05391ab7dbb3168ac3ef658c1384f93bc7738"
+    ],
+    [
+      "dynamixel_read",
+      {
+        "targets": [
+          "m1"
+        ],
+        "items": [
+          "LED"
+        ],
+        "bad": 1
+      },
+      true,
+      "d1f4f18b69e0225b151bc41fa9e44d0c381d074915f791c8adec22ff1fdecf70"
+    ],
+    [
+      "dynamixel_device",
+      {
+        "action": "scan",
+        "target": "m1",
+        "ids": [
+          1
+        ],
+        "bauds": [
+          57600
+        ],
+        "protocols": [
+          3
+        ]
+      },
+      true,
+      "abce8d868fc82c92360134749e6583119268f575c8d121e5e0adfef1de19ded1"
+    ],
+    [
+      "dynamixel_read",
+      {
+        "targets": [
+          "m1"
+        ],
+        "length": -1,
+        "address": 0
+      },
+      true,
+      "6dc2c8bc641cdba7f352ccd3bba072d7408ddde830211122a4f28fec8feb0114"
+    ],
+    [
+      "dynamixel_device",
+      {
+        "action": "scan",
+        "ids": []
+      },
+      true,
+      "e6083a36ecc844bd0dd6adb9cd2e646e66e388fa527e187b780aea015c9acc83"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "targets": [],
+        "items": {
+          "LED": [
+            1
+          ]
+        }
+      },
+      true,
+      "5132be4a9ea150be059cd5fb8d41b28e05862aa1fd86e17765f4346a67379f42"
+    ],
+    [
+      "dynamixel_device",
+      {
+        "action": "targets",
+        "bad": 1,
+        "other": 2
+      },
+      true,
+      "61f459bab908b87a1bd0b5ae0eec245bd923d183d9749436b214f994d777d9cf"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "targets": [
+          "m1"
+        ],
+        "items": {}
+      },
+      true,
+      "f138b518d95dadef9a9bcca2a6f285b982e74c8bf4cf85504b75a8d3744a1c95"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "LED": "1"
+        }
+      },
+      true,
+      "b2cd3c86f12dcf9816667932708604ba070822e3f954cb1e3085f33079c57698"
+    ],
+    [
+      "dynamixel_device",
+      {
+        "action": "scan",
+        "ids": [
+          1
+        ],
+        "bauds": [
+          57600
+        ],
+        "port": ""
+      },
+      true,
+      "843302fad91c3dc0e1db83d2565adb776788740a9f31d3bfb3c90c9bf9d9ebd0"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "targets": [
+          "m1"
+        ],
+        "items": {
+          "LED": 9007199254741000
+        }
+      },
+      true,
+      "b2cd3c86f12dcf9816667932708604ba070822e3f954cb1e3085f33079c57698"
+    ],
+    [
+      "dynamixel_write",
+      {
+        "targets": [
+          "m1",
+          "m2"
+        ],
+        "items": {
+          "LED": [
+            0,
+            1
+          ]
+        },
+        "x": 0
+      },
+      true,
+      "52548b711558e8ac2bcf84fc72b6975e79307fa77c93285c3af423ded4a0ca44"
+    ]
+  ]
+}

@@ -31,7 +31,7 @@ jobs:
           [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo 'Expected version X.Y.Z'; exit 1; }
           gh release view "$VERSION" --json tagName,isDraft,isPrerelease | jq -e --arg version "$VERSION" '.tagName == $version and (.isDraft | not) and (.isPrerelease | not)'
           gh release download "$VERSION" --repo "$GITHUB_REPOSITORY" --dir artifacts \
-            --pattern "cyclo-ai-$VERSION.zip" --pattern "cyclo-ai-$VERSION-install.zip" \
+            --pattern "cyclo-ai-$VERSION.zip" --pattern "cyclo-ai-$VERSION-install*.zip" \
             --pattern SHA256SUMS --pattern SOURCE_COMMIT
           (cd artifacts && sha256sum --check --strict SHA256SUMS)
           gh auth setup-git
@@ -40,26 +40,22 @@ jobs:
           recorded_commit=$(tr -d '\r\n' < artifacts/SOURCE_COMMIT)
           test "$source_commit" = "$recorded_commit" || { echo 'Package source does not match the published release tag'; exit 1; }
           echo "source_commit=$source_commit" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
+      - uses: astral-sh/setup-uv@v7
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run setup -- --dev
+      - run: uv sync --locked
       - name: Verify the downloaded install package
         env:
           VERSION: ${{ inputs.version }}
-        run: npm run verify:runtime -- "artifacts/cyclo-ai-$VERSION-install.zip"
+        run: uv run --locked python validation/verify_runtime.py "artifacts/cyclo-ai-$VERSION-install.zip"
       - name: Prepare the repository installation tree
         env:
           VERSION: ${{ inputs.version }}
           SOURCE_COMMIT: ${{ steps.package.outputs.source_commit }}
         run: |
-          node scripts/python.mjs validation/prepare_distribution.py "artifacts/cyclo-ai-$VERSION-install.zip" "$RUNNER_TEMP/claude-package" --source-commit "$SOURCE_COMMIT"
-          npm run verify:runtime -- "$RUNNER_TEMP/claude-package/cyclo-ai"
+          uv run --locked python validation/prepare_distribution.py "artifacts/cyclo-ai-$VERSION-install.zip" "$RUNNER_TEMP/claude-package" --source-commit "$SOURCE_COMMIT"
+          uv run --locked python validation/verify_runtime.py "$RUNNER_TEMP/claude-package/cyclo-ai"
       - name: Sign and publish the distribution branch
         env:
           GNUPGHOME: ${{ runner.temp }}/cyclo-release-gpg

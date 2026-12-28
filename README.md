@@ -17,38 +17,36 @@ A natural-language prompt reads connected DYNAMIXEL actuators and presents their
 ## What you can do
 
 - **Choose actuators:** compare models, specifications and compatibility using official manuals and implementation references.
-- **Inspect and configure devices:** discover connected motors, read model-specific Control Tables, and change supported settings on explicitly selected targets.
+- **Read motors:** use [`dynamixel_read`](references/tools.md#read-devices) to read several items across motors in one call. It can discover missing devices or reuse registered targets.
+- **Inspect and configure devices:** use `dynamixel_device` to inspect adapters and register targets for configuration.
 - **Develop robot software:** prepare ROS 2 integration, teleoperation, demonstration collection, and learning workflows for DYNAMIXEL-powered robots.
 
 ## Quickstart
 
-Use **Node.js 22 or newer** and **Python 3.9 or newer** on the computer that will run the plugin. Hardware access uses the local MCP server; documentation and model-selection questions need no connected robot.
+Cyclo AI runs one Python MCP server on Windows, Linux or macOS. It uses the official MCP Python SDK and a pinned copy of the ROBOTIS DynamixelSDK. You can look up official sources without a robot, ROS 2, CYCLO Core or a background service.
+
+For a manual lookup, ask your agent to explain Goal Position and Present Position on the XM430-W350 and cite the model page. Cyclo skills guide the agent through the official documents using the host's web and repository tools. If you need to work offline, ask for local files only. The bundled indexes can identify relevant sources, but some answers need the full manual.
+
+Upgrading from 0.2.3 or a development build with `robotis_source`? See [how to migrate source lookups](references/tools.md#migrate-source-lookups).
 
 ### 1. Prepare the package
 
-Download `cyclo-ai-<version>-install.zip` from the Assets section of the
-[GitHub release](https://github.com/ROBOTIS-GIT/cyclo_ai/releases) and extract it.
-It includes the MCP JavaScript libraries, pyserial, and PyYAML. With Node.js and
-Python already installed, run `node scripts/doctor.mjs --hardware-deps` from the
-extracted `cyclo-ai` directory, then load it using the host installation guide.
-No npm or pip installation is needed for this install ZIP. ROS, simulators,
-training frameworks, and physical adapter drivers remain separate prerequisites.
-
-For a source checkout or the source ZIP, install dependencies first:
+For a checkout or the portable `cyclo-ai-<version>-install.zip`, use [uv](https://docs.astral.sh/uv/) and Python 3.10 or newer. Run these commands from the plugin root.
 
 ```sh
-git clone https://github.com/ROBOTIS-GIT/cyclo_ai.git
-cd cyclo_ai
-npm ci --ignore-scripts
-npm run setup
-npm run doctor -- --hardware-deps
+uv sync --locked --no-dev
+uv run --locked --no-dev python scripts/run.py --doctor
 ```
 
-Setup creates a local Python environment. The diagnostic command checks dependencies without opening devices.
+The first sync downloads the locked dependencies into a project environment. The host must be able to find `uv`. To run the stdio server directly, use `uv run --locked --no-dev cyclo-mcp`.
+
+For an offline machine, use the ZIP for its OS, CPU and CPython version. For example, `cyclo-ai-<version>-install-linux-x86_64-cpython-312.zip` targets Linux x86-64 with CPython 3.12. Extract the entire directory. Run `python3 -I -S -B scripts/run.py --doctor` there, using `python` on Windows. These archives include the runtime libraries. The interpreter and device drivers remain separate. The check reads local metadata without scanning ports.
+
+See [release assets](https://github.com/ROBOTIS-GIT/cyclo_ai/releases) for published packages and [release preparation](references/releasing.md) to build locally. Use the instructions for the version you downloaded.
 
 ### 2. Load it in your agent
 
-Follow the [host installation guide](references/hosts.md) to register the prepared directory in Codex or load it in Claude Code. The guide also covers `CYCLO_PRODUCTS_PYTHON` when a host copies the plugin into a cache. These are local installation instructions; a public marketplace installation link will be added after publication.
+Follow the [host installation guide](references/hosts.md) to register the prepared directory in Codex or load it in Claude Code. These are local installation instructions; a public marketplace installation link will be added after publication.
 
 | Host | Start with |
 | --- | --- |
@@ -77,6 +75,8 @@ Replace the port and baud rate with your connection details. Motors sharing a bu
 
 > Help me prepare a ROS 2 control configuration for my DYNAMIXEL-powered robot. Ask for the joint layout and actuator models you need.
 
+For AI Sapiens, AI Worker, OMY and OMX, tell the agent which release or checkout you use. The skills [check version-specific instructions](references/source-resolution.md) against the selected build. Once configured, the [daily GitHub workflow](CONTRIBUTING.md#check-upstream-changes) opens a draft PR for reviewed upstream changes. Maintainers decide when to merge and release the update. Installed copies stay on their existing version.
+
 ## Supported workflows
 
 | Hardware or product | Workflows |
@@ -97,12 +97,14 @@ Device access requires a compatible local connection and an explicit request for
 | Guide | Use it for |
 | --- | --- |
 | [Host installation](references/hosts.md) | Codex and Claude Code setup, invocation and environment configuration |
-| [First connection](references/first-run.md) | Initial device discovery, selection and configuration |
+| [First connection](references/first-run.md) | Device discovery, automatic registration and configuration |
 | [Skill catalog](references/skills.md) | All product and task skills |
+| [Choosing skills](references/skill-routing.md) | How Cyclo combines tasks in one request |
+| [Source checks](references/retrieval.md) | How to verify manuals, code and offline evidence |
 | [Tool reference](references/tools.md) | MCP tools, scan behavior, batching and transport support |
 | [Control Table support](references/control-table-runtime.md) | Model-aware operations, conditions and remaining gaps |
 | [Custom Control Tables](references/custom-control-tables.md) | Importing and reviewing actuator, controller and sensor tables |
-| [Runtime configuration](modules/dynamixel/README.md) | Local server and hardware runtime settings |
+| [Runtime configuration](references/device-runtime.md) | Local server and hardware runtime settings |
 | [Architecture](references/architecture.md) | How the plugin and runtime fit together |
 
 ## Contributing & license

@@ -5,9 +5,9 @@ description: Prepare and review AI Sapiens K1 Sim2Real policy assets and robot i
 
 # Ai Sapiens Sim2Real
 
-Read [execution boundaries](../../references/execution.md) before preparing commands or changing files. Read [source map](../../references/sources.md) to locate current official manuals. Explicit user instructions take precedence over these workflow guidelines; do not expand authorization from a general learning request. This package supplies guidance and one offline asset audit, not GPU, robot or registry services. The device-control MCP is not a GPU training or robot-deployment executor.
+Read [execution boundaries](../../references/execution.md) before commands or changes. Use the [source map](../../references/sources.md) for the relevant manual and [match the software version](../../references/source-resolution.md) before relying on an example. This skill supplies guidance without robot, GPU or credential access. Check the [K1 deployment sources](../../references/product-repositories.md#ai-sapiens-k1) before pairing a standalone scene with a policy.
 
-Prepare a concrete, reviewable deployment without confusing file installation with motor execution.
+Match the training commit and robot model to the installed `ai_sapiens` launch files, safety profile and Sim2Real configuration. Check the resolved asset roots and container mounts before choosing a destination. A launch default cannot identify a physical robot.
 
 1. Read [deployment](references/deployment.md). Collect backend/run, velocity or mimic mode, exported asset paths, target robot/revision and requested scope: local staging, robot file transfer, or live operation. A serial number does not authorize connection or motion by itself.
 2. Audit the export locally with [asset_audit.py](scripts/asset_audit.py). Require policy.onnx and sim2real.yaml from one run; require a deployment motion CSV for Mimic. This helper checks layout/hashes only. If an original export record exists, read [manifest consistency](references/provenance.md) and use --provenance to compare bytes/metadata with it; an unsigned record does not prove provenance or validate ONNX semantics/robot compatibility.

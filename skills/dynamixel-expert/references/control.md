@@ -1,6 +1,6 @@
 # DYNAMIXEL feature questions
 
-Use the same [exact-model evidence workflow](../../../references/dynamixel-evidence.md) for every model. This reference is a topic map, not a universal feature table or a privileged summary for selected motors. Resolve the model/firmware/protocol first, retrieve its source and relevant shared components with their caller props, and cite the actual source. Do not infer support merely because a topic appears below.
+Use the same [exact-model evidence workflow](../../../references/dynamixel-evidence.md) for every model. Resolve the model, firmware and protocol when relevant. Read the source and shared components with their caller properties. Offline, use the [bundled Control Table](../../../references/dynamixel-evidence.md#offline-control-tables) for documented row values. Cite the evidence you checked. A topic below does not imply model support.
 
 | User topic | Evidence to inspect | Common accuracy traps |
 | --- | --- | --- |

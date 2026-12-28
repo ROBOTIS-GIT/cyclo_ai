@@ -4,7 +4,7 @@ Inventory date: 2026-10-24. This is a staged expert architecture, not a claim to
 
 | Domain | Knowledge/procedure coverage | Executable module and evidence |
 | --- | --- | --- |
-| AI Sapiens K1 manual | Existing 34-page matrix and nine focused task Skills retained, including RC, operation, networking, cycloctl, ROS/SDK, learning, motion and deployment preparation | Offline asset helper only; no robotics runtime |
+| AI Sapiens K1 manual | [Manual coverage](coverage.md) and nine focused skills, including RC, operation, networking, cycloctl, ROS/SDK, learning, motion and deployment preparation | Offline asset helper only; no robotics runtime |
 | DYNAMIXEL XL330-M288 and XM430-W350 | Reviewed control-table constants, mode distinctions, ID/baud/LED/profile preparation, firmware footnotes and failure handling | New exact firmware profiles 52/42 respectively, mock-tested; real SDK provider unverified |
 | DYNAMIXEL Y | Reviewed named YM070 position/velocity/current cascade explanation with official diagram and table distinctions | No Y configuration writes |
 | Other X, Y variants, P/PRO, MX/AX/EX/DX/RX, DYD | Official family/model navigation routes, exact-model retrieval required | Unsupported by new configuration engine |

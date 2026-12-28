@@ -7,8 +7,6 @@ TEXT_EXT = {
     ".json",
     ".yaml",
     ".yml",
-    ".mjs",
-    ".js",
     ".ts",
     ".tsx",
     ".py",

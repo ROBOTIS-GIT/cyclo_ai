@@ -8,11 +8,11 @@ import argparse, hashlib, json, math, re
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel"))
-from catalog_json import load_json
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from cyclo_ai.dynamixel.catalog_json import load_json
 from xml.etree import ElementTree as ET
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel/python-vendor"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vendor"))
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -8,11 +8,11 @@ import argparse, ast, json, re
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel"))
-from catalog_json import load_json, write_catalog
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from cyclo_ai.dynamixel.catalog_json import load_json, write_catalog
 from xml.etree import ElementTree as ET
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/dynamixel/python-vendor"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vendor"))
 import yaml
 from index_dhi_sources import git, metadata, ROOT
 from inspect_ros2_control import controller_blocks
@@ -229,12 +229,12 @@ def build(prefix, index):
         "manuals": [
             {
                 "product": "robotis_hand",
-                "url": "https://ai.robotis.com/hands/control_table_hands.html",
+                "url": "https://docs.robotis.com/docs/systems/hx/specifications/control_table/#tablesync-enable-70",
                 "role": "Device/controller TableSync semantics and limitations; compare exact model/firmware and conflicting examples",
             },
             {
                 "product": "open_manipulator",
-                "url": "https://ai.robotis.com/omy/control_table_omy_unit",
+                "url": "https://docs.robotis.com/docs/systems/omy/specifications/control_table/#control-table-structure",
                 "role": "OMY BASE/END distinct layouts and EEPROM power prerequisite",
             },
         ],

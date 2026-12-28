@@ -21,16 +21,14 @@ jobs:
     runs-on: ${{ inputs.os }}
     timeout-minutes: 15
     env:
+      PYTHONUTF8: '1'
       RELEASE_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_commit }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
+      - uses: astral-sh/setup-uv@v7
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -43,23 +41,26 @@ jobs:
           version = json.loads(Path('plugin.json').read_text(encoding='utf-8'))['version']
           if version != os.environ['RELEASE_VERSION']:
               raise SystemExit(f"Package version {version} does not match release {os.environ['RELEASE_VERSION']}")
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run setup -- --dev
-      - run: npm run doctor -- --hardware-deps
-      - name: Run Windows integration and runtime tests
-        if: runner.os == 'Windows'
-        run: node --test tests/integration.test.mjs tests/python-runtime.test.mjs
-      - name: Build source archive with a local virtual environment present
-        run: npm run package
-      - name: Test extracted release bytes
-        if: runner.os != 'Windows'
-        run: node scripts/python.mjs validation/verify_archive.py artifacts/cyclo-ai-${{ inputs.version }}.zip
-        env:
-          CYCLO_PRODUCTS_PYTHON: ${{ github.workspace }}/.venv/bin/python
-      - name: Build install archive with pinned runtime libraries
-        run: npm run package:runtime
-      - name: Verify install archive without dependency installation
-        run: npm run verify:runtime -- artifacts/cyclo-ai-${{ inputs.version }}-install.zip
+      - run: uv sync --locked
+      - run: uv run --locked python validation/package_release.py
+      - run: uv run --locked python validation/verify_archive.py artifacts/cyclo-ai-${{ inputs.version }}.zip
+      - run: uv run --locked python validation/package_runtime.py
+      - run: uv run --locked python validation/verify_runtime.py artifacts/cyclo-ai-${{ inputs.version }}-install.zip
+      - run: uv run --locked python validation/package_runtime.py --offline-bundle
+      - shell: bash
+        run: uv run --offline --locked python validation/verify_runtime.py artifacts/*-install-*.zip
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.publish }}
+        with:
+          name: offline-${{ inputs.os }}
+          path: artifacts/*-install-*.zip
+          if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        if: inputs.publish
+        with:
+          pattern: offline-*
+          merge-multiple: true
+          path: artifacts
       - name: Attach verified packages to the release
         if: inputs.publish
         shell: bash
@@ -68,12 +69,13 @@ jobs:
         working-directory: artifacts
         run: |
           source_zip="cyclo-ai-$RELEASE_VERSION.zip"
-          install_zip="cyclo-ai-$RELEASE_VERSION-install.zip"
+          installs=(cyclo-ai-"$RELEASE_VERSION"-install*.zip)
+          test "${#installs[@]}" = 4
           git rev-parse HEAD > SOURCE_COMMIT
-          sha256sum "$source_zip" "$install_zip" SOURCE_COMMIT > SHA256SUMS
+          sha256sum "$source_zip" "${installs[@]}" SOURCE_COMMIT > SHA256SUMS
           assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_VERSION" --jq '.assets')
 
-          for file in "$source_zip" "$install_zip" SOURCE_COMMIT SHA256SUMS; do
+          for file in "$source_zip" "${installs[@]}" SOURCE_COMMIT SHA256SUMS; do
             digest=$(sha256sum "$file" | cut -d ' ' -f 1)
             existing=$(jq -r --arg name "$file" '.[] | select(.name == $name) | .digest // "unknown"' <<< "$assets")
             if [[ -z "$existing" ]]; then
