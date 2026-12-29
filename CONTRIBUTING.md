@@ -91,9 +91,9 @@ Stage intentional additions and deletions before refreshing the explicit release
 uv run python validation/package_release.py --refresh-manifest
 uv run python validation/validate_package.py
 uv run python validation/package_release.py
-uv run python validation/verify_archive.py artifacts/cyclo-ai-0.3.0.zip
+uv run python validation/verify_archive.py artifacts/cyclo-ai-0.3.1.zip
 uv run python validation/package_runtime.py
-uv run python validation/verify_runtime.py artifacts/cyclo-ai-0.3.0-install.zip
+uv run python validation/verify_runtime.py artifacts/cyclo-ai-0.3.1-install.zip
 uv run python validation/package_runtime.py --offline-bundle
 ```
 

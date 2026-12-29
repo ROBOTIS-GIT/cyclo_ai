@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-24",
+  "checkedOn": "2026-12-28",
   "sources": [
     {
       "repository": "ROBOTIS-GIT/docs",
@@ -153,7 +153,7 @@
     {
       "repository": "ROBOTIS-GIT/cyclo_lab",
       "branch": "main",
-      "baselineCommit": "b625dffa0b1ba7969c1b2f15dabb1541abe9bc03",
+      "baselineCommit": "fa320afe4ff289077d6baaa8ef97024aff0c98d0",
       "watchPaths": [
         "README.md",
         ".gitmodules",
@@ -564,7 +564,7 @@
     {
       "repository": "huggingface/lerobot",
       "branch": "main",
-      "baselineCommit": "e536ac5e4b6f692a05f69b40078ea16ce2faa8fd",
+      "baselineCommit": "d7645932e3f6d4f21787c1a3ae95d8bf98ac362e",
       "watchPaths": [
         "README.md",
         "pyproject.toml",

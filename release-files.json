@@ -4,6 +4,7 @@
   ".gitattributes",
   ".github/workflows/claude-distribution.yml",
   ".github/workflows/offline.yml",
+  ".github/workflows/refresh-skill-source.yml",
   ".github/workflows/release-package.yml",
   ".github/workflows/release.yml",
   ".github/workflows/skill-source-check.yml",

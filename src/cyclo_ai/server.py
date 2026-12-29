@@ -79,7 +79,7 @@ def create_server(dispatch):
     async def call_tool(ctx, params):
         return await invoke(dispatch, params.name, params.arguments or {})
 
-    return Server("cyclo-mcp", version="0.3.0", on_list_tools=list_tools, on_call_tool=call_tool)
+    return Server("cyclo-mcp", version="0.3.1", on_list_tools=list_tools, on_call_tool=call_tool)
 
 
 async def serve(dispatch):
