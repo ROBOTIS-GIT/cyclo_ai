@@ -1,3 +1,14 @@
+0.3.1 (2026-12-29)
+------------------
+* Restored the missing skill refresh workflow in the source ZIP. Pull
+  requests now run the test suite from an extracted copy of the archive.
+* Updated the AI Sapiens walking guide to distinguish Cyclo Lab 3.4.0
+  from earlier versions in the documentation and source code.
+* Added LeRobot troubleshooting guidance for AI Worker, OMY and OMX.
+  The guides cover missing training configurations, joint ordering for
+  relative actions and Hub rate limits when reading Lance datasets.
+* Contributors: Taehun Lim
+
 0.3.0 (2026-12-28)
 ------------------
 * Moved the MCP server to Python and added a locked uv installation and

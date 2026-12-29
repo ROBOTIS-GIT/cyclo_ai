@@ -67,9 +67,9 @@ Run `uv sync --locked` and the [contributor checks](../CONTRIBUTING.md#before-su
 
 ```sh
 uv run --locked python validation/package_runtime.py
-uv run --locked python validation/verify_runtime.py artifacts/cyclo-ai-0.3.0-install.zip
+uv run --locked python validation/verify_runtime.py artifacts/cyclo-ai-0.3.1-install.zip
 uv run --locked python validation/package_runtime.py --offline-bundle
-uv run --offline --locked python validation/verify_runtime.py artifacts/cyclo-ai-0.3.0-install-linux-x86_64-cpython-312.zip
+uv run --offline --locked python validation/verify_runtime.py artifacts/cyclo-ai-0.3.1-install-linux-x86_64-cpython-312.zip
 ```
 
 Replace the example Linux filename with the archive produced on your runner. Build on each target platform with the intended interpreter. The release jobs use CPython 3.12. The builder exports production pins and hashes from `uv.lock` and installs binary wheels into a temporary staging tree. Missing wheels fail the build. The verifier runs each host declaration from a different working directory and checks the three device tools, cached targets, scan, read and write previews, hardware opt-out and file hashes. The offline check limits PATH to the interpreter directory and disables site packages.

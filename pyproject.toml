@@ -1,6 +1,6 @@
 [project]
 name = "cyclo-ai"
-version = "0.3.0"
+version = "0.3.1"
 description = "CYCLO AI MCP tools for DYNAMIXEL and ROBOTIS products"
 requires-python = ">=3.10"
 license = "Apache-2.0"
