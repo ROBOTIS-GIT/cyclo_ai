@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-28",
+  "checkedOn": "2026-12-31",
   "sources": [
     {
       "repository": "ROBOTIS-GIT/docs",
@@ -336,7 +336,7 @@
     {
       "repository": "ROBOTIS-GIT/ai_worker",
       "branch": "main",
-      "baselineCommit": "7225036a2922ed0a919ecf1e2d3c3e2b2fd21ab5",
+      "baselineCommit": "255571ba47e4527906af918660a6d3ab454ea5c6",
       "watchPaths": [
         "/"
       ],
@@ -351,7 +351,7 @@
     {
       "repository": "ROBOTIS-GIT/ai_worker",
       "branch": "jazzy",
-      "baselineCommit": "f284dac5275dc8dc24afa5f3eb25a8cf7e872a90",
+      "baselineCommit": "53d4a1010d570a3a677d7afdd7628289b206c5bb",
       "watchPaths": [
         "/"
       ],
