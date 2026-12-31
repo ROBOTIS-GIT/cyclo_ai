@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-28",
+  "checkedOn": "2026-12-31",
   "sources": [
     {
       "repository": "ROBOTIS-GIT/docs",
@@ -884,7 +884,7 @@
     {
       "repository": "ROBOTIS-GIT/radiomaster_sdcard",
       "branch": "main",
-      "baselineCommit": "af561b966937c69d0fd7f2045748133bdf693eb9",
+      "baselineCommit": "c04030d2563aa43dfd95a1d2150235b7db74fc1d",
       "watchPaths": [
         "/"
       ],
