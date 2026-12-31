@@ -63,7 +63,13 @@ Only `main` can start an update. A failed lookup stops the run. After a complete
 
 Review changes against the [version selection rules](references/source-resolution.md). Check the current manual and the relevant launch files, parsers, task registrations or dependency pins. Run the affected [evaluation cases](validation/skills/README.md). For a manual update, edit the relevant `baselineCommit` values after review and set `checkedOn` to the date of the full check. A branch comparison alone cannot detect a new tag on an existing commit, a changed deployment or a manually updated container.
 
+When RadioMaster mode files change, `sourceContext` includes the K1 configuration from both `ai_sapiens` branches and the motion selection and playback guides from `docs`. The workflow reads these files at the commits in the report and includes their patches if they changed. Only the SD card repository's baseline can advance in that draft.
+
+DevPulse uses `CYCLO_SKILL_REFRESH=proposal_blocked` and `CYCLO_SKILL_REFRESH=review_rejected` to identify decisions that need manual review. Both stop publication. The evidence step reports `CYCLO_SKILL_REFRESH=evidence_error` if collection fails. Malformed decisions fail without a review marker.
+
 ### Review changed assets
+
+If GitHub omits the patch for a modified `uv.lock` in LeRobot, the workflow verifies both pinned Git blobs (up to 2,000,000 bytes each) and runs `git diff --no-index`. The added and deleted line counts must match GitHub's comparison. The usual 2,000,000-byte review limit still applies.
 
 GitHub sometimes omits large CSV patches, including motion data. The workflow can reconstruct the diff from the pinned files (up to 512,000 bytes each). It verifies the Git blob IDs and checks the added and deleted line counts against the comparison. When two branches share an identical reconstructed patch, `patchRef` points to the first copy in `evidence.json`.
 

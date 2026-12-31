@@ -8,8 +8,10 @@ import json
 import os
 import re
 import subprocess
+import sys
 from datetime import datetime, timezone
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
 from urllib.parse import quote
 
 import check_skill_sources as checker
@@ -18,6 +20,12 @@ ROOT = checker.ROOT
 INVENTORY = "references/skill-sources.json"
 ARTIFACTS = "artifacts"
 MAX_EVIDENCE_BYTES = 2_000_000
+RADIO_MODE_FILES = {
+    "sdcard/RADIO/k1-modes.txt",
+    "sdcard/SCRIPTS/TELEMETRY/ROBOT.lua",
+    "sdcard/SCRIPTS/TOOLS/MODE.lua",
+    "tests/mode-table.lua",
+}
 LFS_POINTER = re.compile(
     r"^[+ -](?:version https://git-lfs\.github\.com/spec/v1|oid sha256:[0-9a-f]{64})\r?$",
     re.MULTILINE,
@@ -79,10 +87,18 @@ def changes(report, manifest, repository):
 def pinned_text(repo, commit, path, limit):
     """Read a bounded UTF-8 file at an immutable revision and verify its Git blob."""
     data = checker.fetch_github(f"/repos/{repo}/contents/{quote(path)}?ref={commit}")
-    if data["path"] != path or data["type"] != "file" or data["encoding"] != "base64":
+    if data["path"] != path or data["type"] != "file" or not 0 < data["size"] <= limit:
         raise ValueError("Unexpected source file")
+    if data["encoding"] == "none" and checker.SHA.fullmatch(data["sha"]):
+        # The contents endpoint omits the bytes of large files.
+        blob = checker.fetch_github(f"/repos/{repo}/git/blobs/{data['sha']}")
+        if blob["sha"] != data["sha"] or blob["size"] != data["size"]:
+            raise ValueError("Unexpected Git blob")
+        data = blob
+    if data["encoding"] != "base64":
+        raise ValueError("Missing source content")
     raw = base64.b64decode(data["content"].replace("\n", ""), validate=True)
-    if len(raw) != data["size"] or not 0 < len(raw) <= limit or b"\0" in raw:
+    if len(raw) != data["size"] or b"\0" in raw:
         raise ValueError("Incomplete, binary or oversized source")
     blob = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False)
     if blob.hexdigest() != data["sha"]:
@@ -101,6 +117,35 @@ def firmware_context(row):
         for commit in (row["baselineCommit"], row["headCommit"])
         for path in paths
     ]
+
+
+def radio_context(sources):
+    """Keep robot mappings and instructions separate from the SD update scope."""
+    guide = "docusaurus/docs/systems/aisapiens/quick_start_guide/operation_guide/"
+    config = "ai_sapiens_sim2real/config/k1_config.yaml"
+    dependencies = {
+        ("ROBOTIS-GIT/ai_sapiens", "main"): [config],
+        ("ROBOTIS-GIT/ai_sapiens", "jazzy"): [config],
+        ("ROBOTIS-GIT/docs", "main"): [guide + "_SelectMotion.mdx", guide + "_PlayMimic.mdx"],
+    }
+    by_branch = {(s["repository"], s["branch"]): s for s in sources}
+    context = []
+    for (repo, branch), paths in dependencies.items():
+        row = by_branch.get((repo, branch))
+        if row is None:
+            raise ValueError(f"Missing RadioMaster dependency: {repo} {branch}")
+        changed = set(paths).intersection(row["files"])
+        files = {item["filename"]: item for item in compared_files(row)} if changed else {}
+        for path in paths:
+            snapshot = pinned_text(repo, row["headCommit"], path, 128_000)
+            snapshot.update(repository=repo, branch=branch)
+            if path in changed:
+                if path not in files or files[path].get("sha") != snapshot["blob"]:
+                    raise ValueError(f"RadioMaster dependency differs from the comparison: {path}")
+                patch = file_evidence(row, files[path])["patch"]
+                snapshot.update(baselineCommit=row["baselineCommit"], patch=patch)
+            context.append(snapshot)
+    return context
 
 
 def patch_matches(patch, item):
@@ -139,6 +184,41 @@ def csv_patch(row, item):
     )
 
 
+def lock_patch(row, item):
+    """Use Git's line matching for LeRobot's large, repetitive lockfile."""
+    with TemporaryDirectory() as directory:
+        for side in ("baseline", "head"):
+            source = pinned_text(
+                row["repository"], row[side + "Commit"], "uv.lock", MAX_EVIDENCE_BYTES
+            )
+            if side == "head" and source["blob"] != item["sha"]:
+                raise ValueError("Lockfile blob differs from the comparison")
+            (Path(directory) / side).write_bytes(source["text"].encode())
+        result = subprocess.run(
+            [
+                "git",
+                "-c",
+                "core.autocrlf=false",
+                "diff",
+                "--no-index",
+                "--no-ext-diff",
+                "--no-textconv",
+                "--no-color",
+                "--",
+                "baseline",
+                "head",
+            ],
+            cwd=directory,
+            check=False,
+            stdout=subprocess.PIPE,
+        )
+    # A normal text diff has a four-line file header. Git returns 1 for differences.
+    patch = result.stdout.split(b"\n", 4)[-1]
+    if result.returncode != 1 or not patch.startswith(b"@@ "):
+        raise ValueError("Could not reconstruct the lockfile patch")
+    return patch.decode()
+
+
 def file_evidence(row, item):
     fields = ("filename", "previous_filename", "status", "additions", "deletions", "patch")
     entry = {k: item[k] for k in fields if k in item}
@@ -161,9 +241,17 @@ def file_evidence(row, item):
         entry.update(assetKind=kind, sha=item["sha"])
         return entry
     if not patch.strip():
-        if not (name.lower().endswith(".csv") and previous.lower().endswith(".csv")):
+        if name.lower().endswith(".csv") and previous.lower().endswith(".csv"):
+            patch = entry["patch"] = csv_patch(row, item)
+        elif (
+            name == previous == "uv.lock"
+            and row["repository"] == "huggingface/lerobot"
+            and item.get("status") == "modified"
+            and "additions" in item
+        ):
+            patch = entry["patch"] = lock_patch(row, item)
+        else:
             raise ValueError(f"Missing patch for {name!r}. Review the comparison manually.")
-        patch = entry["patch"] = csv_patch(row, item)
     if not patch or not patch_matches(patch, item):
         raise ValueError(f"Incomplete text patch for {name!r}")
     if LFS_POINTER.search(patch):
@@ -171,7 +259,19 @@ def file_evidence(row, item):
     return entry
 
 
-def collect_evidence(updates):
+def compared_files(row):
+    commits = f"{row['baselineCommit']}...{row['headCommit']}"
+    comparison = checker.fetch_github(f"/repos/{row['repository']}/compare/{commits}")
+    if (
+        comparison["status"] != "ahead"
+        or comparison.get("behind_by", 0) != 0
+        or checker.matched_files(comparison, row["watchPaths"]) != row["files"]
+    ):
+        raise ValueError("Comparison no longer matches the report")
+    return comparison["files"]
+
+
+def collect_evidence(updates, sources=()):
     """Collect watched patches and pinned supporting text for one repository."""
     evidence = []
     csv_patches = {}
@@ -179,13 +279,7 @@ def collect_evidence(updates):
     for row in updates:
         repo = row["repository"]
         commits = f"{row['baselineCommit']}...{row['headCommit']}"
-        comparison = checker.fetch_github(f"/repos/{repo}/compare/{commits}")
-        if (
-            comparison["status"] != "ahead"
-            or comparison.get("behind_by", 0) != 0
-            or checker.matched_files(comparison, row["watchPaths"]) != row["files"]
-        ):
-            raise ValueError("Comparison no longer matches the report")
+        comparison = compared_files(row)
         files = []
         record = {
             "compare": f"https://github.com/{repo}/compare/{commits}",
@@ -194,15 +288,19 @@ def collect_evidence(updates):
         }
         if repo == "ROBOTIS-GIT/cyclo_firmware":
             record["sourceContext"] = firmware_context(row)
+        elif repo == "ROBOTIS-GIT/radiomaster_sdcard" and RADIO_MODE_FILES.intersection(
+            row["files"]
+        ):
+            record["sourceContext"] = radio_context(sources)
         size += len(json.dumps(record))
-        for item in comparison["files"]:
+        for item in comparison:
             if (
                 item["filename"] not in row["files"]
                 and item.get("previous_filename") not in row["files"]
             ):
                 continue
             entry = file_evidence(row, item)
-            if not item.get("patch", "").strip() and "assetKind" not in entry:
+            if not item.get("patch", "").strip() and item["filename"].lower().endswith(".csv"):
                 # Multiple upstream branches often carry identical large motion CSV diffs.
                 patch = entry["patch"]
                 if patch in csv_patches:
@@ -223,6 +321,14 @@ def collect_evidence(updates):
 def candidate_files(updates, proposal, report, manifest):
     """Accept literal replacements in existing product Markdown only."""
     edits = proposal["edits"]
+    if (
+        proposal.keys() == {"decision", "reason", "edits"}
+        and proposal["decision"] == "blocked"
+        and isinstance(proposal["reason"], str)
+        and proposal["reason"].strip()
+        and edits == []
+    ):
+        print("CYCLO_SKILL_REFRESH=proposal_blocked", file=sys.stderr)
     if proposal["decision"] not in ("update", "no_change") or not proposal["reason"].strip():
         raise ValueError("The proposed update needs manual review")
     if not isinstance(edits, list) or bool(edits) != (proposal["decision"] == "update"):
@@ -308,7 +414,7 @@ def main():
     directory = ROOT / ARTIFACTS
     manifest = json.loads((ROOT / INVENTORY).read_bytes())
     report = json.loads((directory / "skill-sources.json").read_bytes())
-    evidence = collect_evidence(changes(report, manifest, repository))
+    evidence = collect_evidence(changes(report, manifest, repository), report["sources"])
     (directory / "evidence.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
 
 

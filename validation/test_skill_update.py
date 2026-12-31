@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 from unittest.mock import Mock
@@ -118,11 +119,16 @@ def test_reject_unauthorized_edits(scenario, patch):
         update.candidate_files(update.changes(report, manifest, SOURCE), proposal, report, manifest)
 
 
-def test_blocked_proposal(scenario):
+@pytest.mark.parametrize(
+    "reason,edits,held",
+    [("Needs review", [], True), (" ", [], False), ("Needs review", [{}], False)],
+)
+def test_blocked_proposal(scenario, capsys, reason, edits, held):
     report, manifest, proposal = scenario
-    proposal.update(decision="blocked", edits=[])
+    proposal.update(decision="blocked", reason=reason, edits=edits)
     with pytest.raises(ValueError):
         update.candidate_files(update.changes(report, manifest, SOURCE), proposal, report, manifest)
+    assert ("CYCLO_SKILL_REFRESH=proposal_blocked" in capsys.readouterr().err.splitlines()) == held
 
 
 def test_evidence_filters_unwatched_files_and_fails_closed(scenario, monkeypatch):
@@ -262,7 +268,7 @@ def test_workflow_isolates_review_and_publication():
         assert "assetKind" in prompt and "Git LFS" in prompt
         assert "unverified asset" in prompt and "safety" in prompt
         json.loads(action["with"]["output-schema"])
-    assert ".approved == true" in jobs["review"]["steps"][-1]["run"]
+    assert jobs["review"]["steps"][-1]["name"] == "Require explicit approval"
     assert "OPENAI_API_KEY" not in str(jobs["publish"])
 
 
@@ -564,3 +570,146 @@ def test_lfs_pointer_detection_checks_whole_lines():
     assert update.file_evidence({}, item) == item
     with pytest.raises(ValueError, match="Git LFS"):
         update.file_evidence({}, {"filename": "unknown.bin", "patch": "+oid sha256:" + "1" * 64})
+
+
+def test_lerobot_lock_uses_verified_blobs_and_git_counts(monkeypatch):
+    row = {"repository": "huggingface/lerobot", "baselineCommit": BASE, "headCommit": HEAD}
+    responses = {}
+    for commit, raw in [(BASE, b"version = 1\n"), (HEAD, b"version = 2\n")]:
+        sha = hashlib.sha1(f"blob {len(raw)}\0".encode() + raw, usedforsecurity=False).hexdigest()
+        responses[f"/repos/huggingface/lerobot/contents/uv.lock?ref={commit}"] = {
+            "type": "file",
+            "path": "uv.lock",
+            "sha": sha,
+            "size": len(raw),
+            "encoding": "none",
+        }
+        responses[f"/repos/huggingface/lerobot/git/blobs/{sha}"] = {
+            "sha": sha,
+            "size": len(raw),
+            "encoding": "base64",
+            "content": base64.b64encode(raw).decode(),
+        }
+    monkeypatch.setattr(update.checker, "fetch_github", responses.__getitem__)
+    item = {
+        "filename": "uv.lock",
+        "status": "modified",
+        "sha": sha,
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+    }
+    entry = update.file_evidence(row, item)
+    assert entry["patch"] == "@@ -1 +1 @@\n-version = 1\n+version = 2\n"
+    for invalid in (
+        {"changes": 3},
+        {"sha": BASE},
+        {"status": "renamed"},
+        {"filename": "other.lock"},
+    ):
+        with pytest.raises(ValueError):
+            update.file_evidence(row, {**item, **invalid})
+    with pytest.raises(ValueError, match="Missing patch"):
+        update.file_evidence({**row, "repository": SOURCE}, item)
+    responses[f"/repos/huggingface/lerobot/git/blobs/{sha}"]["content"] = base64.b64encode(
+        b"version = 3\n"
+    ).decode()
+    with pytest.raises(ValueError, match="Git blob"):
+        update.file_evidence(row, item)
+
+
+def test_radio_evidence_uses_reported_dependencies_without_advancing_them(scenario, monkeypatch):
+    report, manifest, _ = scenario
+    radio = "ROBOTIS-GIT/radiomaster_sdcard"
+    mode = "sdcard/RADIO/k1-modes.txt"
+    config = "ai_sapiens_sim2real/config/k1_config.yaml"
+    guide = "docusaurus/docs/systems/aisapiens/quick_start_guide/operation_guide/"
+    docs = [guide + "_PlayMimic.mdx", guide + "_SelectMotion.mdx"]
+    expected = set()
+    responses = {}
+    for i, row in enumerate(report["sources"]):
+        repo = row["repository"]
+        if repo not in (radio, SOURCE, "ROBOTIS-GIT/ai_sapiens"):
+            continue
+        paths = [mode] if repo == radio else docs if repo == SOURCE else [config]
+        commit = f"{i + 1:040x}"
+        row.update(
+            status="changed",
+            files=sorted(paths),
+            headCommit=commit,
+            affectedSkills=update.checker.affected_skills(row, paths),
+        )
+        files = [
+            {
+                "filename": path,
+                "patch": "@@ -0,0 +1 @@\n+new",
+                "sha": TREE,
+                "additions": 1,
+                "deletions": 0,
+                "changes": 1,
+                "status": "added",
+            }
+            for path in paths
+        ]
+        responses[f"/repos/{repo}/compare/{row['baselineCommit']}...{commit}"] = {
+            "status": "ahead",
+            "files": files,
+        }
+        if repo != radio:
+            expected.update((repo, row["branch"], path, commit) for path in paths)
+    monkeypatch.setattr(update.checker, "fetch_github", responses.__getitem__)
+
+    def read(repo, commit, path, limit):
+        return {"path": path, "text": "new\n", "commit": commit, "blob": TREE}
+
+    monkeypatch.setattr(update, "pinned_text", read)
+    rows = update.changes(report, manifest, radio)
+    (record,) = update.collect_evidence(rows, report["sources"])
+    context = record["sourceContext"]
+    assert len(context) == 4
+    assert {(c["repository"], c["branch"], c["path"], c["commit"]) for c in context} == expected
+    assert all(c["patch"].endswith("+new") for c in context)
+    assert [entry["filename"] for entry in record["files"]] == [mode]
+    assert [r["repository"] for r in rows] == [radio]
+    with pytest.raises(ValueError):
+        update.collect_evidence(rows, [])
+    doc = next(c["files"][0] for url, c in responses.items() if "/docs/" in url)
+    doc["sha"] = BASE
+    with pytest.raises(ValueError, match="differs from the comparison"):
+        update.collect_evidence(rows, report["sources"])
+    doc["sha"] = TREE
+    del doc["patch"]
+    with pytest.raises(ValueError, match="Missing patch"):
+        update.collect_evidence(rows, report["sources"])
+
+
+@pytest.mark.parametrize(
+    "review,approved,held",
+    [
+        ('{"approved":true,"reason":"Verified"}', True, False),
+        ('{"approved":false,"reason":"Missing context"}', False, True),
+        ('{"approved":false,"reason":" "}', False, False),
+        ('{"approved":true,"reason":""}', False, False),
+        ('{"approved":"false","reason":"Missing context"}', False, False),
+        ('{"approved":1,"reason":"Verified"}', False, False),
+        ('{"approved":0,"reason":"Missing context"}', False, False),
+        ('{"approved":false,"reason":"No"}\n{"approved":true,"reason":"Yes"}', False, False),
+        ("{}", False, False),
+        ("not JSON", False, False),
+    ],
+)
+def test_review_step_only_signals_explicit_rejection(tmp_path, review, approved, held):
+    workflow = yaml.safe_load((ROOT / ".github/workflows/refresh-skill-source.yml").read_bytes())
+    gate = workflow["jobs"]["review"]["steps"][-1]
+    assert gate["shell"] == "python"
+    (tmp_path / "artifacts").mkdir()
+    (tmp_path / "artifacts/review.json").write_text(review)
+    result = subprocess.run(
+        [sys.executable, "-c", gate["run"]],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert (result.returncode == 0) == approved, result.stderr
+    assert ("CYCLO_SKILL_REFRESH=review_rejected" in result.stdout.splitlines()) == held
