@@ -188,19 +188,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Require explicit approval
+        shell: python
         run: |
-          decision=$(jq -ser '
-            if length != 1 then error("Expected one review") else .[0] end
-            | if keys != ["approved","reason"] or (.reason | type != "string" or (test("\\S") | not))
-              then error("Invalid review")
-              elif .approved == true then "approved"
-              elif .approved == false then "rejected"
-              else error("Invalid decision") end
-          ' artifacts/review.json)
-          if [ "$decision" = rejected ]; then
-            echo 'CYCLO_SKILL_REFRESH=review_rejected'
-          fi
-          test "$decision" = approved
+          import json
+          from pathlib import Path
+
+          review = json.loads(Path("artifacts/review.json").read_bytes())
+          if not isinstance(review, dict) or review.keys() != {"approved", "reason"}:
+              raise SystemExit("Invalid review")
+          if not isinstance(review["reason"], str) or not review["reason"].strip():
+              raise SystemExit("Missing review reason")
+          if review["approved"] is False:
+              print("CYCLO_SKILL_REFRESH=review_rejected")
+          if review["approved"] is not True:
+              raise SystemExit("The review did not explicitly approve the update")
 
   publish:
     needs: [propose, review]

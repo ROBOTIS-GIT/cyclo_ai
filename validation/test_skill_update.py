@@ -3,7 +3,6 @@
 import base64
 import hashlib
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -269,7 +268,7 @@ def test_workflow_isolates_review_and_publication():
         assert "assetKind" in prompt and "Git LFS" in prompt
         assert "unverified asset" in prompt and "safety" in prompt
         json.loads(action["with"]["output-schema"])
-    assert ".approved == true" in jobs["review"]["steps"][-1]["run"]
+    assert jobs["review"]["steps"][-1]["name"] == "Require explicit approval"
     assert "OPENAI_API_KEY" not in str(jobs["publish"])
 
 
@@ -684,7 +683,6 @@ def test_radio_evidence_uses_reported_dependencies_without_advancing_them(scenar
         update.collect_evidence(rows, report["sources"])
 
 
-@pytest.mark.skipif(not shutil.which("bash") or not shutil.which("jq"), reason="Needs bash and jq")
 @pytest.mark.parametrize(
     "review,approved,held",
     [
@@ -693,6 +691,8 @@ def test_radio_evidence_uses_reported_dependencies_without_advancing_them(scenar
         ('{"approved":false,"reason":" "}', False, False),
         ('{"approved":true,"reason":""}', False, False),
         ('{"approved":"false","reason":"Missing context"}', False, False),
+        ('{"approved":1,"reason":"Verified"}', False, False),
+        ('{"approved":0,"reason":"Missing context"}', False, False),
         ('{"approved":false,"reason":"No"}\n{"approved":true,"reason":"Yes"}', False, False),
         ("{}", False, False),
         ("not JSON", False, False),
@@ -701,10 +701,15 @@ def test_radio_evidence_uses_reported_dependencies_without_advancing_them(scenar
 def test_review_step_only_signals_explicit_rejection(tmp_path, review, approved, held):
     workflow = yaml.safe_load((ROOT / ".github/workflows/refresh-skill-source.yml").read_bytes())
     gate = workflow["jobs"]["review"]["steps"][-1]
+    assert gate["shell"] == "python"
     (tmp_path / "artifacts").mkdir()
     (tmp_path / "artifacts/review.json").write_text(review)
     result = subprocess.run(
-        ["bash", "-e", "-c", gate["run"]], cwd=tmp_path, capture_output=True, text=True, check=False
+        [sys.executable, "-c", gate["run"]],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert (result.returncode == 0) == approved, result.stderr
     assert ("CYCLO_SKILL_REFRESH=review_rejected" in result.stdout.splitlines()) == held
