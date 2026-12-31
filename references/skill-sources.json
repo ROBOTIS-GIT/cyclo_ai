@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-28",
+  "checkedOn": "2026-12-31",
   "sources": [
     {
       "repository": "ROBOTIS-GIT/docs",
@@ -564,7 +564,7 @@
     {
       "repository": "huggingface/lerobot",
       "branch": "main",
-      "baselineCommit": "d7645932e3f6d4f21787c1a3ae95d8bf98ac362e",
+      "baselineCommit": "bba596a450a12705ae1641bd7e42354af137d54f",
       "watchPaths": [
         "README.md",
         "pyproject.toml",
